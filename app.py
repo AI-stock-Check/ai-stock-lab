@@ -1,4 +1,7 @@
 import streamlit as st
+import yfinance as yf
+import pandas as pd
+import matplotlib.pyplot as plt
 
 st.set_page_config(
     page_title="AI Stock Analyst",
@@ -7,14 +10,60 @@ st.set_page_config(
 )
 
 st.title("📈 AI Stock Analyst")
-st.subheader("Personal Global Stock & ETF Analysis")
+st.write("Global Stock & ETF Analysis")
 
-st.write("Selamat datang di aplikasi AI saham pribadi kita!")
-
-ticker = st.text_input(
-    "Masukkan kode saham atau ETF",
-    value="NVDA"
-)
+ticker = st.text_input("Masukkan kode saham atau ETF", "NVDA")
 
 if st.button("Analisis Saham"):
-    st.success(f"Siap menganalisis {ticker}!")
+
+    with st.spinner("Mengambil data saham..."):
+
+        data = yf.download(
+            ticker,
+            period="1y",
+            interval="1d",
+            auto_adjust=True,
+            progress=False
+        )
+
+        if data.empty:
+            st.error("Data tidak ditemukan. Periksa kode saham.")
+        else:
+            if isinstance(data.columns, pd.MultiIndex):
+                data.columns = data.columns.get_level_values(0)
+
+            latest_price = data["Close"].iloc[-1]
+            previous_price = data["Close"].iloc[-2]
+
+            change = (
+                (latest_price - previous_price)
+                / previous_price
+            ) * 100
+
+            st.subheader(f"Hasil Analisis {ticker.upper()}")
+
+            col1, col2 = st.columns(2)
+
+            col1.metric(
+                "Harga Terakhir",
+                f"${latest_price:.2f}"
+            )
+
+            col2.metric(
+                "Perubahan Harian",
+                f"{change:.2f}%",
+                f"{change:.2f}%"
+            )
+
+            st.subheader("Grafik Harga Saham")
+
+            fig, ax = plt.subplots(figsize=(12, 5))
+            ax.plot(data.index, data["Close"])
+            ax.set_title(f"{ticker.upper()} - 1 Year")
+            ax.set_ylabel("Price (USD)")
+            ax.grid()
+
+            st.pyplot(fig)
+
+            st.subheader("Data Terbaru")
+            st.dataframe(data.tail(10))
