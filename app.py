@@ -4,6 +4,8 @@ import yfinance as yf
 import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import TimeSeriesSplit
+from sklearn.metrics import accuracy_score
 
 st.set_page_config(
     page_title="AI Stock Analyst",
