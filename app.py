@@ -49,6 +49,8 @@ if st.button("Analisis Saham"):
             data["MA_50"] = data["Close"].rolling(window=50).mean()
             data["Return"] = data["Close"].pct_change()
             data["Volatility"] = data["Return"].rolling(window=20).std()
+            data["Volume_Change"] = data["Volume"].pct_change()
+            data["Volume_MA20"] = data["Volume"].rolling(window=20).mean()
             data["MA_Ratio"] = data["Close"] / data["MA_20"]
 
             next_close = data["Close"].shift(-1)
@@ -160,7 +162,9 @@ if st.button("Analisis Saham"):
                 "Volatility",
                 "MA_Ratio",
                 "RSI",
-                "MACD"
+                "MACD",
+                "Volume_Change",
+                "Volume_MA20"
             ]
 
             ml_data = data.dropna(subset=features + ["Target"]).copy()
