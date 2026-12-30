@@ -112,7 +112,7 @@ if st.button("Jalankan AI Stock Scanner"):
     st.info("Scanner akan menganalisis 10 saham teknologi.")
     results = []
 
-    for symbol in scan_tickers:
+    for symbol in selected_tickers:
         try:
             scan_data = yf.download(
                 symbol,
