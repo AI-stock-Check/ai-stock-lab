@@ -209,12 +209,12 @@ if st.button("Analisis Saham"):
 
                     fold_accuracies.append(fold_accuracy)
 
-                 average_accuracy = sum(fold_accuracies) / len(fold_accuracies)
+                    average_accuracy = sum(fold_accuracies) / len(fold_accuracies)
 
-                 st.metric(
-                     "Walk-Forward Accuracy",
-                     f"{average_accuracy * 100:.2f}%"
-                 )
+                    st.metric(
+                        "Walk-Forward Accuracy",
+                        f"{average_accuracy * 100:.2f}%"
+                    )
                 
                 split = int(len(ml_data) * 0.8)
 
