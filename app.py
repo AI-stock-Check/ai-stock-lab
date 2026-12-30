@@ -61,7 +61,7 @@ def load_us_tickers():
 
 
 scan_tickers = load_us_tickers()
-
+st.write("Total ticker US:", len(scan_tickers))
 
 if st.button("Jalankan AI Stock Scanner"):
     st.info("Scanner akan menganalisis 10 saham teknologi.")
