@@ -16,7 +16,7 @@ st.write("Global Stock & ETF Analysis")
 ticker = st.text_input("Masukkan kode saham atau ETF", "NVDA")
 stock = yf.Ticker(ticker)
 info = stock.info
-
+st.write("DEBUG FUNDAMENTAL:", info.get("marketCap"))
 if st.button("Analisis Saham"):
 
     with st.spinner("Mengambil data saham..."):
