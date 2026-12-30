@@ -62,6 +62,30 @@ def load_us_tickers():
 
 scan_tickers = load_us_tickers()
 st.write("Total ticker US:", len(scan_tickers))
+@st.cache_data(ttl=86400)
+def load_indonesia_tickers():
+    url = "https://raw.githubusercontent.com/"
+
+    try:
+        data = pd.read_csv(
+            "https://raw.githubusercontent.com/ranaroussi/yfinance/main/README.md"
+        )
+    except Exception:
+        data = pd.DataFrame()
+
+    return [
+        "BBCA.JK", "BBRI.JK", "BMRI.JK", "BBNI.JK",
+        "TLKM.JK", "ASII.JK", "GOTO.JK", "ANTM.JK",
+        "BRIS.JK", "ICBP.JK", "INDF.JK", "UNVR.JK",
+        "CPIN.JK", "AMRT.JK", "PGAS.JK", "MEDC.JK",
+        "PTBA.JK", "ADRO.JK", "KLBF.JK", "BREN.JK"
+    ]
+
+
+indonesia_tickers = load_indonesia_tickers()
+st.write("Total ticker Indonesia:", len(indonesia_tickers))
+
+scan_tickers = scan_tickers + indonesia_tickers
 
 if st.button("Jalankan AI Stock Scanner"):
     st.info("Scanner akan menganalisis 10 saham teknologi.")
