@@ -237,7 +237,7 @@ if st.button("Analisis Saham"):
                 )
 
                 model.fit(X_train, y_train)
-                    xgb_model = XGBClassifier(
+                xgb_model = XGBClassifier(
                     n_estimators=300,
                     max_depth=3,
                     learning_rate=0.03,
