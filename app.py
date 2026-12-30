@@ -47,6 +47,17 @@ if st.button("Analisis Saham"):
 
             data["MA_20"] = data["Close"].rolling(window=20).mean()
             data["MA_50"] = data["Close"].rolling(window=50).mean()
+            data["Return"] = data["Close"].pct_change()
+            data["Volatility"] = data["Return"].rolling(window=20).std()
+            data["MA_Ratio"] = data["Close"] / data["MA_20"]
+
+            next_close = data["Close"].shift(-1)
+
+            data["Target"] = (
+                (next_close > data["Close"])
+                .where(next_close.notna())
+            )
+            
             delta = data["Close"].diff()
 
             gain = delta.clip(lower=0)
@@ -142,7 +153,75 @@ if st.button("Analisis Saham"):
 
 
             st.subheader("Indikator MACD")
+            st.subheader("AI Prediction - Random Forest")
 
+            features = [
+                "Return",
+                "Volatility",
+                "MA_Ratio",
+                "RSI",
+                "MACD"
+            ]
+
+            ml_data = data.dropna(subset=features + ["Target"]).copy()
+
+            if len(ml_data) > 100:
+
+                X = ml_data[features]
+                y = ml_data["Target"]
+
+                split = int(len(ml_data) * 0.8)
+
+                X_train = X.iloc[:split]
+                X_test = X.iloc[split:]
+
+                y_train = y.iloc[:split]
+                y_test = y.iloc[split:]
+
+                model = RandomForestClassifier(
+                    n_estimators=200,
+                    max_depth=5,
+                    random_state=42
+                )
+
+                model.fit(X_train, y_train)
+
+                st.write("AI berhasil dilatih!")
+                from sklearn.metrics import accuracy_score
+
+                test_predictions = model.predict(X_test)
+
+                accuracy = accuracy_score(
+                    y_test,
+                    test_predictions
+                )
+
+                st.metric(
+                    "Akurasi Model",
+                    f"{accuracy * 100:.2f}%"
+                )
+                
+                latest_data = X.iloc[[-1]]
+
+                prediction = model.predict(latest_data)[0]
+
+                probabilities = model.predict_proba(latest_data)[0]
+
+                up_probability = probabilities[list(model.classes_).index(1)] * 100
+                down_probability = probabilities[list(model.classes_).index(0)] * 100
+
+                st.subheader("Hasil Prediksi AI")
+
+                col1, col2 = st.columns(2)
+
+                col1.metric("Probabilitas Naik", f"{up_probability:.2f}%")
+                col2.metric("Probabilitas Turun", f"{down_probability:.2f}%")
+
+                if prediction == 1:
+                    st.success("AI memprediksi harga berpotensi NAIK")
+                else:
+                    st.warning("AI memprediksi harga berpotensi TURUN")
+            
             latest_macd = data["MACD"].iloc[-1]
             latest_signal = data["Signal"].iloc[-1]
 
