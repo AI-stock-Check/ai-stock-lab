@@ -164,7 +164,8 @@ if st.button("Analisis Saham"):
             ]
 
             ml_data = data.dropna(subset=features + ["Target"]).copy()
-
+            ml_data["Target"] = ml_data["Target"].astype(int)
+            
             if len(ml_data) > 100:
 
                 X = ml_data[features]
