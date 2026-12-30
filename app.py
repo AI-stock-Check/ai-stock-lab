@@ -22,7 +22,8 @@ stock = yf.Ticker(ticker)
 
 try:
     info = stock.info
-    st.write("DEBUG:", list(info.keys())[:20])
+    financials = stock.financials
+    balance_sheet = stock.balance_sheet
     if not info:
         info = {}
         st.warning("Data fundamental belum tersedia dari Yahoo Finance.")
