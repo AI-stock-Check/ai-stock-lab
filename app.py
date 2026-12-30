@@ -36,7 +36,7 @@ if st.button("Analisis Saham"):
             latest_price = data["Close"].iloc[-1]
             previous_price = data["Close"].iloc[-2]
             data["MA_20"] = data["Close"].rolling(window=20).mean()
-data["MA_50"] = data["Close"].rolling(window=50).mean()
+            data["MA_50"] = data["Close"].rolling(window=50).mean()
 
             
             change = (
