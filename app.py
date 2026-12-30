@@ -21,11 +21,13 @@ ticker = st.text_input("Masukkan kode saham atau ETF", "NVDA")
 stock = yf.Ticker(ticker)
 
 try:
-    info = stock.get_info()
-    st.write("Jumlah data fundamental:", len(info))
+    info = stock.info
+    if not info:
+        info = {}
+        st.warning("Data fundamental belum tersedia dari Yahoo Finance.")
 except Exception as e:
     info = {}
-    st.error(f"Gagal mengambil data: {e}")
+    st.warning("Gagal mengambil data fundamental. Coba lagi nanti.")
 if st.button("Analisis Saham"):
 
     with st.spinner("Mengambil data saham..."):
