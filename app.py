@@ -27,10 +27,36 @@ else:
     ticker = ticker_input
 st.subheader("AI Stock Scanner")
 
-scan_tickers = [
-    "NVDA", "AAPL", "MSFT", "GOOGL", "AMZN",
-    "META", "TSLA", "AVGO", "AMD", "NFLX"
-]
+@st.cache_data(ttl=86400)
+def load_us_tickers():
+    base = "https://www.nasdaqtrader.com/dynamic/SymDir/"
+
+    nasdaq = pd.read_csv(
+        base + "nasdaqlisted.txt",
+        sep="|",
+        skipfooter=1,
+        engine="python"
+    )
+
+    other = pd.read_csv(
+        base + "otherlisted.txt",
+        sep="|",
+        skipfooter=1,
+        engine="python"
+    )
+
+    nasdaq = nasdaq[nasdaq["Test Issue"] == "N"]
+    other = other[other["Test Issue"] == "N"]
+
+    tickers = (
+        nasdaq["Symbol"].tolist()
+        + other["ACT Symbol"].tolist()
+    )
+
+    return sorted(set(tickers))
+
+
+scan_tickers = load_us_tickers()
 
 if st.button("Jalankan AI Stock Scanner"):
     st.info("Scanner akan menganalisis 10 saham teknologi.")
