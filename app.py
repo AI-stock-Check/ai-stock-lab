@@ -76,13 +76,13 @@ if st.button("Analisis Saham"):
             st.metric("RSI (14)", f"{latest_rsi:.2f}")
 
             if latest_rsi > 70:
-             st.warning("Kondisi Overbought")
+                st.warning("Kondisi Overbought")
 
             elif latest_rsi < 30:
-             st.success("Kondisi Oversold")
+                  st.success("Kondisi Oversold")
 
             else:
-            st.info("RSI berada di area netral")
+                st.info("RSI berada di area netral")
             st.subheader("Grafik Harga Saham")
             
             fig, ax = plt.subplots(figsize=(12, 5))
