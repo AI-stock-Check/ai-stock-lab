@@ -39,7 +39,17 @@ if st.button("Analisis Saham"):
 
             data["MA_20"] = data["Close"].rolling(window=20).mean()
             data["MA_50"] = data["Close"].rolling(window=50).mean()
+            delta = data["Close"].diff()
 
+            gain = delta.clip(lower=0)
+            loss = -delta.clip(upper=0)
+
+            avg_gain = gain.rolling(window=14).mean()
+            avg_loss = loss.rolling(window=14).mean()
+
+            rs = avg_gain / avg_loss
+
+            data["RSI"] = 100 - (100 / (1 + rs))
             change = (
                 (latest_price - previous_price)
                 / previous_price
@@ -59,9 +69,22 @@ if st.button("Analisis Saham"):
                 f"{change:.2f}%",
                 f"{change:.2f}%"
             )
+            st.subheader("Indikator RSI")
 
+            latest_rsi = data["RSI"].iloc[-1]
+
+            st.metric("RSI (14)", f"{latest_rsi:.2f}")
+
+            if latest_rsi > 70:
+             st.warning("Kondisi Overbought")
+
+            elif latest_rsi < 30:
+             st.success("Kondisi Oversold")
+
+            else:
+            st.info("RSI berada di area netral")
             st.subheader("Grafik Harga Saham")
-
+            
             fig, ax = plt.subplots(figsize=(12, 5))
 
             ax.plot(
