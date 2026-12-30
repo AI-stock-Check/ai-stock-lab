@@ -14,6 +14,8 @@ st.title("📈 AI Stock Analyst")
 st.write("Global Stock & ETF Analysis")
 
 ticker = st.text_input("Masukkan kode saham atau ETF", "NVDA")
+stock = yf.Ticker(ticker)
+info = stock.info
 
 if st.button("Analisis Saham"):
 
@@ -75,6 +77,48 @@ if st.button("Analisis Saham"):
                 f"{change:.2f}%",
                 f"{change:.2f}%"
             )
+            st.subheader("Fundamental Analysis")
+
+            pe_ratio = info.get("trailingPE")
+
+            if pe_ratio is not None:
+                st.metric("P/E Ratio", f"{pe_ratio:.2f}")
+            else:
+                st.info("P/E Ratio tidak tersedia")
+            eps = info.get("trailingEps")
+
+            if eps is not None:
+                st.metric("EPS", f"${eps:.2f}")
+            else:
+                st.info("EPS tidak tersedia")
+            market_cap = info.get("marketCap")
+
+            if market_cap is not None:
+                st.metric(
+                    "Market Cap",
+                    f"${market_cap:,.0f}"
+                )
+            else:
+                st.info("Market Cap tidak tersedia")
+            revenue = info.get("totalRevenue")
+
+            if revenue is not None:
+                st.metric(
+                    "Revenue",
+                    f"${revenue:,.0f}"
+                )
+            else:
+                st.info("Revenue tidak tersedia")
+            profit_margin = info.get("profitMargins")
+
+            if profit_margin is not None:
+                st.metric(
+                    "Profit Margin",
+                    f"{profit_margin * 100:.2f}%"
+                )
+            else:
+                st.info("Profit Margin tidak tersedia")
+            
             st.subheader("Indikator RSI")
 
             latest_rsi = data["RSI"].iloc[-1]
