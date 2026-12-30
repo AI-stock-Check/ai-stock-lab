@@ -90,6 +90,24 @@ st.write("Total ticker Indonesia:", len(indonesia_tickers))
 
 scan_tickers = scan_tickers + indonesia_tickers
 
+market_choice = st.selectbox(
+    "Pilih Pasar Saham",
+    ["US", "Indonesia", "Semua"]
+)
+
+scan_limit = st.selectbox(
+    "Jumlah saham yang dianalisis",
+    [10, 25, 50, 100]
+)
+
+if market_choice == "US":
+    selected_tickers = load_us_tickers()
+elif market_choice == "Indonesia":
+    selected_tickers = indonesia_tickers
+else:
+    selected_tickers = scan_tickers
+
+selected_tickers = selected_tickers[:scan_limit]
 if st.button("Jalankan AI Stock Scanner"):
     st.info("Scanner akan menganalisis 10 saham teknologi.")
     results = []
