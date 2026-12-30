@@ -208,11 +208,7 @@ if st.button("Jalankan AI Stock Scanner"):
         st.subheader("🏆 AI Stock Ranking")
         st.dataframe(scanner_df, use_container_width=True)
 
-    else:
-        st.warning("Data saham tidak berhasil diambil.")
-
-else:
-    st.warning("Data saham tidak berhasil diambil.")
+    
     else:
         st.warning("Data saham tidak berhasil diambil.")
 stock = yf.Ticker(ticker)
