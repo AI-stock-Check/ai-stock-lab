@@ -63,6 +63,10 @@ data["MA_50"] = data["Close"].rolling(window=50).mean()
 
             fig, ax = plt.subplots(figsize=(12, 5))
             ax.plot(data.index, data["Close"])
+ax.plot(data.index, data["MA_20"], label="MA 20")
+ax.plot(data.index, data["MA_50"], label="MA 50")
+ax.legend()
+
             ax.set_title(f"{ticker.upper()} - 1 Year")
             ax.set_ylabel("Price (USD)")
             ax.grid()
