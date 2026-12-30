@@ -29,7 +29,7 @@ if st.button("Analisis Saham"):
 
         data = yf.download(
             ticker,
-            period="1y",
+            period="5y",
             interval="1d",
             auto_adjust=True,
             progress=False
