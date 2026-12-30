@@ -209,7 +209,7 @@ if st.button("Analisis Saham"):
 
                     fold_accuracies.append(fold_accuracy)
 
-                    average_accuracy = sum(fold_accuracies) / len(fold_accuracies)
+                 average_accuracy = sum(fold_accuracies) / len(fold_accuracies)
 
                     st.metric(
                         "Walk-Forward Accuracy",
