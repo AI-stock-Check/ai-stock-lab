@@ -17,7 +17,14 @@ st.set_page_config(
 st.title("📈 AI Stock Analyst")
 st.write("Global Stock & ETF Analysis")
 
-ticker = st.text_input("Masukkan kode saham atau ETF", "NVDA")
+ticker_input = st.text_input("Masukkan kode saham atau ETF", "NVDA").upper().strip()
+
+if ticker_input.endswith(".JK"):
+    ticker = ticker_input
+elif ticker_input in ["BBCA", "BBRI", "BMRI", "TLKM", "ASII", "GOTO", "BREN", "ANTM", "BRIS", "ICBP"]:
+    ticker = ticker_input + ".JK"
+else:
+    ticker = ticker_input
 st.subheader("AI Stock Scanner")
 
 scan_tickers = [
