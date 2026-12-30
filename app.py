@@ -64,23 +64,26 @@ scan_tickers = load_us_tickers()
 st.write("Total ticker US:", len(scan_tickers))
 @st.cache_data(ttl=86400)
 def load_indonesia_tickers():
-    url = "https://raw.githubusercontent.com/"
+    url = "https://raw.githubusercontent.com/wildangunawan/Dataset-Saham-IDX/master/List%20Emiten/all.csv"
 
     try:
-        data = pd.read_csv(
-            "https://raw.githubusercontent.com/ranaroussi/yfinance/main/README.md"
+        data = pd.read_csv(url)
+
+        tickers = (
+            data["code"]
+            .dropna()
+            .astype(str)
+            .str.strip()
+            .str.upper()
         )
-    except Exception:
-        data = pd.DataFrame()
 
-    return [
-        "BBCA.JK", "BBRI.JK", "BMRI.JK", "BBNI.JK",
-        "TLKM.JK", "ASII.JK", "GOTO.JK", "ANTM.JK",
-        "BRIS.JK", "ICBP.JK", "INDF.JK", "UNVR.JK",
-        "CPIN.JK", "AMRT.JK", "PGAS.JK", "MEDC.JK",
-        "PTBA.JK", "ADRO.JK", "KLBF.JK", "BREN.JK"
-    ]
+        tickers = tickers[tickers.str.fullmatch(r"[A-Z0-9]+")]
 
+        return sorted(set(tickers + ".JK"))
+
+    except Exception as e:
+        st.error(f"Gagal mengambil database saham Indonesia: {e}")
+        return []
 
 indonesia_tickers = load_indonesia_tickers()
 st.write("Total ticker Indonesia:", len(indonesia_tickers))
