@@ -141,7 +141,7 @@ if st.button("Jalankan AI Stock Scanner"):
             macd = ema12 - ema26
             signal = macd.ewm(span=9, adjust=False).mean()
 
-                    current_price = float(close.iloc[-1])
+            current_price = float(close.iloc[-1])
         current_rsi = float(rsi.iloc[-1])
         current_macd = float(macd.iloc[-1])
         current_signal = float(signal.iloc[-1])
