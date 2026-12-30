@@ -1,8 +1,8 @@
+
 import streamlit as st
 import yfinance as yf
 import pandas as pd
 import matplotlib.pyplot as plt
-import numpy as np
 
 st.set_page_config(
     page_title="AI Stock Analyst",
@@ -29,16 +29,17 @@ if st.button("Analisis Saham"):
 
         if data.empty:
             st.error("Data tidak ditemukan. Periksa kode saham.")
+
         else:
             if isinstance(data.columns, pd.MultiIndex):
                 data.columns = data.columns.get_level_values(0)
 
             latest_price = data["Close"].iloc[-1]
             previous_price = data["Close"].iloc[-2]
+
             data["MA_20"] = data["Close"].rolling(window=20).mean()
             data["MA_50"] = data["Close"].rolling(window=50).mean()
 
-            
             change = (
                 (latest_price - previous_price)
                 / previous_price
@@ -62,14 +63,29 @@ if st.button("Analisis Saham"):
             st.subheader("Grafik Harga Saham")
 
             fig, ax = plt.subplots(figsize=(12, 5))
-            ax.plot(data.index, data["Close"])
-ax.plot(data.index, data["MA_20"], label="MA 20")
-ax.plot(data.index, data["MA_50"], label="MA 50")
-ax.legend()
+
+            ax.plot(
+                data.index,
+                data["Close"],
+                label="Harga"
+            )
+
+            ax.plot(
+                data.index,
+                data["MA_20"],
+                label="MA 20"
+            )
+
+            ax.plot(
+                data.index,
+                data["MA_50"],
+                label="MA 50"
+            )
 
             ax.set_title(f"{ticker.upper()} - 1 Year")
             ax.set_ylabel("Price (USD)")
             ax.grid()
+            ax.legend()
 
             st.pyplot(fig)
 
