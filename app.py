@@ -50,6 +50,12 @@ if st.button("Analisis Saham"):
             rs = avg_gain / avg_loss
 
             data["RSI"] = 100 - (100 / (1 + rs))
+            ema_12 = data["Close"].ewm(span=12, adjust=False).mean()
+            ema_26 = data["Close"].ewm(span=26, adjust=False).mean()
+
+            data["MACD"] = ema_12 - ema_26
+            data["Signal"] = data["MACD"].ewm(span=9, adjust=False).mean()
+            data["Histogram"] = data["MACD"] - data["Signal"]
             change = (
                 (latest_price - previous_price)
                 / previous_price
@@ -83,6 +89,22 @@ if st.button("Analisis Saham"):
 
             else:
                 st.info("RSI berada di area netral")
+
+
+            st.subheader("Indikator MACD")
+
+            latest_macd = data["MACD"].iloc[-1]
+            latest_signal = data["Signal"].iloc[-1]
+
+            col1, col2 = st.columns(2)
+
+            col1.metric("MACD", f"{latest_macd:.2f}")
+            col2.metric("Signal", f"{latest_signal:.2f}")
+
+            if latest_macd > latest_signal:
+                st.success("Momentum positif")
+            else:
+                st.warning("Momentum negatif")
             st.subheader("Grafik Harga Saham")
             
             fig, ax = plt.subplots(figsize=(12, 5))
