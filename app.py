@@ -1,5 +1,5 @@
-
 import streamlit as st
+import concurrent.futures
 import yfinance as yf
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -18,6 +18,62 @@ st.title("📈 AI Stock Analyst")
 st.write("Global Stock & ETF Analysis")
 
 ticker = st.text_input("Masukkan kode saham atau ETF", "NVDA")
+st.subheader("AI Stock Scanner")
+
+scan_tickers = [
+    "NVDA", "AAPL", "MSFT", "GOOGL", "AMZN",
+    "META", "TSLA", "AVGO", "AMD", "NFLX"
+]
+
+if st.button("Jalankan AI Stock Scanner"):
+    st.info("Scanner akan menganalisis 10 saham teknologi.")
+    results = []
+
+    for symbol in scan_tickers:
+        try:
+            scan_data = yf.download(
+                symbol,
+                period="6mo",
+                interval="1d",
+                auto_adjust=True,
+                progress=False
+            )
+
+            if scan_data.empty:
+                continue
+
+            if isinstance(scan_data.columns, pd.MultiIndex):
+                scan_data.columns = scan_data.columns.get_level_values(0)
+
+            close = scan_data["Close"]
+            rsi_delta = close.diff()
+            gain = rsi_delta.clip(lower=0).rolling(14).mean()
+            loss = -rsi_delta.clip(upper=0).rolling(14).mean()
+
+            rs = gain / loss
+            rsi = 100 - (100 / (1 + rs))
+
+            ema12 = close.ewm(span=12, adjust=False).mean()
+            ema26 = close.ewm(span=26, adjust=False).mean()
+            macd = ema12 - ema26
+            signal = macd.ewm(span=9, adjust=False).mean()
+
+            results.append({
+                "Ticker": symbol,
+                "Harga": round(float(close.iloc[-1]), 2),
+                "RSI": round(float(rsi.iloc[-1]), 2),
+                "MACD": round(float(macd.iloc[-1]), 2),
+                "Sinyal MACD": "Bullish" if macd.iloc[-1] > signal.iloc[-1] else "Bearish"
+            })
+
+        except Exception:
+            continue
+
+    if results:
+        scanner_df = pd.DataFrame(results)
+        st.dataframe(scanner_df, use_container_width=True)
+    else:
+        st.warning("Data saham tidak berhasil diambil.")
 stock = yf.Ticker(ticker)
 
 try:
