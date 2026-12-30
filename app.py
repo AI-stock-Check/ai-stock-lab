@@ -184,9 +184,14 @@ if st.button("Analisis Saham"):
                 y_test = y.iloc[split:]
 
                 model = RandomForestClassifier(
-                    n_estimators=200,
-                    max_depth=5,
-                    random_state=42
+                    n_estimators=500,
+                    max_depth=8,
+                    min_samples_split=10,
+                    min_samples_leaf=5,
+                    max_features="sqrt",
+                    class_weight="balanced",
+                    random_state=42,
+                    n_jobs=-1
                 )
 
                 model.fit(X_train, y_train)
@@ -205,6 +210,19 @@ if st.button("Analisis Saham"):
                     "Akurasi Model",
                     f"{accuracy * 100:.2f}%"
                 )
+                from sklearn.metrics import classification_report
+
+                report = classification_report(
+                    y_test,
+                    test_predictions,
+                    output_dict=True,
+                    zero_division=0
+                )
+
+                st.subheader("Evaluasi AI")
+                st.write("Precision Naik:", f"{report.get('1', {}).get('precision', 0) * 100:.2f}%")
+                st.write("Recall Naik:", f"{report.get('1', {}).get('recall', 0) * 100:.2f}%")
+                st.write("F1-Score Naik:", f"{report.get('1', {}).get('f1-score', 0) * 100:.2f}%")
                 
                 latest_data = X.iloc[[-1]]
 
