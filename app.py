@@ -26,7 +26,6 @@ elif ticker_input in ["BBCA", "BBRI", "BMRI", "TLKM", "ASII", "GOTO", "BREN", "A
 else:
     ticker = ticker_input
 st.subheader("AI Stock Scanner")
-
 @st.cache_data(ttl=86400)
 def load_us_tickers():
     base = "https://www.nasdaqtrader.com/dynamic/SymDir/"
@@ -49,14 +48,20 @@ def load_us_tickers():
     other = other[other["Test Issue"] == "N"]
 
     tickers = (
-        nasdaq["Symbol"].tolist()
-        + other["ACT Symbol"].tolist()
+        nasdaq["Symbol"].dropna().astype(str).tolist()
+        + other["ACT Symbol"].dropna().astype(str).tolist()
     )
+
+    tickers = [
+        t.strip() for t in tickers
+        if t.strip() and t.strip().lower() != "nan"
+    ]
 
     return sorted(set(tickers))
 
 
 scan_tickers = load_us_tickers()
+
 
 if st.button("Jalankan AI Stock Scanner"):
     st.info("Scanner akan menganalisis 10 saham teknologi.")
