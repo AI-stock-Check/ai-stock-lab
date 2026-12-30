@@ -207,7 +207,7 @@ if st.button("Analisis Saham"):
                         fold_predictions
                     )
 
-                                        fold_accuracies.append(fold_accuracy)
+                    fold_accuracies.append(fold_accuracy)
 
                 average_accuracy = sum(fold_accuracies) / len(fold_accuracies)
 
