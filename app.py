@@ -180,7 +180,8 @@ if st.button("Analisis Saham"):
                 tscv = TimeSeriesSplit(n_splits=5)
 
                 fold_accuracies = []
-
+                xgb_fold_accuracies = []
+                
                 for train_index, test_index in tscv.split(X):
                     X_train_fold = X.iloc[train_index]
                     X_test_fold = X.iloc[test_index]
@@ -209,12 +210,39 @@ if st.button("Analisis Saham"):
                     )
 
                     fold_accuracies.append(fold_accuracy)
+                    xgb_fold_model = XGBClassifier(
+                        n_estimators=300,
+                        max_depth=3,
+                        learning_rate=0.03,
+                        subsample=0.8,
+                        colsample_bytree=0.8,
+                        objective="binary:logistic",
+                        eval_metric="logloss",
+                        random_state=42,
+                        n_jobs=-1
+                    )
 
+                    xgb_fold_model.fit(X_train_fold, y_train_fold)
+
+                    xgb_fold_predictions = xgb_fold_model.predict(X_test_fold)
+
+                    xgb_fold_accuracy = accuracy_score(
+                        y_test_fold,
+                        xgb_fold_predictions
+                    )
+
+                    xgb_fold_accuracies.append(xgb_fold_accuracy)
+                    
                 average_accuracy = sum(fold_accuracies) / len(fold_accuracies)
-
+                xgb_average_accuracy = sum(xgb_fold_accuracies) / len(xgb_fold_accuracies)
+                
                 st.metric(
                     "Walk-Forward Accuracy",
                     f"{average_accuracy * 100:.2f}%"
+                )
+                st.metric(
+                    "XGBoost Walk-Forward Accuracy",
+                    f"{xgb_average_accuracy * 100:.2f}%"
                 )
                 
                 split = int(len(ml_data) * 0.8)
