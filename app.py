@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import TimeSeriesSplit
 from sklearn.metrics import accuracy_score
+from xgboost import XGBClassifier
 
 st.set_page_config(
     page_title="AI Stock Analyst",
@@ -236,7 +237,23 @@ if st.button("Analisis Saham"):
                 )
 
                 model.fit(X_train, y_train)
+                    xgb_model = XGBClassifier(
+                    n_estimators=300,
+                    max_depth=3,
+                    learning_rate=0.03,
+                    subsample=0.8,
+                    colsample_bytree=0.8,
+                    objective="binary:logistic",
+                    eval_metric="logloss",
+                    random_state=42,
+                    n_jobs=-1
+                )
 
+                xgb_model.fit(X_train, y_train)
+
+                xgb_predictions = xgb_model.predict(X_test)
+                xgb_accuracy = accuracy_score(y_test, xgb_predictions)
+                
                 st.write("AI berhasil dilatih!")
                 from sklearn.metrics import accuracy_score
 
@@ -246,7 +263,20 @@ if st.button("Analisis Saham"):
                     y_test,
                     test_predictions
                 )
+                st.subheader("Perbandingan Model AI")
 
+                col1, col2 = st.columns(2)
+
+                col1.metric(
+                    "Random Forest Accuracy",
+                    f"{accuracy * 100:.2f}%"
+                )
+
+                col2.metric(
+                    "XGBoost Accuracy",
+                    f"{xgb_accuracy * 100:.2f}%"
+                )
+                
                 st.metric(
                     "Akurasi Model",
                     f"{accuracy * 100:.2f}%"
