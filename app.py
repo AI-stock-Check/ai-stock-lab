@@ -141,20 +141,63 @@ if st.button("Jalankan AI Stock Scanner"):
             macd = ema12 - ema26
             signal = macd.ewm(span=9, adjust=False).mean()
 
-            results.append({
-                "Ticker": symbol,
-                "Harga": round(float(close.iloc[-1]), 2),
-                "RSI": round(float(rsi.iloc[-1]), 2),
-                "MACD": round(float(macd.iloc[-1]), 2),
-                "Sinyal MACD": "Bullish" if macd.iloc[-1] > signal.iloc[-1] else "Bearish"
-            })
+                    current_price = float(close.iloc[-1])
+        current_rsi = float(rsi.iloc[-1])
+        current_macd = float(macd.iloc[-1])
+        current_signal = float(signal.iloc[-1])
 
-        except Exception:
-            continue
+        ma20 = float(close.rolling(20).mean().iloc[-1])
+        ma50 = float(close.rolling(50).mean().iloc[-1])
 
-    if results:
-        scanner_df = pd.DataFrame(results)
-        st.dataframe(scanner_df, use_container_width=True)
+        score = 0
+
+        # RSI
+        if 50 <= current_rsi <= 65:
+            score += 25
+        elif 40 <= current_rsi < 50:
+            score += 15
+        elif 65 < current_rsi <= 70:
+            score += 15
+
+        # MACD
+        if current_macd > current_signal:
+            score += 25
+
+        # MA20
+        if current_price > ma20:
+            score += 25
+
+        # MA50
+        if current_price > ma50:
+            score += 25
+
+        results.append({
+            "Ticker": symbol,
+            "Harga": round(current_price, 2),
+            "RSI": round(current_rsi, 2),
+            "MACD": round(current_macd, 2),
+            "Sinyal MACD": "Bullish" if current_macd > current_signal else "Bearish",
+            "AI Ranking Score": score
+        })
+
+    except Exception:
+        continue
+
+if results:
+    scanner_df = pd.DataFrame(results)
+
+    scanner_df = scanner_df.sort_values(
+        by="AI Ranking Score",
+        ascending=False
+    )
+
+    scanner_df.insert(0, "Ranking", range(1, len(scanner_df) + 1))
+
+    st.subheader("🏆 AI Stock Ranking")
+    st.dataframe(scanner_df, use_container_width=True)
+
+else:
+    st.warning("Data saham tidak berhasil diambil.")
     else:
         st.warning("Data saham tidak berhasil diambil.")
 stock = yf.Ticker(ticker)
