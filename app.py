@@ -300,7 +300,24 @@ if st.button("Jalankan AI Stock Scanner"):
 
             if current_volume > volume_ma20:
                 score += 15
+            # Momentum jangka menengah
+            if return_1m > 0:
+                score += 5
+            else:
+                score -= 5
 
+            if return_3m > 0:
+                score += 10
+            else:
+                score -= 10
+
+            if return_6m > 0:
+                score += 10
+            else:
+                score -= 10
+
+            score = max(0, min(100, score))
+            
             if score >= 80:
                 trend = "Strong Bullish"
             elif score >= 65:
