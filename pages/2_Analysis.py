@@ -375,44 +375,59 @@ col2.metric(
 st.divider()
 st.subheader("Technical Signal")
 
-score = 0
-valid_signals = 0
+if ticker.strip().upper() == "SGOV":
 
-if pd.notna(latest_rsi):
-    valid_signals += 1
-    if latest_rsi < 30:
-        score += 1
-    elif latest_rsi > 70:
-        score -= 1
+    st.info(
+        "Cash Equivalent / Stable ETF — "
+        "SGOV adalah ETF Treasury jangka pendek. "
+        "Technical BUY/SELL signal tidak diterapkan."
+    )
 
-for ma in ["MA20", "MA50", "MA200"]:
-    value = history[ma].iloc[-1]
+    st.metric(
+        "Investment Classification",
+        "Cash Equivalent"
+    )
 
-    if pd.notna(value):
-        valid_signals += 1
-        score += 1 if latest_price > value else -1
-
-if pd.notna(latest_macd) and pd.notna(latest_signal):
-    valid_signals += 1
-    score += 1 if latest_macd > latest_signal else -1
-
-if valid_signals < 5:
-    st.warning("Data indikator belum cukup untuk menghasilkan sinyal.")
-elif score >= 4:
-    st.success("Strong Bullish")
-elif score >= 2:
-    st.success("Bullish")
-elif score >= -1:
-    st.info("Neutral")
-elif score >= -3:
-    st.warning("Bearish")
 else:
-    st.error("Strong Bearish")
 
-st.metric(
-    "Technical Score",
-    f"{score}/{valid_signals}"
-)
+    score = 0
+    valid_signals = 0
+
+    if pd.notna(latest_rsi):
+        valid_signals += 1
+        if latest_rsi < 30:
+            score += 1
+        elif latest_rsi > 70:
+            score -= 1
+
+    for ma in ["MA20", "MA50", "MA200"]:
+        value = history[ma].iloc[-1]
+
+        if pd.notna(value):
+            valid_signals += 1
+            score += 1 if latest_price > value else -1
+
+    if pd.notna(latest_macd) and pd.notna(latest_signal):
+        valid_signals += 1
+        score += 1 if latest_macd > latest_signal else -1
+
+    if valid_signals < 5:
+        st.warning("Data indikator belum cukup untuk menghasilkan sinyal.")
+    elif score >= 4:
+        st.success("Strong Bullish")
+    elif score >= 2:
+        st.success("Bullish")
+    elif score >= -1:
+        st.info("Neutral")
+    elif score >= -3:
+        st.warning("Bearish")
+    else:
+        st.error("Strong Bearish")
+
+    st.metric(
+        "Technical Score",
+        f"{score}/{valid_signals}"
+    )
 
 
 # FUNDAMENTAL ANALYSIS
