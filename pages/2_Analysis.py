@@ -548,7 +548,7 @@ except Exception:
 # YAHOO FINANCE ANALYST RECOMMENDATION
 
 st.divider()
-st.subheader("Yahoo Finance Analyst Recommendation")
+
 
 recommendation_key = str(
     info.get("recommendationKey", "")
