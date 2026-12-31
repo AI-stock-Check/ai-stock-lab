@@ -156,10 +156,12 @@ st.divider()
 # ==============================
 
 us_stocks = load_us_stocks()
+us_etfs = load_us_etfs()
 indo_stocks = load_indonesia_stocks()
 
 st.caption(f"Total saham US: {len(us_stocks):,}")
 st.caption(f"Total saham Indonesia: {len(indo_stocks):,}")
+st.caption(f"Total US ETF: {len(us_etfs):,}")
 
 # ==============================
 # MARKET SELECTION
