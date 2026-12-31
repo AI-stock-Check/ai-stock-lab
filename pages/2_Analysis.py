@@ -191,12 +191,15 @@ if market != "US ETFs":
 else:
     st.info("Analisis fundamental ETF akan menggunakan metrik khusus ETF pada tahap berikutnya.")
 
-st.metric("Technical Score", f"{score}/5")
+        st.metric("Technical Score", f"{score}/5")
 
         st.caption(
             "Data terakhir: "
             + history.index[-1].strftime("%Y-%m-%d")
         )
+
+    except Exception as e:
+        st.error(f"Gagal mengambil data: {e}")
 
     except Exception as e:
         st.error(f"Gagal mengambil data: {e}")
