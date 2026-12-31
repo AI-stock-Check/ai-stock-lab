@@ -413,6 +413,7 @@ st.metric(
     f"{score}/{valid_signals}"
 )
 
+
 # FUNDAMENTAL ANALYSIS
 
 st.divider()
