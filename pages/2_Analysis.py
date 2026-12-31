@@ -175,7 +175,22 @@ days = {
     "6M": 180,
     "1Y": 365
 }
+if period == "1D":
+    chart_data = stock.history(
+        period="1d",
+        interval="5m",
+        auto_adjust=True
+    )
 
+elif period == "10Y":
+    chart_data = stock.history(
+        period="10y",
+        interval="1d",
+        auto_adjust=True
+    )
+
+else:
+    chart_data = history.copy()
 
 
 # TECHNICAL INDICATORS
