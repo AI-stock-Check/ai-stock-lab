@@ -64,6 +64,7 @@ scan_tickers = load_us_tickers()
 st.write("Total ticker US:", len(scan_tickers))
 
 
+
 @st.cache_data(ttl=86400)
 def load_indonesia_tickers():
     url = "https://raw.githubusercontent.com/wildangunawan/Dataset-Saham-IDX/master/List%20Emiten/all.csv"
@@ -80,16 +81,27 @@ def load_indonesia_tickers():
 
         data = data[
             data["code"].str.fullmatch(r"[A-Z0-9]+", na=False)
-        ]
+        ].copy()
 
-        return sorted(set(data["code"] + ".JK"))
+        data["Ticker"] = data["code"] + ".JK"
+
+        return data.drop_duplicates(subset=["Ticker"])
 
     except Exception as e:
         st.error(f"Gagal mengambil database saham Indonesia: {e}")
-        return []
+        return pd.DataFrame()
 
 
-indonesia_tickers = load_indonesia_tickers()
+indonesia_data = load_indonesia_tickers()
+
+indonesia_tickers = (
+    indonesia_data["Ticker"].tolist()
+    if not indonesia_data.empty
+    else []
+)
+
+st.write("Total ticker Indonesia:", len(indonesia_tickers))
+
 st.write("Total ticker Indonesia:", len(indonesia_tickers))
 
 us_tickers = load_us_tickers()
