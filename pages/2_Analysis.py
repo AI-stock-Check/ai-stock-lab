@@ -371,6 +371,27 @@ if market == "US ETFs":
         st.write("DEBUG ETF OPERATIONS")
         st.write(fund_operations)
 
+        st.write("YFINANCE VERSION")
+        st.write(yf.__version__)
+
+        st.write("ETF INFO DATA")
+        st.write({
+            key: info.get(key)
+            for key in [
+                "longName",
+                "fundFamily",
+                "category",
+                "totalAssets",
+                "annualReportExpenseRatio",
+                "yield",
+                "beta3Year"
+            ]
+        })
+
+        st.write("FUNDS DATA TYPE")
+        st.write(type(funds_data))
+
+         
 if market != "US ETFs":
 
     fundamental_data = {
