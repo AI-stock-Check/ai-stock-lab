@@ -528,7 +528,7 @@ if st.button("Analisis Saham"):
             stock = yf.Ticker(ticker)
 
             try:
-                info = stock.info or {}
+                info = stock.get_info()
                 st.write("DEBUG Fundamental:", len(info))
                 st.write("DEBUG P/E:", info.get("trailingPE"))
             except Exception as e:
