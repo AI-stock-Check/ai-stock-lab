@@ -117,6 +117,35 @@ def load_us_etfs():
 
 
 # ==============================
+# PRICE HISTORY
+# ==============================
+
+@st.cache_data(ttl=900)
+def load_price_history(ticker):
+    try:
+        stock = yf.Ticker(ticker)
+
+        history = stock.history(
+            period="1y",
+            interval="1d",
+            auto_adjust=True
+        )
+
+        if history.empty:
+            return None
+
+        history = history.dropna(subset=["Close"])
+
+        if history.empty:
+            return None
+
+        return history
+
+    except Exception:
+        return None
+
+
+# ==============================
 # APP CONFIGURATION
 # ==============================
 
@@ -210,11 +239,60 @@ analyze_button = st.button(
 
 st.divider()
 
+
 if analyze_button:
     if ticker_input not in available_tickers:
         st.error("Ticker tidak ditemukan dalam database market ini.")
+
     else:
-        st.success(f"Ticker {ticker_input} siap dianalisis.")
+        with st.spinner(f"Mengambil data {ticker_input}..."):
+
+            history = load_price_history(ticker_input)
+
+        if history is None:
+            st.error("Data harga tidak tersedia. Coba lagi nanti.")
+
+        else:
+            latest_price = history["Close"].iloc[-1]
+
+            if len(history) >= 2:
+                previous_price = history["Close"].iloc[-2]
+                daily_change = (
+                    (latest_price - previous_price)
+                    / previous_price
+                ) * 100
+            else:
+                daily_change = 0
+
+            latest_volume = history["Volume"].iloc[-1]
+
+            st.success(f"Data {ticker_input} berhasil diambil!")
+
+            col1, col2, col3 = st.columns(3)
+
+            currency = "Rp" if market == "Indonesia - IHSG All Market" else "$"
+
+            col1.metric(
+                "Harga Terakhir",
+                f"{currency}{latest_price:,.2f}"
+            )
+
+            col2.metric(
+                "Perubahan Harian",
+                f"{daily_change:.2f}%"
+            )
+
+            col3.metric(
+                "Volume",
+                f"{latest_volume:,.0f}"
+            )
+
+            st.caption(
+                f"Data harga terakhir: {history.index[-1].strftime('%Y-%m-%d')}"
+            )
+
+            st.line_chart(history["Close"])
+
 
 st.caption(
     f"Market: {market} | "
