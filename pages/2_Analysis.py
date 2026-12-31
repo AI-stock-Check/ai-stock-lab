@@ -655,11 +655,7 @@ if market == "US ETFs":
         fund_overview = funds_data.fund_overview
         fund_operations = funds_data.fund_operations
 
-        st.write("DEBUG TYPE OVERVIEW:", type(fund_overview))
-        st.write("DEBUG TYPE OPERATIONS:", type(fund_operations))
-        st.write("DEBUG OVERVIEW DATA:", fund_overview)
-        st.write("DEBUG OPERATIONS DATA:", fund_operations.head())
-        st.write("DEBUG INFO ETF:", info)
+       
         
     except Exception:
         st.warning("Data khusus ETF gagal diambil dari Yahoo Finance.")
