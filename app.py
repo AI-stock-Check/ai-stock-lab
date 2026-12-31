@@ -529,15 +529,16 @@ if st.button("Analisis Saham"):
 
             try:
                 info = stock.info or {}
-                st.write("DEBUG Fundamental:", len(info))
-                st.write("DEBUG P/E:", info.get("trailingPE"))
 
-                financials = stock.financials
-                balance_sheet = stock.balance_sheet
+                st.write("DEBUG jumlah data:", len(info))
+                st.write("DEBUG isi data:", list(info.keys()))
+
+                st.write("DEBUG P/E:", info.get("trailingPE"))
+                st.write("DEBUG EPS:", info.get("trailingEps"))
 
             except Exception as e:
                 info = {}
-                st.warning(f"Data fundamental gagal diambil: {e}")
+                st.error(f"Error Yahoo Finance: {e}")
             if isinstance(data.columns, pd.MultiIndex):
                 data.columns = data.columns.get_level_values(0)
             data = data.dropna(subset=["Close"])
