@@ -90,6 +90,40 @@ def load_indonesia_stocks():
 
         return sorted(set(tickers + ".JK"))
 
+
+# ==============================
+# US ETF DATABASE
+# ==============================
+
+@st.cache_data(ttl=86400)
+def load_us_etfs():
+    url = "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt"
+
+    try:
+        response = requests.get(url, timeout=30)
+        response.raise_for_status()
+
+        df = pd.read_csv(
+            StringIO(response.text),
+            sep="|"
+        )
+
+        df = df[
+            (df["ETF"] == "Y") &
+            (df["Test Issue"] == "N") &
+            (df["Listing Exchange"].isin(["Q", "N", "A"]))
+        ]
+
+        df = df.dropna(subset=["Symbol"])
+        df = df[~df["Symbol"].str.contains(r"[\$^]", na=False)]
+
+        return sorted(df["Symbol"].astype(str).unique().tolist())
+
+    except Exception as e:
+        st.error(f"Gagal mengambil database US ETF: {e}")
+        return []
+
+    
     except Exception as e:
         st.error(f"Gagal mengambil database saham Indonesia: {e}")
         return []
