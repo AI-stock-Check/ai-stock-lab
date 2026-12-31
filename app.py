@@ -285,10 +285,14 @@ if st.button("Jalankan AI Stock Scanner"):
 
             score = 0
 
-            if 45 <= current_rsi <= 65:
+            if 50 <= current_rsi <= 65:
                 score += 20
-            elif 40 <= current_rsi < 45 or 65 < current_rsi <= 70:
+            elif 40 <= current_rsi < 50 or 65 < current_rsi <= 70:
                 score += 10
+            elif current_rsi > 70:
+                score -= 15
+            else:
+                score -= 10
 
             if current_macd > current_signal:
                 score += 25
@@ -305,20 +309,30 @@ if st.button("Jalankan AI Stock Scanner"):
                 score -= 10
 
             
-            if current_volume > volume_ma20:
+            if current_volume > volume_ma20 * 1.5:
                 score += 15
+            elif current_volume > volume_ma20:
+                score += 10
+            else:
+                score -= 5
             # Momentum jangka menengah
-            if return_1m > 0:
+            if return_1m >= 5:
+                score += 10
+            elif return_1m > 0:
                 score += 5
             else:
                 score -= 5
 
-            if return_3m > 0:
+            if return_3m >= 10:
+                score += 15
+            elif return_3m > 0:
                 score += 10
             else:
                 score -= 10
 
-            if return_6m > 0:
+            if return_6m >= 20:
+                score += 15
+            elif return_6m > 0:
                 score += 10
             else:
                 score -= 10
