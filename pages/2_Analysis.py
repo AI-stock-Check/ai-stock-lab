@@ -532,7 +532,10 @@ else:
 # FUNDAMENTAL ANALYSIS
 
 st.divider()
-st.subheader("Fundamental Analysis")
+st.markdown(
+    "<h2 style='text-align: center;'>Fundamental & Investment Recommendation</h2>",
+    unsafe_allow_html=True
+)
 
 info = {}
 funds_data = None
@@ -575,7 +578,7 @@ analyst_count = info.get("numberOfAnalystOpinions")
 # SUPERCUAN AI RECOMMENDATION
 
 st.divider()
-st.subheader("Investment Recommendation")
+
 
 # GENERATE SUPERCUAN RECOMMENDATION
 
