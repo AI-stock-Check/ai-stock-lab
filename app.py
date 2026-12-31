@@ -320,9 +320,8 @@ if st.button("Jalankan AI Stock Scanner"):
 
     if results:
         scanner_df = pd.DataFrame(results)
-
-        if market_choice == "US":
-    if not us_data.empty:
+if market_choice == "US":
+        if not us_data.empty:
         us_name_map = us_data.set_index("Ticker")["name"].to_dict()
 
         scanner_df.insert(
