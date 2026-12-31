@@ -44,6 +44,67 @@ with col2:
     )
 
 st.divider()
+st.header("1. Fundamental Analysis")
+
+fundamental_metrics = {
+    "Market Cap": info.get("marketCap"),
+    "Revenue Growth": info.get("revenueGrowth"),
+    "Profit Margin": info.get("profitMargins"),
+    "Return on Equity": info.get("returnOnEquity"),
+    "Debt to Equity": info.get("debtToEquity"),
+    "Earnings Growth": info.get("earningsGrowth"),
+    "Current Ratio": info.get("currentRatio"),
+    "Dividend Yield": info.get("dividendYield")
+}
+
+fundamental_rows = []
+
+for name, value in fundamental_metrics.items():
+    if value is None:
+        display = "N/A"
+    elif name in ["Revenue Growth", "Profit Margin", "Return on Equity",
+                  "Earnings Growth", "Dividend Yield"]:
+        display = f"{value * 100:.2f}%"
+    else:
+        display = f"{value:,.2f}"
+
+    fundamental_rows.append({
+        "Metric": name,
+        "Value": display
+    })
+
+st.dataframe(
+    fundamental_rows,
+    use_container_width=True,
+    hide_index=True
+)
+
+st.header("2. Valuation Analysis")
+
+valuation_metrics = {
+    "Trailing P/E": info.get("trailingPE"),
+    "Forward P/E": info.get("forwardPE"),
+    "Price to Book": info.get("priceToBook"),
+    "Price to Sales": info.get("priceToSalesTrailing12Months"),
+    "EV / EBITDA": info.get("enterpriseToEbitda"),
+    "PEG Ratio": info.get("trailingPegRatio")
+}
+
+valuation_rows = []
+
+for name, value in valuation_metrics.items():
+    valuation_rows.append({
+        "Metric": name,
+        "Value": f"{value:,.2f}" if value is not None else "N/A"
+    })
+
+st.dataframe(
+    valuation_rows,
+    use_container_width=True,
+    hide_index=True
+)
+
+st.divider()
 
 if st.button("⬅ Kembali ke Analysis"):
     st.switch_page("pages/2_Analysis.py")
