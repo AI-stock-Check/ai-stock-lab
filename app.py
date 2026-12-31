@@ -667,16 +667,16 @@ if st.button("Analisis Saham"):
                 "Volume_MA20"
             ]
 
-ml_data = data.dropna(
-    subset=features + ["Target"]
-).copy()
+            ml_data = data.dropna(
+                subset=features + ["Target"]
+            ).copy()
 
-ml_data["Target"] = ml_data["Target"].astype(int)
+            ml_data["Target"] = ml_data["Target"].astype(int)
 
-if len(ml_data) > 200:
+            if len(ml_data) > 200:
 
-    X = ml_data[features]
-    y = ml_data["Target"]
+                X = ml_data[features]
+                y = ml_data["Target"]
 
     tscv = TimeSeriesSplit(n_splits=5)
     fold_accuracies = []
@@ -777,16 +777,6 @@ if len(ml_data) > 200:
 
 else:
     st.warning("Data historis belum cukup untuk melatih AI.")
-
-            features = [
-                "Return",
-                "Volatility",
-                "MA_Ratio",
-                "RSI",
-                "MACD",
-                "Volume_Change",
-                "Volume_MA20"
-            ]
 
             ml_data = data.dropna(subset=features + ["Target"]).copy()
             ml_data["Target"] = ml_data["Target"].astype(int)
