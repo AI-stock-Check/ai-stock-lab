@@ -514,14 +514,7 @@ info = {}
 try:
     info = stock.info or {}
 
-    st.write("DEBUG jumlah data:", len(info))
-    st.write("DEBUG fundamental:", {
-        "P/E": info.get("trailingPE"),
-        "EPS": info.get("trailingEps"),
-        "Market Cap": info.get("marketCap"),
-        "Revenue": info.get("totalRevenue"),
-        "Profit Margin": info.get("profitMargins")
-    })
+  
 
 except Exception as e:
     st.error(f"Error Yahoo Finance: {e}")
