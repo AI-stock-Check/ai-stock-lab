@@ -100,7 +100,6 @@ indonesia_tickers = (
     else []
 )
 
-st.write("Total ticker Indonesia:", len(indonesia_tickers))
 
 st.write("Total ticker Indonesia:", len(indonesia_tickers))
 
