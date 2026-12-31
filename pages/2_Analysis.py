@@ -654,6 +654,10 @@ if market == "US ETFs":
         funds_data = stock.funds_data
         fund_overview = funds_data.fund_overview
         fund_operations = funds_data.fund_operations
+
+        st.write("DEBUG TYPE OVERVIEW:", type(fund_overview))
+        st.write("DEBUG TYPE OPERATIONS:", type(fund_operations))
+   
     except Exception:
         st.warning("Data khusus ETF gagal diambil dari Yahoo Finance.")
 
@@ -670,8 +674,6 @@ def get_etf_value(key, fallback=None):
 # PREPARE ETF SCORING DATA
 
 etf_scoring_data = {}
-st.write("DEBUG ETF DATA:", etf_scoring_data)
-st.write("DEBUG ETF QUALITY:", analysis_result["scores"] if "analysis_result" in locals() else "Belum dihitung")
 if market == "US ETFs":
     etf_scoring_data = {
         "expenseRatio": get_etf_value("netExpenseRatio"),
