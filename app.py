@@ -133,7 +133,7 @@ indonesia_tickers = (
 )
 
 
-"Total ticker Indonesia:", len(indonesia_tickers))
+st.write("Total ticker Indonesia:", len(indonesia_tickers))
 
 us_data = load_us_tickers()
 
@@ -143,7 +143,7 @@ us_tickers = (
     else []
 )
 
-"Total ticker US:", len(us_tickers))
+st.write("Total ticker US:", len(us_tickers))
 scan_tickers = us_tickers + indonesia_tickers
 
 market_choice = st.selectbox(
