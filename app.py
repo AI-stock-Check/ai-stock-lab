@@ -89,9 +89,6 @@ def load_indonesia_tickers():
         st.error(f"Gagal mengambil database saham Indonesia: {e}")
         return []
 
-        except Exception:
-            continue
-
     if results:
         scanner_df = pd.DataFrame(results)
 
