@@ -655,17 +655,17 @@ if st.button("Analisis Saham"):
 
 
             st.subheader("Indikator MACD")
-st.subheader("AI Stock Prediction - LightGBM")
+            st.subheader("AI Stock Prediction - LightGBM")
 
-features = [
-    "Return",
-    "Volatility",
-    "MA_Ratio",
-    "RSI",
-    "MACD",
-    "Volume_Change",
-    "Volume_MA20"
-]
+            features = [
+                "Return",
+                "Volatility",
+                "MA_Ratio",
+                "RSI",
+                "MACD",
+                "Volume_Change",
+                "Volume_MA20"
+            ]
 
 ml_data = data.dropna(
     subset=features + ["Target"]
