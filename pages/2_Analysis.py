@@ -651,6 +651,10 @@ if market != "US ETFs":
         hide_index=True
     )
 
+st.caption(
+    "Supercuan AI Stock Analyst | Market data provided by Yahoo Finance"
+)
+
 # ETF ANALYSIS
 
 else:
