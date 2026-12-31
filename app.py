@@ -265,6 +265,7 @@ if st.button("Jalankan AI Stock Scanner"):
             ma20 = float(close.rolling(20).mean().iloc[-1])
             ma50 = float(close.rolling(50).mean().iloc[-1])
 
+            ma200 = float(close.rolling(200).mean().iloc[-1])
             current_volume = float(volume.iloc[-1])
             volume_ma20 = float(volume.rolling(20).mean().iloc[-1])
 
@@ -272,7 +273,7 @@ if st.button("Jalankan AI Stock Scanner"):
                 continue
             values = [
                 current_price, current_rsi, current_macd,
-                current_signal, ma20, ma50,
+                current_signal, ma20, ma200,
                 current_volume, volume_ma20
             ]
 
@@ -298,6 +299,12 @@ if st.button("Jalankan AI Stock Scanner"):
             if current_price > ma50:
                 score += 20
 
+            if current_price > ma200:
+                score += 10
+            else:
+                score -= 10
+
+            score = max(0, min(100, score))
             if current_volume > volume_ma20:
                 score += 15
             # Momentum jangka menengah
@@ -335,6 +342,7 @@ if st.button("Jalankan AI Stock Scanner"):
                 "Return 1M": round(return_1m, 2),
                 "Return 3M": round(return_3m, 2),
                 "Return 6M": round(return_6m, 2),
+                "MA200": round(ma200, 2),
                 "RSI": round(current_rsi, 2),
                 "MACD": round(current_macd, 2),
                 "Sinyal MACD": (
