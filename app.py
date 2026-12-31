@@ -507,8 +507,6 @@ if st.button("Jalankan AI Stock Scanner"):
     else:
         st.warning("Data saham tidak berhasil diambil.")
 
-
-
 stock = yf.Ticker(ticker)
 
 try:
@@ -522,6 +520,8 @@ except Exception as e:
     info = {}
     st.warning("Gagal mengambil data fundamental. Coba lagi nanti.")
 if st.button("Analisis Saham"):
+
+
 
     with st.spinner("Mengambil data saham..."):
 
