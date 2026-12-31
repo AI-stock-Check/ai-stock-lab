@@ -13,7 +13,7 @@ from lightgbm import LGBMClassifier
 
 
 from io import StringIO
-
+from zoneinfo import ZoneInfo
 
 # ==============================
 # STOCK DATABASE
