@@ -3,10 +3,9 @@ import concurrent.futures
 import yfinance as yf
 import pandas as pd
 import matplotlib.pyplot as plt
-from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import TimeSeriesSplit
 from sklearn.metrics import accuracy_score
-from xgboost import XGBClassifier
+from lightgbm import LGBMClassifier
 
 st.set_page_config(
     page_title="AI Stock Analyst",
@@ -554,11 +553,11 @@ if st.button("Analisis Saham"):
             data["Volume_MA20"] = data["Volume"].rolling(window=20).mean()
             data["MA_Ratio"] = data["Close"] / data["MA_20"]
 
-            next_close = data["Close"].shift(-1)
+            future_close = data["Close"].shift(-5)
 
             data["Target"] = (
-                (next_close > data["Close"])
-                .where(next_close.notna())
+                (future_close > data["Close"])
+               .where(future_close.notna())
             )
             
             delta = data["Close"].diff()
@@ -656,7 +655,128 @@ if st.button("Analisis Saham"):
 
 
             st.subheader("Indikator MACD")
-            st.subheader("AI Prediction - Random Forest")
+st.subheader("AI Stock Prediction - LightGBM")
+
+features = [
+    "Return",
+    "Volatility",
+    "MA_Ratio",
+    "RSI",
+    "MACD",
+    "Volume_Change",
+    "Volume_MA20"
+]
+
+ml_data = data.dropna(
+    subset=features + ["Target"]
+).copy()
+
+ml_data["Target"] = ml_data["Target"].astype(int)
+
+if len(ml_data) > 200:
+
+    X = ml_data[features]
+    y = ml_data["Target"]
+
+    tscv = TimeSeriesSplit(n_splits=5)
+    fold_accuracies = []
+
+    for train_index, test_index in tscv.split(X):
+
+        X_train_fold = X.iloc[train_index]
+        X_test_fold = X.iloc[test_index]
+
+        y_train_fold = y.iloc[train_index]
+        y_test_fold = y.iloc[test_index]
+
+        fold_model = LGBMClassifier(
+            n_estimators=200,
+            max_depth=4,
+            learning_rate=0.03,
+            num_leaves=15,
+            subsample=0.8,
+            colsample_bytree=0.8,
+            class_weight="balanced",
+            verbosity=-1,
+            random_state=42
+        )
+
+        fold_model.fit(X_train_fold, y_train_fold)
+
+        predictions = fold_model.predict(X_test_fold)
+
+        fold_accuracies.append(
+            accuracy_score(y_test_fold, predictions)
+        )
+
+    average_accuracy = sum(fold_accuracies) / len(fold_accuracies)
+
+    st.metric(
+        "Walk-Forward Accuracy",
+        f"{average_accuracy * 100:.2f}%"
+    )
+
+    split = int(len(X) * 0.8)
+
+    X_train = X.iloc[:split]
+    X_test = X.iloc[split:]
+
+    y_train = y.iloc[:split]
+    y_test = y.iloc[split:]
+
+    model = LGBMClassifier(
+        n_estimators=200,
+        max_depth=4,
+        learning_rate=0.03,
+        num_leaves=15,
+        subsample=0.8,
+        colsample_bytree=0.8,
+        class_weight="balanced",
+        verbosity=-1,
+        random_state=42
+    )
+
+    model.fit(X_train, y_train)
+
+    predictions = model.predict(X_test)
+
+    accuracy = accuracy_score(y_test, predictions)
+
+    st.metric(
+        "Model Accuracy",
+        f"{accuracy * 100:.2f}%"
+    )
+
+    latest_data = X.iloc[[-1]]
+
+    probabilities = model.predict_proba(latest_data)[0]
+
+    up_probability = probabilities[list(model.classes_).index(1)] * 100
+    down_probability = probabilities[list(model.classes_).index(0)] * 100
+
+    st.subheader("Hasil Prediksi 5 Hari")
+
+    col1, col2 = st.columns(2)
+
+    col1.metric(
+        "Probabilitas Naik",
+        f"{up_probability:.2f}%"
+    )
+
+    col2.metric(
+        "Probabilitas Turun",
+        f"{down_probability:.2f}%"
+    )
+
+    if up_probability >= 60:
+        st.success("BUY - Potensi naik")
+    elif down_probability >= 60:
+        st.warning("SELL - Potensi turun")
+    else:
+        st.info("HOLD - Sinyal belum kuat")
+
+else:
+    st.warning("Data historis belum cukup untuk melatih AI.")
 
             features = [
                 "Return",
@@ -671,176 +791,7 @@ if st.button("Analisis Saham"):
             ml_data = data.dropna(subset=features + ["Target"]).copy()
             ml_data["Target"] = ml_data["Target"].astype(int)
             
-            if len(ml_data) > 100:
 
-                X = ml_data[features]
-                y = ml_data["Target"]
-                tscv = TimeSeriesSplit(n_splits=5)
-
-                fold_accuracies = []
-                xgb_fold_accuracies = []
-                
-                for train_index, test_index in tscv.split(X):
-                    X_train_fold = X.iloc[train_index]
-                    X_test_fold = X.iloc[test_index]
-
-                    y_train_fold = y.iloc[train_index]
-                    y_test_fold = y.iloc[test_index]
-
-                    fold_model = RandomForestClassifier(
-                       n_estimators=500,
-                       max_depth=8,
-                       min_samples_split=10,
-                       min_samples_leaf=5,
-                       max_features="sqrt",
-                       class_weight="balanced",
-                       random_state=42,
-                       n_jobs=-1
-                    )
-
-                    fold_model.fit(X_train_fold, y_train_fold)
-
-                    fold_predictions = fold_model.predict(X_test_fold)
-
-                    fold_accuracy = accuracy_score(
-                        y_test_fold,
-                        fold_predictions
-                    )
-
-                    fold_accuracies.append(fold_accuracy)
-                    xgb_fold_model = XGBClassifier(
-                        n_estimators=300,
-                        max_depth=3,
-                        learning_rate=0.03,
-                        subsample=0.8,
-                        colsample_bytree=0.8,
-                        objective="binary:logistic",
-                        eval_metric="logloss",
-                        random_state=42,
-                        n_jobs=-1
-                    )
-
-                    xgb_fold_model.fit(X_train_fold, y_train_fold)
-
-                    xgb_fold_predictions = xgb_fold_model.predict(X_test_fold)
-
-                    xgb_fold_accuracy = accuracy_score(
-                        y_test_fold,
-                        xgb_fold_predictions
-                    )
-
-                    xgb_fold_accuracies.append(xgb_fold_accuracy)
-                    
-                average_accuracy = sum(fold_accuracies) / len(fold_accuracies)
-                xgb_average_accuracy = sum(xgb_fold_accuracies) / len(xgb_fold_accuracies)
-                
-                st.metric(
-                    "Walk-Forward Accuracy",
-                    f"{average_accuracy * 100:.2f}%"
-                )
-                st.metric(
-                    "XGBoost Walk-Forward Accuracy",
-                    f"{xgb_average_accuracy * 100:.2f}%"
-                )
-                
-                split = int(len(ml_data) * 0.8)
-
-                X_train = X.iloc[:split]
-                X_test = X.iloc[split:]
-
-                y_train = y.iloc[:split]
-                y_test = y.iloc[split:]
-
-                model = RandomForestClassifier(
-                    n_estimators=500,
-                    max_depth=8,
-                    min_samples_split=10,
-                    min_samples_leaf=5,
-                    max_features="sqrt",
-                    class_weight="balanced",
-                    random_state=42,
-                    n_jobs=-1
-                )
-
-                model.fit(X_train, y_train)
-                xgb_model = XGBClassifier(
-                    n_estimators=300,
-                    max_depth=3,
-                    learning_rate=0.03,
-                    subsample=0.8,
-                    colsample_bytree=0.8,
-                    objective="binary:logistic",
-                    eval_metric="logloss",
-                    random_state=42,
-                    n_jobs=-1
-                )
-
-                xgb_model.fit(X_train, y_train)
-
-                xgb_predictions = xgb_model.predict(X_test)
-                xgb_accuracy = accuracy_score(y_test, xgb_predictions)
-                
-                st.write("AI berhasil dilatih!")
-                from sklearn.metrics import accuracy_score
-
-                test_predictions = model.predict(X_test)
-
-                accuracy = accuracy_score(
-                    y_test,
-                    test_predictions
-                )
-                st.subheader("Perbandingan Model AI")
-
-                col1, col2 = st.columns(2)
-
-                col1.metric(
-                    "Random Forest Accuracy",
-                    f"{accuracy * 100:.2f}%"
-                )
-
-                col2.metric(
-                    "XGBoost Accuracy",
-                    f"{xgb_accuracy * 100:.2f}%"
-                )
-                
-                st.metric(
-                    "Akurasi Model",
-                    f"{accuracy * 100:.2f}%"
-                )
-                from sklearn.metrics import classification_report
-
-                report = classification_report(
-                    y_test,
-                    test_predictions,
-                    output_dict=True,
-                    zero_division=0
-                )
-
-                st.subheader("Evaluasi AI")
-                st.write("Precision Naik:", f"{report.get('1', {}).get('precision', 0) * 100:.2f}%")
-                st.write("Recall Naik:", f"{report.get('1', {}).get('recall', 0) * 100:.2f}%")
-                st.write("F1-Score Naik:", f"{report.get('1', {}).get('f1-score', 0) * 100:.2f}%")
-                
-                latest_data = X.iloc[[-1]]
-
-                prediction = model.predict(latest_data)[0]
-
-                probabilities = model.predict_proba(latest_data)[0]
-
-                up_probability = probabilities[list(model.classes_).index(1)] * 100
-                down_probability = probabilities[list(model.classes_).index(0)] * 100
-
-                st.subheader("Hasil Prediksi AI")
-
-                col1, col2 = st.columns(2)
-
-                col1.metric("Probabilitas Naik", f"{up_probability:.2f}%")
-                col2.metric("Probabilitas Turun", f"{down_probability:.2f}%")
-
-                if prediction == 1:
-                    st.success("AI memprediksi harga berpotensi NAIK")
-                else:
-                    st.warning("AI memprediksi harga berpotensi TURUN")
             
             latest_macd = data["MACD"].iloc[-1]
             latest_signal = data["Signal"].iloc[-1]
