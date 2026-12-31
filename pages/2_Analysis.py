@@ -652,11 +652,25 @@ st.divider()
 
 # GENERATE SUPERCUAN RECOMMENDATION
 
+# PREPARE ETF SCORING DATA
+
+etf_scoring_data = {}
+
+if market == "US ETFs":
+    etf_scoring_data = {
+        "expenseRatio": get_etf_value("netExpenseRatio"),
+        "totalAssets": get_etf_value("totalAssets"),
+        "threeYearReturn": get_etf_value("threeYearAverageReturn"),
+        "fiveYearReturn": get_etf_value("fiveYearAverageReturn"),
+        "beta": get_etf_value("beta3Year")
+    }
+
 analysis_result = generate_analysis(
     ticker=ticker,
     market=market,
     info=info,
-    history=history
+    history=history,
+    etf_data=etf_scoring_data
 )
 
 supercuan_recommendation = analysis_result["recommendation"]
