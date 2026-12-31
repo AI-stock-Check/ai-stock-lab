@@ -539,7 +539,11 @@ if st.button("Analisis Saham"):
         else:
             if isinstance(data.columns, pd.MultiIndex):
                 data.columns = data.columns.get_level_values(0)
+            data = data.dropna(subset=["Close"])
 
+            if len(data) < 2:
+                st.error("Data harga tidak cukup untuk dianalisis.")
+                st.stop()
             latest_price = data["Close"].iloc[-1]
             previous_price = data["Close"].iloc[-2]
 
