@@ -184,10 +184,16 @@ st.caption(
 # ASSET INPUT
 # ==============================
 
-ticker_input = st.text_input(
-    "Masukkan kode saham atau ETF",
-    placeholder="Contoh: NVDA, VOO, QQQM, BBCA.JK"
-).upper().strip()
+
+ticker_input = st.selectbox(
+    "Cari atau pilih kode saham / ETF",
+    options=[""] + available_tickers,
+    index=0,
+    placeholder="Ketik ticker, contoh NVDA, VOO, BBCA.JK"
+)
+
+ticker_input = ticker_input.upper().strip()
+
 
 # ==============================
 # ANALYSIS BUTTON
