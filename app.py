@@ -1,4 +1,3 @@
-
 import streamlit as st
 import yfinance as yf
 import pandas as pd
@@ -11,6 +10,90 @@ from datetime import datetime, timezone
 from sklearn.model_selection import TimeSeriesSplit
 from sklearn.metrics import accuracy_score
 from lightgbm import LGBMClassifier
+
+
+from io import StringIO
+
+# ==============================
+# STOCK DATABASE
+# ==============================
+
+@st.cache_data(ttl=86400)
+def load_us_stocks():
+    url = "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt"
+
+    try:
+        response = requests.get(url, timeout=30)
+        response.raise_for_status()
+
+        df = pd.read_csv(
+            StringIO(response.text),
+            sep="|"
+        )
+
+        df = df[
+            (df["ETF"] == "N") &
+            (df["Test Issue"] == "N") &
+            (df["Listing Exchange"].isin(["Q", "N", "A"]))
+        ]
+
+        df = df.dropna(subset=["Symbol"])
+        df = df[~df["Symbol"].str.contains(r"[\$^]", na=False)]
+
+        return sorted(df["Symbol"].astype(str).unique().tolist())
+
+    except Exception as e:
+        st.error(f"Gagal mengambil database saham US: {e}")
+        return []
+
+
+@st.cache_data(ttl=86400)
+def load_indonesia_stocks():
+    url = (
+        "https://raw.githubusercontent.com/"
+        "wildangunawan/Dataset-Saham-IDX/master/"
+        "List%20Emiten/all.csv"
+    )
+
+    try:
+        response = requests.get(url, timeout=30)
+        response.raise_for_status()
+
+        df = pd.read_csv(StringIO(response.text))
+
+        possible_columns = [
+            "kode", "symbol", "ticker",
+            "code", "kode saham", "kode_emiten"
+        ]
+
+        columns = {
+            str(col).strip().lower(): col
+            for col in df.columns
+        }
+
+        ticker_column = next(
+            (columns[col] for col in possible_columns if col in columns),
+            df.columns[0]
+        )
+
+        tickers = (
+            df[ticker_column]
+            .dropna()
+            .astype(str)
+            .str.strip()
+            .str.upper()
+        )
+
+        tickers = tickers[
+            tickers.str.match(r"^[A-Z0-9]+$")
+        ]
+
+        return sorted(set(tickers + ".JK"))
+
+    except Exception as e:
+        st.error(f"Gagal mengambil database saham Indonesia: {e}")
+        return []
+
 
 # ==============================
 # APP CONFIGURATION
