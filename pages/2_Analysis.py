@@ -624,10 +624,33 @@ st.divider()
 
 # GENERATE SUPERCUAN RECOMMENDATION
 
-if market == "US ETFs":
-    supercuan_recommendation = "N/A"
-    recommendation_reason = "Model rekomendasi khusus ETF belum tersedia."
+if market == "US ETFs" and ticker.strip().upper() == "SGOV":
+    supercuan_recommendation = "HOLD"
+    recommendation_reason = "SGOV merupakan cash equivalent dengan volatilitas harga rendah."
     technical_score_display = "N/A"
+
+elif market == "US ETFs":
+    technical_score_display = f"{score}/{valid_signals}"
+
+    if valid_signals < 5:
+        supercuan_recommendation = "N/A"
+        recommendation_reason = "Data teknikal belum cukup."
+
+    elif is_overbought or is_deep_drawdown:
+        supercuan_recommendation = "HOLD"
+        recommendation_reason = "Momentum atau kondisi drawdown membutuhkan konfirmasi."
+
+    elif score >= 2:
+        supercuan_recommendation = "BUY"
+        recommendation_reason = "Indikator teknikal ETF cenderung bullish."
+
+    elif score >= -1:
+        supercuan_recommendation = "HOLD"
+        recommendation_reason = "Sinyal teknikal ETF belum menunjukkan arah kuat."
+
+    else:
+        supercuan_recommendation = "SELL"
+        recommendation_reason = "Indikator teknikal ETF cenderung bearish."
 
 elif ticker.strip().upper() == "SGOV":
     supercuan_recommendation = "HOLD"
