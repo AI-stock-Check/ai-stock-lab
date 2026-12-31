@@ -263,8 +263,6 @@ if analyze_button:
         st.switch_page("pages/2_Analysis.py")
 
 
-
-
 st.caption(
     f"Market: {market} | "
     f"Updated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}"
