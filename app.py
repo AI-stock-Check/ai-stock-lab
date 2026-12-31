@@ -197,7 +197,7 @@ if st.button("Jalankan AI Stock Scanner"):
         scanner_df = scanner_df.sort_values(
             by="AI Ranking Score",
             ascending=False
-        )
+        ).reset_index(drop=True)
 
         scanner_df.insert(
             0,
