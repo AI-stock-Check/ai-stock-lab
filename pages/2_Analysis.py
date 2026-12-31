@@ -152,16 +152,134 @@ history["Signal"] = history["MACD"].ewm(
     adjust=False
 ).mean()
 
-st.write("**Price and Moving Average**")
+# INTERACTIVE PLOTLY CHART
 
-st.line_chart(
-    history[["Close", "MA20", "MA50", "MA200"]]
+fig = make_subplots(
+    rows=4,
+    cols=1,
+    shared_xaxes=True,
+    vertical_spacing=0.04,
+    row_heights=[0.48, 0.15, 0.18, 0.19],
+    subplot_titles=(
+        "Price & Moving Averages",
+        "Trading Volume",
+        "RSI (14)",
+        "MACD"
+    )
 )
 
-st.write("**MACD**")
+# CANDLESTICK
 
-st.line_chart(
-    history[["MACD", "Signal"]]
+fig.add_trace(
+    go.Candlestick(
+        x=chart_history.index,
+        open=chart_history["Open"],
+        high=chart_history["High"],
+        low=chart_history["Low"],
+        close=chart_history["Close"],
+        name="Price"
+    ),
+    row=1, col=1
+)
+
+# MOVING AVERAGES
+
+for ma in ["MA20", "MA50", "MA200"]:
+    fig.add_trace(
+        go.Scatter(
+            x=chart_history.index,
+            y=chart_history[ma],
+            mode="lines",
+            name=ma
+        ),
+        row=1, col=1
+    )
+
+# VOLUME
+
+fig.add_trace(
+    go.Bar(
+        x=chart_history.index,
+        y=chart_history["Volume"],
+        name="Volume"
+    ),
+    row=2, col=1
+)
+
+# RSI
+
+fig.add_trace(
+    go.Scatter(
+        x=chart_history.index,
+        y=chart_history["RSI"],
+        mode="lines",
+        name="RSI"
+    ),
+    row=3, col=1
+)
+
+fig.add_hline(
+    y=70, line_dash="dash",
+    row=3, col=1
+)
+
+fig.add_hline(
+    y=30, line_dash="dash",
+    row=3, col=1
+)
+
+fig.update_yaxes(range=[0, 100], row=3, col=1)
+
+# MACD HISTOGRAM
+
+fig.add_trace(
+    go.Bar(
+        x=chart_history.index,
+        y=chart_history["MACD"] - chart_history["Signal"],
+        name="MACD Histogram"
+    ),
+    row=4, col=1
+)
+
+# MACD & SIGNAL LINE
+
+fig.add_trace(
+    go.Scatter(
+        x=chart_history.index,
+        y=chart_history["MACD"],
+        mode="lines",
+        name="MACD"
+    ),
+    row=4, col=1
+)
+
+fig.add_trace(
+    go.Scatter(
+        x=chart_history.index,
+        y=chart_history["Signal"],
+        mode="lines",
+        name="Signal"
+    ),
+    row=4, col=1
+)
+
+# LAYOUT
+
+fig.update_layout(
+    height=950,
+    xaxis_rangeslider_visible=False,
+    hovermode="x unified",
+    legend=dict(
+        orientation="h",
+        y=1.02,
+        x=0
+    ),
+    margin=dict(l=20, r=20, t=70, b=20)
+)
+
+st.plotly_chart(
+    fig,
+    use_container_width=True
 )
 
 latest_rsi = history["RSI"].iloc[-1]
