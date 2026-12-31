@@ -63,6 +63,7 @@ def load_us_tickers():
 scan_tickers = load_us_tickers()
 st.write("Total ticker US:", len(scan_tickers))
 
+
 @st.cache_data(ttl=86400)
 def load_indonesia_tickers():
     url = "https://raw.githubusercontent.com/wildangunawan/Dataset-Saham-IDX/master/List%20Emiten/all.csv"
@@ -81,13 +82,195 @@ def load_indonesia_tickers():
             data["code"].str.fullmatch(r"[A-Z0-9]+", na=False)
         ]
 
-        tickers = sorted(set(data["code"] + ".JK"))
-
-        return tickers
+        return sorted(set(data["code"] + ".JK"))
 
     except Exception as e:
         st.error(f"Gagal mengambil database saham Indonesia: {e}")
         return []
+
+
+indonesia_tickers = load_indonesia_tickers()
+st.write("Total ticker Indonesia:", len(indonesia_tickers))
+
+us_tickers = load_us_tickers()
+scan_tickers = us_tickers + indonesia_tickers
+
+market_choice = st.selectbox(
+    "Pilih Pasar Saham",
+    ["US", "Indonesia", "Semua"]
+)
+
+scan_limit = st.selectbox(
+    "Jumlah saham yang dianalisis",
+    [10, 25, 50, 100]
+)
+
+
+def sample_tickers(tickers, limit):
+    if len(tickers) <= limit:
+        return tickers
+
+    if limit <= 1:
+        return tickers[:1]
+
+    indexes = [
+        round(i * (len(tickers) - 1) / (limit - 1))
+        for i in range(limit)
+    ]
+
+    return [tickers[i] for i in indexes]
+
+
+if market_choice == "US":
+    selected_tickers = sample_tickers(us_tickers, scan_limit)
+
+elif market_choice == "Indonesia":
+    selected_tickers = sample_tickers(
+        indonesia_tickers,
+        scan_limit
+    )
+
+else:
+    us_count = (scan_limit + 1) // 2
+    id_count = scan_limit // 2
+
+    selected_tickers = (
+        sample_tickers(us_tickers, us_count)
+        + sample_tickers(indonesia_tickers, id_count)
+    )
+
+
+if st.button("Jalankan AI Stock Scanner"):
+
+    st.info(
+        f"Scanner menganalisis {len(selected_tickers)} saham."
+    )
+
+    results = []
+
+    for symbol in selected_tickers:
+        try:
+            scan_data = yf.download(
+                symbol,
+                period="6mo",
+                interval="1d",
+                auto_adjust=True,
+                progress=False
+            )
+
+            if scan_data.empty:
+                continue
+
+            if isinstance(scan_data.columns, pd.MultiIndex):
+                scan_data.columns = scan_data.columns.get_level_values(0)
+
+            close = scan_data["Close"]
+            volume = scan_data["Volume"]
+
+            if isinstance(close, pd.DataFrame):
+                close = close.iloc[:, 0]
+
+            if isinstance(volume, pd.DataFrame):
+                volume = volume.iloc[:, 0]
+
+            close = close.dropna()
+            volume = volume.reindex(close.index)
+
+            if len(close) < 50:
+                continue
+
+            rsi_delta = close.diff()
+
+            gain = rsi_delta.clip(lower=0).rolling(14).mean()
+            loss = -rsi_delta.clip(upper=0).rolling(14).mean()
+
+            rs = gain / loss.replace(0, float("nan"))
+            rsi = 100 - (100 / (1 + rs))
+
+            rsi = rsi.mask((loss == 0) & (gain > 0), 100)
+            rsi = rsi.mask((loss == 0) & (gain == 0), 50)
+
+            ema12 = close.ewm(span=12, adjust=False).mean()
+            ema26 = close.ewm(span=26, adjust=False).mean()
+
+            macd = ema12 - ema26
+            signal = macd.ewm(span=9, adjust=False).mean()
+
+            current_price = float(close.iloc[-1])
+            current_rsi = float(rsi.iloc[-1])
+            current_macd = float(macd.iloc[-1])
+            current_signal = float(signal.iloc[-1])
+
+            ma20 = float(close.rolling(20).mean().iloc[-1])
+            ma50 = float(close.rolling(50).mean().iloc[-1])
+
+            current_volume = float(volume.iloc[-1])
+            volume_ma20 = float(volume.rolling(20).mean().iloc[-1])
+
+            values = [
+                current_price,
+                current_rsi,
+                current_macd,
+                current_signal,
+                ma20,
+                ma50,
+                current_volume,
+                volume_ma20
+            ]
+
+            if any(pd.isna(value) for value in values):
+                continue
+
+            if current_price <= 0 or volume_ma20 <= 0:
+                continue
+
+            score = 0
+
+            if 45 <= current_rsi <= 65:
+                score += 20
+            elif 40 <= current_rsi < 45 or 65 < current_rsi <= 70:
+                score += 10
+
+            if current_macd > current_signal:
+                score += 25
+
+            if current_price > ma20:
+                score += 20
+
+            if current_price > ma50:
+                score += 20
+
+            if current_volume > volume_ma20:
+                score += 15
+
+            if score >= 80:
+                trend = "Strong Bullish"
+            elif score >= 65:
+                trend = "Bullish"
+            elif score >= 45:
+                trend = "Neutral"
+            elif score >= 25:
+                trend = "Bearish"
+            else:
+                trend = "Strong Bearish"
+
+            results.append({
+                "Ticker": symbol,
+                "Harga": round(current_price, 2),
+                "RSI": round(current_rsi, 2),
+                "MACD": round(current_macd, 2),
+                "Sinyal MACD": (
+                    "Bullish"
+                    if current_macd > current_signal
+                    else "Bearish"
+                ),
+                "Volume": round(current_volume),
+                "AI Ranking Score": score,
+                "Trend": trend
+            })
+
+        except Exception:
+            continue
 
     if results:
         scanner_df = pd.DataFrame(results)
@@ -108,6 +291,8 @@ def load_indonesia_tickers():
 
     else:
         st.warning("Data saham tidak berhasil diambil.")
+
+
 
 stock = yf.Ticker(ticker)
 
