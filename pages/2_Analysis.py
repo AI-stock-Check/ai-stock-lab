@@ -595,66 +595,22 @@ else:
 # SUPERCUAN AI RECOMMENDATION
 
 st.divider()
-st.subheader("Supercuan AI Recommendation")
+st.subheader("Investment Recommendation")
+
+# GENERATE SUPERCUAN RECOMMENDATION
 
 if market == "US ETFs":
-    st.info(
-        "ETF recommendation model belum tersedia. "
-        "Analisis ETF akan menggunakan metodologi khusus."
-    )
+    supercuan_recommendation = "N/A"
+    recommendation_reason = "Model rekomendasi khusus ETF belum tersedia."
+    technical_score_display = "N/A"
 
 elif ticker.strip().upper() == "SGOV":
-    st.info("HOLD — SGOV dikategorikan sebagai cash equivalent.")
+    supercuan_recommendation = "HOLD"
+    recommendation_reason = "SGOV dikategorikan sebagai cash equivalent."
+    technical_score_display = "N/A"
 
 else:
-    if valid_signals < 5:
-        supercuan_recommendation = "N/A"
-        recommendation_reason = "Data teknikal belum cukup."
-
-    elif is_overbought and is_deep_drawdown:
-        supercuan_recommendation = "HOLD"
-        recommendation_reason = "Overbought dan jauh di bawah ATH."
-
-    elif is_overbought or is_deep_drawdown:
-        supercuan_recommendation = "HOLD"
-        recommendation_reason = "Risiko teknikal masih tinggi."
-
-    elif score >= 2:
-        supercuan_recommendation = "BUY"
-        recommendation_reason = "Indikator teknikal cenderung bullish."
-
-    elif score >= -1:
-        supercuan_recommendation = "HOLD"
-        recommendation_reason = "Sinyal teknikal belum kuat."
-
-    else:
-        supercuan_recommendation = "SELL"
-        recommendation_reason = "Indikator teknikal cenderung bearish."
-
-    col1, col2 = st.columns(2)
-
-    col1.metric("Supercuan Recommendation", supercuan_recommendation)
-    col2.metric("Technical Score", f"{score}/{valid_signals}")
-
-    st.write("**Analysis Reason:**")
-    st.write(recommendation_reason)
-
-    if yahoo_recommendation != "N/A":
-        st.write("**Yahoo vs Supercuan:**")
-
-        if yahoo_recommendation.replace("Strong ", "").upper() == supercuan_recommendation:
-            st.success("Kedua rekomendasi searah.")
-        else:
-            st.warning("Rekomendasi Yahoo dan Supercuan berbeda.")
-
-if market == "US ETFs":
-
-    st.info(
-        "ETF recommendation model belum tersedia. "
-        "Analisis ETF akan menggunakan metodologi khusus."
-    )
-
-else:
+    technical_score_display = f"{score}/{valid_signals}"
 
     if valid_signals < 5:
         supercuan_recommendation = "N/A"
@@ -670,21 +626,13 @@ else:
     elif is_overbought:
         supercuan_recommendation = "HOLD"
         recommendation_reason = (
-            "Harga sedang overbought. "
-            "Tunggu konfirmasi sebelum membeli."
+            "Harga sedang overbought. Tunggu konfirmasi sebelum membeli."
         )
 
     elif is_deep_drawdown:
         supercuan_recommendation = "HOLD"
         recommendation_reason = (
-            "Harga jauh di bawah ATH. "
-            "Perlu konfirmasi tren sebelum membeli."
-        )
-
-    elif score >= 4:
-        supercuan_recommendation = "BUY"
-        recommendation_reason = (
-            "Mayoritas indikator teknikal menunjukkan tren bullish."
+            "Harga jauh di bawah ATH. Perlu konfirmasi tren."
         )
 
     elif score >= 2:
@@ -702,33 +650,77 @@ else:
     else:
         supercuan_recommendation = "SELL"
         recommendation_reason = (
-            "Mayoritas indikator teknikal menunjukkan tren bearish."
+            "Indikator teknikal cenderung bearish."
         )
 
-    col1, col2 = st.columns(2)
 
-    col1.metric(
-        "Supercuan Recommendation",
-        supercuan_recommendation
+# DISPLAY YAHOO AND SUPERCUAN SIDE BY SIDE
+
+col_yahoo, col_supercuan = st.columns(2)
+
+with col_yahoo:
+    st.markdown("### Yahoo Finance")
+
+    if yahoo_recommendation in ["Buy", "Strong Buy"]:
+        st.success(f"**{yahoo_recommendation}**")
+    elif yahoo_recommendation == "Hold":
+        st.warning(f"**{yahoo_recommendation}**")
+    elif yahoo_recommendation in ["Sell", "Strong Sell"]:
+        st.error(f"**{yahoo_recommendation}**")
+    else:
+        st.info("N/A")
+
+    st.metric(
+        "Number of Analysts",
+        analyst_count if analyst_count is not None else "N/A"
     )
 
-    col2.metric(
-        "Technical Score",
-        f"{score}/{valid_signals}"
-    )
+    if recommendation_mean is not None:
+        st.caption(
+            f"Recommendation Mean: {recommendation_mean:.2f} "
+            "(1 = Strong Buy, 5 = Strong Sell)"
+        )
 
-    st.write("**Analysis Reason:**")
+with col_supercuan:
+    st.markdown("### Supercuan AI")
+
+    if supercuan_recommendation == "BUY":
+        st.success("**BUY**")
+    elif supercuan_recommendation == "HOLD":
+        st.warning("**HOLD**")
+    elif supercuan_recommendation == "SELL":
+        st.error("**SELL**")
+    else:
+        st.info("**N/A**")
+
+    st.metric("Technical Score", technical_score_display)
+
+    st.caption("Analysis Reason:")
     st.write(recommendation_reason)
 
-    if yahoo_recommendation != "N/A":
-        st.write("**Yahoo vs Supercuan:**")
 
-        if yahoo_recommendation.replace("Strong ", "").upper() == supercuan_recommendation:
-            st.success("Kedua rekomendasi searah.")
-        else:
-            st.warning(
-                "Rekomendasi Yahoo dan Supercuan berbeda."
-            )
+# YAHOO VS SUPERCUAN COMPARISON
+
+st.divider()
+
+col_left, col_center, col_right = st.columns([1, 2, 1])
+
+with col_center:
+    st.markdown(
+        "<h3 style='text-align: center;'>Yahoo vs Supercuan</h3>",
+        unsafe_allow_html=True
+    )
+
+    yahoo_normalized = yahoo_recommendation.replace(
+        "Strong ", ""
+    ).upper()
+
+    if yahoo_normalized == "N/A" or supercuan_recommendation == "N/A":
+        st.info("Perbandingan rekomendasi belum tersedia.")
+    elif yahoo_normalized == supercuan_recommendation:
+        st.success("Kedua rekomendasi searah.")
+    else:
+        st.warning("Rekomendasi Yahoo dan Supercuan berbeda.")
 
    
 
