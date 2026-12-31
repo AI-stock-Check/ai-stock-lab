@@ -828,7 +828,7 @@ if market != "US ETFs":
             "Value": display
         })
 
-    st.dataframe(
+    recommendation_section.dataframe(
         pd.DataFrame(rows),
         use_container_width=True,
         hide_index=True
@@ -839,7 +839,7 @@ if market != "US ETFs":
 
 if market == "US ETFs":
 
-    st.subheader("ETF Analysis")
+    recommendation_section.subheader("ETF Analysis")
 
     def get_etf_value(key, fallback=None):
         for source in [fund_overview, fund_operations, info]:
