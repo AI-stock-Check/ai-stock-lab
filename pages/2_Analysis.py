@@ -1,4 +1,5 @@
 import numpy as np
+from scoring_engine import generate_analysis
 import streamlit as st
 import yfinance as yf
 import pandas as pd
