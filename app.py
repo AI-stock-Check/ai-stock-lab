@@ -528,9 +528,13 @@ if st.button("Analisis Saham"):
             stock = yf.Ticker(ticker)
 
             try:
-                info = stock.get_info()
+                info = stock.info or {}
                 st.write("DEBUG Fundamental:", len(info))
                 st.write("DEBUG P/E:", info.get("trailingPE"))
+
+                financials = stock.financials
+                balance_sheet = stock.balance_sheet
+
             except Exception as e:
                 info = {}
                 st.warning(f"Data fundamental gagal diambil: {e}")
