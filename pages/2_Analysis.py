@@ -242,6 +242,29 @@ chart_history = chart_data.dropna(
 chart_history["MA20"] = chart_history["Close"].rolling(20).mean()
 chart_history["MA50"] = chart_history["Close"].rolling(50).mean()
 chart_history["MA200"] = chart_history["Close"].rolling(200).mean()
+# CALCULATE RSI
+
+delta = chart_history["Close"].diff()
+gain = delta.clip(lower=0)
+loss = -delta.clip(upper=0)
+
+avg_gain = gain.rolling(14).mean()
+avg_loss = loss.rolling(14).mean()
+
+rs = avg_gain / avg_loss.replace(0, np.nan)
+
+chart_history["RSI"] = 100 - (100 / (1 + rs))
+
+# CALCULATE MACD
+
+ema12 = chart_history["Close"].ewm(span=12, adjust=False).mean()
+ema26 = chart_history["Close"].ewm(span=26, adjust=False).mean()
+
+chart_history["MACD"] = ema12 - ema26
+chart_history["Signal"] = chart_history["MACD"].ewm(
+    span=9,
+    adjust=False
+).mean()
 
 # SGOV RAW PRICE DATA (WITHOUT DIVIDEND ADJUSTMENT)
 
