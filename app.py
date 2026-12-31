@@ -240,14 +240,17 @@ analyze_button = st.button(
 st.divider()
 
 
+
 if analyze_button:
     if ticker_input not in available_tickers:
         st.error("Ticker tidak ditemukan dalam database market ini.")
 
     else:
-        with st.spinner(f"Mengambil data {ticker_input}..."):
+        st.session_state["selected_ticker"] = ticker_input
+        st.session_state["selected_market"] = market
 
-            history = load_price_history(ticker_input)
+        st.switch_page("pages/2_Analysis.py")
+
 
         if history is None:
             st.error("Data harga tidak tersedia. Coba lagi nanti.")
