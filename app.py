@@ -655,7 +655,8 @@ if st.button("Analisis Saham"):
 
 
             st.subheader("Indikator MACD")
-            st.subheader("AI Stock Prediction - LightGBM")
+
+                        st.subheader("AI Stock Prediction - LightGBM")
 
             features = [
                 "Return",
@@ -678,110 +679,107 @@ if st.button("Analisis Saham"):
                 X = ml_data[features]
                 y = ml_data["Target"]
 
-    tscv = TimeSeriesSplit(n_splits=5)
-    fold_accuracies = []
+                tscv = TimeSeriesSplit(n_splits=5)
+                fold_accuracies = []
 
-    for train_index, test_index in tscv.split(X):
+                for train_index, test_index in tscv.split(X):
 
-        X_train_fold = X.iloc[train_index]
-        X_test_fold = X.iloc[test_index]
+                    X_train_fold = X.iloc[train_index]
+                    X_test_fold = X.iloc[test_index]
 
-        y_train_fold = y.iloc[train_index]
-        y_test_fold = y.iloc[test_index]
+                    y_train_fold = y.iloc[train_index]
+                    y_test_fold = y.iloc[test_index]
 
-        fold_model = LGBMClassifier(
-            n_estimators=200,
-            max_depth=4,
-            learning_rate=0.03,
-            num_leaves=15,
-            subsample=0.8,
-            colsample_bytree=0.8,
-            class_weight="balanced",
-            verbosity=-1,
-            random_state=42
-        )
+                    fold_model = LGBMClassifier(
+                        n_estimators=200,
+                        max_depth=4,
+                        learning_rate=0.03,
+                        num_leaves=15,
+                        subsample=0.8,
+                        colsample_bytree=0.8,
+                        class_weight="balanced",
+                        verbosity=-1,
+                        random_state=42
+                    )
 
-        fold_model.fit(X_train_fold, y_train_fold)
+                    fold_model.fit(X_train_fold, y_train_fold)
 
-        predictions = fold_model.predict(X_test_fold)
+                    predictions = fold_model.predict(X_test_fold)
 
-        fold_accuracies.append(
-            accuracy_score(y_test_fold, predictions)
-        )
+                    fold_accuracies.append(
+                        accuracy_score(y_test_fold, predictions)
+                    )
 
-    average_accuracy = sum(fold_accuracies) / len(fold_accuracies)
+                average_accuracy = sum(fold_accuracies) / len(fold_accuracies)
 
-    st.metric(
-        "Walk-Forward Accuracy",
-        f"{average_accuracy * 100:.2f}%"
-    )
+                st.metric(
+                    "Walk-Forward Accuracy",
+                    f"{average_accuracy * 100:.2f}%"
+                )
 
-    split = int(len(X) * 0.8)
+                split = int(len(X) * 0.8)
 
-    X_train = X.iloc[:split]
-    X_test = X.iloc[split:]
+                X_train = X.iloc[:split]
+                X_test = X.iloc[split:]
 
-    y_train = y.iloc[:split]
-    y_test = y.iloc[split:]
+                y_train = y.iloc[:split]
+                y_test = y.iloc[split:]
 
-    model = LGBMClassifier(
-        n_estimators=200,
-        max_depth=4,
-        learning_rate=0.03,
-        num_leaves=15,
-        subsample=0.8,
-        colsample_bytree=0.8,
-        class_weight="balanced",
-        verbosity=-1,
-        random_state=42
-    )
+                model = LGBMClassifier(
+                    n_estimators=200,
+                    max_depth=4,
+                    learning_rate=0.03,
+                    num_leaves=15,
+                    subsample=0.8,
+                    colsample_bytree=0.8,
+                    class_weight="balanced",
+                    verbosity=-1,
+                    random_state=42
+                )
 
-    model.fit(X_train, y_train)
+                model.fit(X_train, y_train)
 
-    predictions = model.predict(X_test)
+                predictions = model.predict(X_test)
 
-    accuracy = accuracy_score(y_test, predictions)
+                accuracy = accuracy_score(y_test, predictions)
 
-    st.metric(
-        "Model Accuracy",
-        f"{accuracy * 100:.2f}%"
-    )
+                st.metric(
+                    "Model Accuracy",
+                    f"{accuracy * 100:.2f}%"
+                )
 
-    latest_data = X.iloc[[-1]]
+                latest_data = X.iloc[[-1]]
 
-    probabilities = model.predict_proba(latest_data)[0]
+                probabilities = model.predict_proba(latest_data)[0]
 
-    up_probability = probabilities[list(model.classes_).index(1)] * 100
-    down_probability = probabilities[list(model.classes_).index(0)] * 100
+                up_probability = probabilities[list(model.classes_).index(1)] * 100
+                down_probability = probabilities[list(model.classes_).index(0)] * 100
 
-    st.subheader("Hasil Prediksi 5 Hari")
+                st.subheader("Hasil Prediksi 5 Hari")
 
-    col1, col2 = st.columns(2)
+                col1, col2 = st.columns(2)
 
-    col1.metric(
-        "Probabilitas Naik",
-        f"{up_probability:.2f}%"
-    )
+                col1.metric(
+                    "Probabilitas Naik",
+                    f"{up_probability:.2f}%"
+                )
 
-    col2.metric(
-        "Probabilitas Turun",
-        f"{down_probability:.2f}%"
-    )
+                col2.metric(
+                    "Probabilitas Turun",
+                    f"{down_probability:.2f}%"
+                )
 
-    if up_probability >= 60:
-        st.success("BUY - Potensi naik")
-    elif down_probability >= 60:
-        st.warning("SELL - Potensi turun")
-    else:
-        st.info("HOLD - Sinyal belum kuat")
+                if up_probability >= 60:
+                    st.success("BUY - Potensi naik")
+                elif down_probability >= 60:
+                    st.warning("SELL - Potensi turun")
+                else:
+                    st.info("HOLD - Sinyal belum kuat")
 
-else:
-    st.warning("Data historis belum cukup untuk melatih AI.")
+            else:
+                st.warning("Data historis belum cukup untuk melatih AI.")
 
-            ml_data = data.dropna(subset=features + ["Target"]).copy()
-            ml_data["Target"] = ml_data["Target"].astype(int)
-            
-
+        
             
             latest_macd = data["MACD"].iloc[-1]
             latest_signal = data["Signal"].iloc[-1]
