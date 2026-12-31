@@ -587,7 +587,7 @@ if recommendation_mean is not None:
         f"Yahoo Recommendation Mean: {recommendation_mean:.2f} "
         "(1 = Strong Buy, 5 = Strong Sell)"
     )
-else:
+
     
 else:
     st.caption("Yahoo recommendation score tidak tersedia.")
