@@ -154,6 +154,7 @@ st.caption(f"Total US ETF: {len(us_etfs):,}")
 # MARKET SELECTION
 # ==============================
 
+
 market = st.selectbox(
     "Pilih Market",
     [
@@ -162,6 +163,22 @@ market = st.selectbox(
         "Indonesia - IHSG All Market"
     ]
 )
+
+# Pilih database sesuai market
+
+if market == "US Stocks":
+    available_tickers = us_stocks
+
+elif market == "US ETFs":
+    available_tickers = us_etfs
+
+else:
+    available_tickers = indo_stocks
+
+st.caption(
+    f"Total instrumen tersedia: {len(available_tickers):,}"
+)
+
 
 # ==============================
 # ASSET INPUT
