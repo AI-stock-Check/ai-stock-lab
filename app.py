@@ -2,6 +2,7 @@ import streamlit as st
 import concurrent.futures
 import yfinance as yf
 import pandas as pd
+import requests
 import matplotlib.pyplot as plt
 from sklearn.model_selection import TimeSeriesSplit
 from sklearn.metrics import accuracy_score
