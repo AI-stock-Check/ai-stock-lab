@@ -26,42 +26,74 @@ elif ticker_input in ["BBCA", "BBRI", "BMRI", "TLKM", "ASII", "GOTO", "BREN", "A
 else:
     ticker = ticker_input
 st.subheader("AI Stock Scanner")
+
 @st.cache_data(ttl=86400)
 def load_us_tickers():
     base = "https://www.nasdaqtrader.com/dynamic/SymDir/"
 
-    nasdaq = pd.read_csv(
-        base + "nasdaqlisted.txt",
-        sep="|",
-        skipfooter=1,
-        engine="python"
-    )
+    try:
+        nasdaq = pd.read_csv(
+            base + "nasdaqlisted.txt",
+            sep="|",
+            skipfooter=1,
+            engine="python"
+        )
 
-    other = pd.read_csv(
-        base + "otherlisted.txt",
-        sep="|",
-        skipfooter=1,
-        engine="python"
-    )
+        other = pd.read_csv(
+            base + "otherlisted.txt",
+            sep="|",
+            skipfooter=1,
+            engine="python"
+        )
 
-    nasdaq = nasdaq[nasdaq["Test Issue"] == "N"]
-    other = other[other["Test Issue"] == "N"]
+        nasdaq = nasdaq[
+            (nasdaq["Test Issue"] == "N") &
+            (nasdaq["ETF"] == "N")
+        ].copy()
 
-    tickers = (
-        nasdaq["Symbol"].dropna().astype(str).tolist()
-        + other["ACT Symbol"].dropna().astype(str).tolist()
-    )
+        other = other[
+            (other["Test Issue"] == "N") &
+            (other["ETF"] == "N")
+        ].copy()
 
-    tickers = [
-        t.strip() for t in tickers
-        if t.strip() and t.strip().lower() != "nan"
-    ]
+        nasdaq_data = pd.DataFrame({
+            "Ticker": nasdaq["Symbol"],
+            "name": nasdaq["Security Name"]
+        })
 
-    return sorted(set(tickers))
+        other_data = pd.DataFrame({
+            "Ticker": other["ACT Symbol"],
+            "name": other["Security Name"]
+        })
 
+        data = pd.concat(
+            [nasdaq_data, other_data],
+            ignore_index=True
+        )
 
-scan_tickers = load_us_tickers()
-st.write("Total ticker US:", len(scan_tickers))
+        data["Ticker"] = data["Ticker"].astype(str).str.strip()
+        data["name"] = data["name"].astype(str).str.strip()
+
+        excluded = r"Warrant|Right|Unit|Preferred|Depositary"
+
+        data = data[
+            ~data["name"].str.contains(
+                excluded,
+                case=False,
+                na=False
+            )
+        ]
+
+        data = data[
+            data["Ticker"].str.fullmatch(r"[A-Z0-9.-]+", na=False)
+        ]
+
+        return data.drop_duplicates(subset=["Ticker"]).reset_index(drop=True)
+
+    except Exception as e:
+        st.error(f"Gagal mengambil database saham US: {e}")
+        return pd.DataFrame()
+
 
 
 
