@@ -348,11 +348,22 @@ st.divider()
 st.subheader("Fundamental Analysis")
 
 info = {}
+funds_data = None
+fund_overview = None
+fund_operations = None
 
 try:
     info = stock.info
 except Exception:
     st.warning("Data fundamental gagal diambil dari Yahoo Finance.")
+
+if market == "US ETFs":
+    try:
+        funds_data = stock.funds_data
+        fund_overview = funds_data.fund_overview
+        fund_operations = funds_data.fund_operations
+    except Exception:
+        st.warning("Data khusus ETF gagal diambil dari Yahoo Finance.")
 
 if market != "US ETFs":
 
