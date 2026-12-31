@@ -309,8 +309,37 @@ if st.button("Jalankan AI Stock Scanner"):
             range(1, len(scanner_df) + 1)
         )
 
-        st.subheader("🏆 AI Stock Ranking")
-        st.dataframe(scanner_df, use_container_width=True)
+        
+        bullish_df = scanner_df[
+            scanner_df["Trend"].isin(["Strong Bullish", "Bullish"])
+        ]
+
+        neutral_df = scanner_df[
+            scanner_df["Trend"] == "Neutral"
+        ]
+
+        bearish_df = scanner_df[
+            scanner_df["Trend"].isin(["Bearish", "Strong Bearish"])
+        ]
+
+        st.subheader("🟢 Bullish Candidates")
+        if not bullish_df.empty:
+            st.dataframe(bullish_df, use_container_width=True)
+        else:
+            st.info("Belum ada saham bullish.")
+
+        st.subheader("🟡 Neutral Watchlist")
+        if not neutral_df.empty:
+            st.dataframe(neutral_df, use_container_width=True)
+        else:
+            st.info("Tidak ada saham neutral.")
+
+        st.subheader("🔴 Bearish / Avoid")
+        if not bearish_df.empty:
+            st.dataframe(bearish_df, use_container_width=True)
+        else:
+            st.info("Tidak ada saham bearish.")
+
 
     else:
         st.warning("Data saham tidak berhasil diambil.")
