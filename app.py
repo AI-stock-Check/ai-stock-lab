@@ -265,6 +265,6 @@ if analyze_button:
 
 st.caption(
     f"Market: {market} | "
-    f"Updated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}"
+    f"Updated: {datetime.now(ZoneInfo('America/New_York')).strftime('%Y-%m-%d %H:%M %Z')}"
 )
 
