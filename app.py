@@ -330,8 +330,11 @@ if st.button("Jalankan AI Stock Scanner"):
                 st.info("Belum ada saham dalam kategori ini.")
                 return
 
+            dataframe = dataframe.copy().reset_index(drop=True)
+            dataframe["Ranking"] = range(1, len(dataframe) + 1)
+
             page_size = 5
-            total_pages = (len(dataframe) - 1) // page_size + 1
+            total_pages = (len(dataframe) + page_size - 1) // page_size
 
             page = st.number_input(
                 f"Halaman {title}",
@@ -345,15 +348,20 @@ if st.button("Jalankan AI Stock Scanner"):
             start = (page - 1) * page_size
             end = start + page_size
 
+            page_df = dataframe.iloc[start:end]
+
             st.dataframe(
-                dataframe.iloc[start:end],
-                use_container_width=True
+                page_df,
+                use_container_width=True,
+                hide_index=True
             )
 
             st.caption(
-                f"Menampilkan {start + 1}–{min(end, len(dataframe))} "
-                f"dari {len(dataframe)} saham"
+                f"Halaman {page} dari {total_pages} | "
+                f"Menampilkan {len(page_df)} dari {len(dataframe)} saham"
             )
+
+        
 
         show_category("🟢 Bullish Candidates", bullish_df, "bullish_page")
         show_category("🟡 Neutral Watchlist", neutral_df, "neutral_page")
