@@ -365,31 +365,6 @@ if market == "US ETFs":
     except Exception:
         st.warning("Data khusus ETF gagal diambil dari Yahoo Finance.")
 
-        st.write("DEBUG ETF OVERVIEW")
-        st.write(fund_overview)
-
-        st.write("DEBUG ETF OPERATIONS")
-        st.write(fund_operations)
-
-        st.write("YFINANCE VERSION")
-        st.write(yf.__version__)
-
-        st.write("ETF INFO DATA")
-        st.write({
-            key: info.get(key)
-            for key in [
-                "longName",
-                "fundFamily",
-                "category",
-                "totalAssets",
-                "annualReportExpenseRatio",
-                "yield",
-                "beta3Year"
-            ]
-        })
-
-        st.write("FUNDS DATA TYPE")
-        st.write(type(funds_data))
 
          
 if market != "US ETFs":
