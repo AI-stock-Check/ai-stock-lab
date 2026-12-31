@@ -350,6 +350,14 @@ if st.button("Jalankan AI Stock Scanner"):
             else:
                 trend = "Strong Bearish"
 
+            st.write(
+                symbol,
+                "RSI:", current_rsi,
+                "Score:", score,
+                "Return 1M:", return_1m,
+                "Return 3M:", return_3m,
+                "Return 6M:", return_6m
+            )
             results.append({
                 "Ticker": symbol,
                 "Harga": round(current_price, 2),
