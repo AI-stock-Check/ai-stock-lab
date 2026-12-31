@@ -447,10 +447,12 @@ else:
         "Category": get_etf_value("category"),
         "Legal Type": get_etf_value("legalType"),
         "Total Assets": get_etf_value("totalNetAssets", info.get("totalAssets")),
+
         "Expense Ratio": get_etf_value(
-            "annualReportExpenseRatio",
-            info.get("annualReportExpenseRatio")
-        ),
+            "netExpenseRatio",
+            info.get("netExpenseRatio")
+         ),
+        
         "Dividend Yield": get_etf_value("yield", info.get("yield")),
         "Beta": info.get("beta3Year"),
         "3-Year Average Return": info.get("threeYearAverageReturn"),
@@ -473,6 +475,9 @@ else:
 
         elif name == "Total Assets":
             display = f"${value:,.0f}"
+
+        elif name == "Expense Ratio":
+            display = f"{value:.2f}%"
 
         elif name in percentage_fields:
             display = f"{value * 100:.2f}%"
