@@ -130,22 +130,33 @@ if st.button("Jalankan AI Stock Scanner"):
                 scan_data.columns = scan_data.columns.get_level_values(0)
 
             close = scan_data["Close"]
+            volume = scan_data["Volume"]
 
             if isinstance(close, pd.DataFrame):
                 close = close.iloc[:, 0]
 
-            if len(close.dropna()) < 50:
+            if isinstance(volume, pd.DataFrame):
+                volume = volume.iloc[:, 0]
+
+            close = close.dropna()
+            volume = volume.reindex(close.index)
+
+            if len(close) < 50:
                 continue
 
             rsi_delta = close.diff()
             gain = rsi_delta.clip(lower=0).rolling(14).mean()
             loss = -rsi_delta.clip(upper=0).rolling(14).mean()
 
-            rs = gain / loss
+            rs = gain / loss.replace(0, float("nan"))
             rsi = 100 - (100 / (1 + rs))
+
+            rsi = rsi.mask((loss == 0) & (gain > 0), 100)
+            rsi = rsi.mask((loss == 0) & (gain == 0), 50)
 
             ema12 = close.ewm(span=12, adjust=False).mean()
             ema26 = close.ewm(span=26, adjust=False).mean()
+
             macd = ema12 - ema26
             signal = macd.ewm(span=9, adjust=False).mean()
 
@@ -157,23 +168,50 @@ if st.button("Jalankan AI Stock Scanner"):
             ma20 = float(close.rolling(20).mean().iloc[-1])
             ma50 = float(close.rolling(50).mean().iloc[-1])
 
+            current_volume = float(volume.iloc[-1])
+            volume_ma20 = float(volume.rolling(20).mean().iloc[-1])
+
+            values = [
+                current_price, current_rsi, current_macd,
+                current_signal, ma20, ma50,
+                current_volume, volume_ma20
+            ]
+
+            if any(pd.isna(value) for value in values):
+                continue
+
+            if current_price <= 0 or volume_ma20 <= 0:
+                continue
+
             score = 0
 
-            if 50 <= current_rsi <= 65:
-                score += 25
-            elif 40 <= current_rsi < 50:
-                score += 15
-            elif 65 < current_rsi <= 70:
-                score += 15
+            if 45 <= current_rsi <= 65:
+                score += 20
+            elif 40 <= current_rsi < 45 or 65 < current_rsi <= 70:
+                score += 10
 
             if current_macd > current_signal:
                 score += 25
 
             if current_price > ma20:
-                score += 25
+                score += 20
 
             if current_price > ma50:
-                score += 25
+                score += 20
+
+            if current_volume > volume_ma20:
+                score += 15
+
+            if score >= 80:
+                trend = "Strong Bullish"
+            elif score >= 65:
+                trend = "Bullish"
+            elif score >= 45:
+                trend = "Neutral"
+            elif score >= 25:
+                trend = "Bearish"
+            else:
+                trend = "Strong Bearish"
 
             results.append({
                 "Ticker": symbol,
@@ -185,7 +223,9 @@ if st.button("Jalankan AI Stock Scanner"):
                     if current_macd > current_signal
                     else "Bearish"
                 ),
-                "AI Ranking Score": score
+                "Volume": round(current_volume),
+                "AI Ranking Score": score,
+                "Trend": trend
             })
 
         except Exception:
@@ -208,9 +248,9 @@ if st.button("Jalankan AI Stock Scanner"):
         st.subheader("🏆 AI Stock Ranking")
         st.dataframe(scanner_df, use_container_width=True)
 
-    
     else:
         st.warning("Data saham tidak berhasil diambil.")
+
 stock = yf.Ticker(ticker)
 
 try:
