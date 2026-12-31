@@ -285,6 +285,7 @@ if st.button("Jalankan AI Stock Scanner"):
             continue
 
     
+
 if results:
     scanner_df = pd.DataFrame(results)
 
@@ -305,19 +306,22 @@ if results:
         )
 
     scanner_df = scanner_df.sort_values(
+        by="AI Ranking Score",
+        ascending=False
+    ).reset_index(drop=True)
 
-            by="AI Ranking Score",
-            ascending=False
-        ).reset_index(drop=True)
+    scanner_df.insert(
+        0,
+        "Ranking",
+        range(1, len(scanner_df) + 1)
+    )
 
-        scanner_df.insert(
-            0,
-            "Ranking",
-            range(1, len(scanner_df) + 1)
-        )
+    st.subheader("🏆 AI Stock Ranking")
+    st.dataframe(scanner_df, use_container_width=True)
 
-        st.subheader("🏆 AI Stock Ranking")
-        st.dataframe(scanner_df, use_container_width=True)
+else:
+    st.warning("Data saham tidak berhasil diambil.")
+
 
     else:
         st.warning("Data saham tidak berhasil diambil.")
