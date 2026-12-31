@@ -135,7 +135,15 @@ indonesia_tickers = (
 
 st.write("Total ticker Indonesia:", len(indonesia_tickers))
 
-us_tickers = load_us_tickers()
+us_data = load_us_tickers()
+
+us_tickers = (
+    us_data["Ticker"].tolist()
+    if not us_data.empty
+    else []
+)
+
+st.write("Total ticker US:", len(us_tickers))
 scan_tickers = us_tickers + indonesia_tickers
 
 market_choice = st.selectbox(
@@ -313,7 +321,62 @@ if st.button("Jalankan AI Stock Scanner"):
     if results:
         scanner_df = pd.DataFrame(results)
 
-        if market_choice == "Indonesia" or market_choice == "Semua":
+        if market_choice == "US":
+    if not us_data.empty:
+        us_name_map = us_data.set_index("Ticker")["name"].to_dict()
+
+        scanner_df.insert(
+            1,
+            "Nama Perusahaan",
+            scanner_df["Ticker"].map(us_name_map).fillna("-")
+        )
+
+elif market_choice == "Indonesia":
+    if not indonesia_data.empty:
+        name_map = indonesia_data.set_index("Ticker")["name"].to_dict()
+        board_map = indonesia_data.set_index("Ticker")["listingBoard"].to_dict()
+
+        scanner_df.insert(
+            1,
+            "Nama Perusahaan",
+            scanner_df["Ticker"].map(name_map).fillna("-")
+        )
+
+        scanner_df.insert(
+            2,
+            "Papan",
+            scanner_df["Ticker"].map(board_map).fillna("-")
+        )
+
+else:
+    us_name_map = (
+        us_data.set_index("Ticker")["name"].to_dict()
+        if not us_data.empty else {}
+    )
+
+    id_name_map = (
+        indonesia_data.set_index("Ticker")["name"].to_dict()
+        if not indonesia_data.empty else {}
+    )
+
+    combined_name_map = {**us_name_map, **id_name_map}
+
+    board_map = (
+        indonesia_data.set_index("Ticker")["listingBoard"].to_dict()
+        if not indonesia_data.empty else {}
+    )
+
+    scanner_df.insert(
+        1,
+        "Nama Perusahaan",
+        scanner_df["Ticker"].map(combined_name_map).fillna("-")
+    )
+
+    scanner_df.insert(
+        2,
+        "Papan",
+        scanner_df["Ticker"].map(board_map).fillna("-")
+    )
             if not indonesia_data.empty:
                 name_map = indonesia_data.set_index("Ticker")["name"].to_dict()
                 board_map = indonesia_data.set_index("Ticker")["listingBoard"].to_dict()
