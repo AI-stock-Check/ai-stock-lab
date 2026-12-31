@@ -164,8 +164,8 @@ st.subheader("📈 Interactive Technical Chart")
 
 period = st.radio(
     "Pilih Periode Grafik",
-    ["1M", "3M", "6M", "1Y"],
-    index=3,
+    ["1D", "1M", "3M", "6M", "1Y", "10Y"],
+    index=4,
     horizontal=True
 )
 
