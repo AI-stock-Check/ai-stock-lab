@@ -652,83 +652,23 @@ st.divider()
 
 # GENERATE SUPERCUAN RECOMMENDATION
 
-if market == "US ETFs" and ticker.strip().upper() == "SGOV":
-    supercuan_recommendation = "HOLD"
-    recommendation_reason = "SGOV merupakan cash equivalent dengan volatilitas harga rendah."
-    technical_score_display = "N/A"
+analysis_result = generate_analysis(
+    ticker=ticker,
+    market=market,
+    info=info,
+    history=history
+)
 
-elif market == "US ETFs":
-    technical_score_display = f"{score}/{valid_signals}"
+supercuan_recommendation = analysis_result["recommendation"]
+recommendation_reason = analysis_result["reason"]
 
-    if valid_signals < 5:
-        supercuan_recommendation = "N/A"
-        recommendation_reason = "Data teknikal belum cukup."
+overall_score = analysis_result["overall_score"]
+confidence = analysis_result["confidence"]
 
-    elif is_overbought or is_deep_drawdown:
-        supercuan_recommendation = "HOLD"
-        recommendation_reason = "Momentum atau kondisi drawdown membutuhkan konfirmasi."
-
-    elif score >= 2:
-        supercuan_recommendation = "BUY"
-        recommendation_reason = "Indikator teknikal ETF cenderung bullish."
-
-    elif score >= -1:
-        supercuan_recommendation = "HOLD"
-        recommendation_reason = "Sinyal teknikal ETF belum menunjukkan arah kuat."
-
-    else:
-        supercuan_recommendation = "SELL"
-        recommendation_reason = "Indikator teknikal ETF cenderung bearish."
-
-elif ticker.strip().upper() == "SGOV":
-    supercuan_recommendation = "HOLD"
-    recommendation_reason = "SGOV dikategorikan sebagai cash equivalent."
-    technical_score_display = "N/A"
-
+if overall_score is not None:
+    technical_score_display = f"{overall_score:.1f}/100"
 else:
-    technical_score_display = f"{score}/{valid_signals}"
-
-    if valid_signals < 5:
-        supercuan_recommendation = "N/A"
-        recommendation_reason = "Data teknikal belum cukup."
-
-    elif is_overbought and is_deep_drawdown:
-        supercuan_recommendation = "HOLD"
-        recommendation_reason = (
-            "Momentum overbought dan harga jauh di bawah ATH. "
-            "Risiko masih tinggi."
-        )
-
-    elif is_overbought:
-        supercuan_recommendation = "HOLD"
-        recommendation_reason = (
-            "Harga sedang overbought. Tunggu konfirmasi sebelum membeli."
-        )
-
-    elif is_deep_drawdown:
-        supercuan_recommendation = "HOLD"
-        recommendation_reason = (
-            "Harga jauh di bawah ATH. Perlu konfirmasi tren."
-        )
-
-    elif score >= 2:
-        supercuan_recommendation = "BUY"
-        recommendation_reason = (
-            "Indikator teknikal cenderung bullish."
-        )
-
-    elif score >= -1:
-        supercuan_recommendation = "HOLD"
-        recommendation_reason = (
-            "Sinyal teknikal belum menunjukkan arah yang kuat."
-        )
-
-    else:
-        supercuan_recommendation = "SELL"
-        recommendation_reason = (
-            "Indikator teknikal cenderung bearish."
-        )
-
+    technical_score_display = "N/A"
 
 # DISPLAY YAHOO AND SUPERCUAN SIDE BY SIDE
 
