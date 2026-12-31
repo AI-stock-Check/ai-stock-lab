@@ -32,6 +32,7 @@ if "selected_ticker" not in st.session_state:
     st.stop()
 
 ticker = st.session_state["selected_ticker"]
+st.write("DEBUG TICKER:", repr(ticker))
 market = st.session_state["selected_market"]
 
 st.subheader(f"Analisis {ticker}")
