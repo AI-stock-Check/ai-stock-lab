@@ -118,6 +118,16 @@ st.caption(
 st.divider()
 
 # ==============================
+# LOAD STOCK DATABASE
+# ==============================
+
+us_stocks = load_us_stocks()
+indo_stocks = load_indonesia_stocks()
+
+st.caption(f"Total saham US: {len(us_stocks):,}")
+st.caption(f"Total saham Indonesia: {len(indo_stocks):,}")
+
+# ==============================
 # MARKET SELECTION
 # ==============================
 
