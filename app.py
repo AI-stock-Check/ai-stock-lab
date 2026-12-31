@@ -14,6 +14,7 @@ from lightgbm import LGBMClassifier
 
 from io import StringIO
 
+
 # ==============================
 # STOCK DATABASE
 # ==============================
@@ -25,11 +26,7 @@ def load_us_stocks():
     try:
         response = requests.get(url, timeout=30)
         response.raise_for_status()
-
-        df = pd.read_csv(
-            StringIO(response.text),
-            sep="|"
-        )
+        df = pd.read_csv(StringIO(response.text), sep="|")
 
         df = df[
             (df["ETF"] == "N") &
@@ -58,7 +55,6 @@ def load_indonesia_stocks():
     try:
         response = requests.get(url, timeout=30)
         response.raise_for_status()
-
         df = pd.read_csv(StringIO(response.text))
 
         possible_columns = [
@@ -90,10 +86,10 @@ def load_indonesia_stocks():
 
         return sorted(set(tickers + ".JK"))
 
+    except Exception as e:
+        st.error(f"Gagal mengambil database saham Indonesia: {e}")
+        return []
 
-# ==============================
-# US ETF DATABASE
-# ==============================
 
 @st.cache_data(ttl=86400)
 def load_us_etfs():
@@ -102,11 +98,7 @@ def load_us_etfs():
     try:
         response = requests.get(url, timeout=30)
         response.raise_for_status()
-
-        df = pd.read_csv(
-            StringIO(response.text),
-            sep="|"
-        )
+        df = pd.read_csv(StringIO(response.text), sep="|")
 
         df = df[
             (df["ETF"] == "Y") &
@@ -121,11 +113,6 @@ def load_us_etfs():
 
     except Exception as e:
         st.error(f"Gagal mengambil database US ETF: {e}")
-        return []
-
-    
-    except Exception as e:
-        st.error(f"Gagal mengambil database saham Indonesia: {e}")
         return []
 
 
