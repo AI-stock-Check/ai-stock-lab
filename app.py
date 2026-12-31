@@ -252,49 +252,6 @@ if analyze_button:
         st.switch_page("pages/2_Analysis.py")
 
 
-        if history is None:
-            st.error("Data harga tidak tersedia. Coba lagi nanti.")
-
-        else:
-            latest_price = history["Close"].iloc[-1]
-
-            if len(history) >= 2:
-                previous_price = history["Close"].iloc[-2]
-                daily_change = (
-                    (latest_price - previous_price)
-                    / previous_price
-                ) * 100
-            else:
-                daily_change = 0
-
-            latest_volume = history["Volume"].iloc[-1]
-
-            st.success(f"Data {ticker_input} berhasil diambil!")
-
-            col1, col2, col3 = st.columns(3)
-
-            currency = "Rp" if market == "Indonesia - IHSG All Market" else "$"
-
-            col1.metric(
-                "Harga Terakhir",
-                f"{currency}{latest_price:,.2f}"
-            )
-
-            col2.metric(
-                "Perubahan Harian",
-                f"{daily_change:.2f}%"
-            )
-
-            col3.metric(
-                "Volume",
-                f"{latest_volume:,.0f}"
-            )
-
-            st.caption(
-                f"Data harga terakhir: {history.index[-1].strftime('%Y-%m-%d')}"
-            )
-
-            st.line_chart(history["Close"])
 
 
 st.caption(
