@@ -104,6 +104,52 @@ col2.metric("MACD", f"{history['MACD'].iloc[-1]:.2f}")
 
 st.line_chart(history[["MACD", "Signal"]])
 
+st.subheader("Technical Signal")
+
+latest_rsi = history["RSI"].iloc[-1]
+latest_price = history["Close"].iloc[-1]
+latest_ma20 = history["MA20"].iloc[-1]
+latest_ma50 = history["MA50"].iloc[-1]
+latest_ma200 = history["MA200"].iloc[-1]
+latest_macd = history["MACD"].iloc[-1]
+latest_signal = history["Signal"].iloc[-1]
+
+score = 0
+
+if latest_rsi < 30:
+    score += 1
+elif latest_rsi > 70:
+    score -= 1
+
+if latest_price > latest_ma20:
+    score += 1
+else:
+    score -= 1
+
+if latest_price > latest_ma50:
+    score += 1
+else:
+    score -= 1
+
+if latest_price > latest_ma200:
+    score += 1
+else:
+    score -= 1
+
+if latest_macd > latest_signal:
+    score += 1
+else:
+    score -= 1
+
+if score >= 3:
+    st.success("BUY - Technical trend bullish")
+elif score <= -3:
+    st.error("AVOID - Technical trend bearish")
+else:
+    st.warning("HOLD - Technical signal belum kuat")
+
+st.metric("Technical Score", f"{score}/5")
+
         st.caption(
             "Data terakhir: "
             + history.index[-1].strftime("%Y-%m-%d")
