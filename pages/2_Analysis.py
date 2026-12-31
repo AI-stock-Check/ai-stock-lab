@@ -903,7 +903,7 @@ if market == "US ETFs":
             "Value": display
         })
 
-    st.dataframe(
+    recommendation_section.dataframe(
         pd.DataFrame(rows),
         use_container_width=True,
         hide_index=True
