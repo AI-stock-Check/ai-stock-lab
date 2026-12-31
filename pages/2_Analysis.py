@@ -570,27 +570,7 @@ yahoo_recommendation = recommendation_labels.get(
 recommendation_mean = info.get("recommendationMean")
 analyst_count = info.get("numberOfAnalystOpinions")
 
-col1, col2 = st.columns(2)
 
-col1.metric(
-    "Yahoo Analyst Consensus",
-    yahoo_recommendation
-)
-
-col2.metric(
-    "Number of Analysts",
-    analyst_count if analyst_count is not None else "N/A"
-)
-
-if recommendation_mean is not None:
-    st.caption(
-        f"Yahoo Recommendation Mean: {recommendation_mean:.2f} "
-        "(1 = Strong Buy, 5 = Strong Sell)"
-    )
-
-    
-else:
-    st.caption("Yahoo recommendation score tidak tersedia.")
 
 # SUPERCUAN AI RECOMMENDATION
 
