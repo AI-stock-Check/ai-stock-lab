@@ -62,7 +62,6 @@ def load_us_tickers():
 
 scan_tickers = load_us_tickers()
 st.write("Total ticker US:", len(scan_tickers))
-@st.cache_data(ttl=86400)
 
 @st.cache_data(ttl=86400)
 def load_indonesia_tickers():
