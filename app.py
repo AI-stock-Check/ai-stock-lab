@@ -317,8 +317,10 @@ if st.button("Jalankan AI Stock Scanner"):
                     if current_macd > current_signal
                     else "Bearish"
                 ),
-                "Volume": round(current_volume),
+                "Volume Harian": round(current_volume),
+                "Volume Rata-rata 20 Hari": round(volume_ma20),
                 "AI Ranking Score": score,
+                
                 "Trend": trend
             })
 
