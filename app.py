@@ -204,7 +204,7 @@ if st.button("Jalankan AI Stock Scanner"):
         try:
             scan_data = yf.download(
                 symbol,
-                period="6mo",
+                period="1y",
                 interval="1d",
                 auto_adjust=True,
                 progress=False
@@ -254,7 +254,7 @@ if st.button("Jalankan AI Stock Scanner"):
             return_1m = (current_price / float(close.iloc[-21]) - 1) * 100
             return_3m = (current_price / float(close.iloc[-63]) - 1) * 100
             return_6m = (current_price / float(close.iloc[-126]) - 1) * 100
-            if ticker not in indonesia_tickers and current_price < 5:
+            if symbol not in indonesia_tickers and current_price < 5:
                 continue
 
             current_rsi = float(rsi.iloc[-1])
@@ -269,7 +269,7 @@ if st.button("Jalankan AI Stock Scanner"):
             current_volume = float(volume.iloc[-1])
             volume_ma20 = float(volume.rolling(20).mean().iloc[-1])
 
-            if ticker not in indonesia_tickers and volume_ma20 < 500000:
+            if symbol not in indonesia_tickers and volume_ma20 < 500000:
                 continue
             values = [
                 current_price, current_rsi, current_macd,
