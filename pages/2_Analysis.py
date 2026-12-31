@@ -649,6 +649,14 @@ analyst_count = info.get("numberOfAnalystOpinions")
 
 st.divider()
 
+if market == "US ETFs":
+    try:
+        funds_data = stock.funds_data
+        fund_overview = funds_data.fund_overview
+        fund_operations = funds_data.fund_operations
+    except Exception:
+        st.warning("Data khusus ETF gagal diambil dari Yahoo Finance.")
+
 def get_etf_value(key, fallback=None):
         for source in [fund_overview, fund_operations, info]:
             if isinstance(source, dict):
@@ -764,16 +772,6 @@ with col_center:
         st.warning("Rekomendasi Yahoo dan Supercuan berbeda.")
 
    
-
-if market == "US ETFs":
-    try:
-        funds_data = stock.funds_data
-        fund_overview = funds_data.fund_overview
-        fund_operations = funds_data.fund_operations
-    except Exception:
-        st.warning("Data khusus ETF gagal diambil dari Yahoo Finance.")
-
-
          
 if market != "US ETFs":
 
