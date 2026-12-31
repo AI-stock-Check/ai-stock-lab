@@ -152,6 +152,7 @@ else:
     )
 
 
+
 if st.button("Jalankan AI Stock Scanner"):
 
     st.info(
@@ -192,7 +193,6 @@ if st.button("Jalankan AI Stock Scanner"):
                 continue
 
             rsi_delta = close.diff()
-
             gain = rsi_delta.clip(lower=0).rolling(14).mean()
             loss = -rsi_delta.clip(upper=0).rolling(14).mean()
 
@@ -220,14 +220,9 @@ if st.button("Jalankan AI Stock Scanner"):
             volume_ma20 = float(volume.rolling(20).mean().iloc[-1])
 
             values = [
-                current_price,
-                current_rsi,
-                current_macd,
-                current_signal,
-                ma20,
-                ma50,
-                current_volume,
-                volume_ma20
+                current_price, current_rsi, current_macd,
+                current_signal, ma20, ma50,
+                current_volume, volume_ma20
             ]
 
             if any(pd.isna(value) for value in values):
@@ -284,41 +279,39 @@ if st.button("Jalankan AI Stock Scanner"):
         except Exception:
             continue
 
-    
+    if results:
+        scanner_df = pd.DataFrame(results)
 
-if results:
-    scanner_df = pd.DataFrame(results)
+        if market_choice == "Indonesia" or market_choice == "Semua":
+            if not indonesia_data.empty:
+                name_map = indonesia_data.set_index("Ticker")["name"].to_dict()
+                board_map = indonesia_data.set_index("Ticker")["listingBoard"].to_dict()
 
-    if not indonesia_data.empty:
-        name_map = indonesia_data.set_index("Ticker")["name"].to_dict()
-        board_map = indonesia_data.set_index("Ticker")["listingBoard"].to_dict()
+                scanner_df.insert(
+                    1,
+                    "Nama Perusahaan",
+                    scanner_df["Ticker"].map(name_map).fillna("-")
+                )
+
+                scanner_df.insert(
+                    2,
+                    "Papan",
+                    scanner_df["Ticker"].map(board_map).fillna("-")
+                )
+
+        scanner_df = scanner_df.sort_values(
+            by="AI Ranking Score",
+            ascending=False
+        ).reset_index(drop=True)
 
         scanner_df.insert(
-            1,
-            "Nama Perusahaan",
-            scanner_df["Ticker"].map(name_map).fillna("-")
+            0,
+            "Ranking",
+            range(1, len(scanner_df) + 1)
         )
 
-        scanner_df.insert(
-            2,
-            "Papan",
-            scanner_df["Ticker"].map(board_map).fillna("-")
-        )
-
-    scanner_df = scanner_df.sort_values(
-        by="AI Ranking Score",
-        ascending=False
-    ).reset_index(drop=True)
-
-    scanner_df.insert(
-        0,
-        "Ranking",
-        range(1, len(scanner_df) + 1)
-    )
-
-    st.subheader("🏆 AI Stock Ranking")
-    st.dataframe(scanner_df, use_container_width=True)
-
+        st.subheader("🏆 AI Stock Ranking")
+        st.dataframe(scanner_df, use_container_width=True)
 
     else:
         st.warning("Data saham tidak berhasil diambil.")
