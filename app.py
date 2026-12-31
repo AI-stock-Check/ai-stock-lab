@@ -320,62 +320,17 @@ if st.button("Jalankan AI Stock Scanner"):
 
     if results:
         scanner_df = pd.DataFrame(results)
-if market_choice == "US":
-        if not us_data.empty:
-        us_name_map = us_data.set_index("Ticker")["name"].to_dict()
+        if market_choice == "US":
+            if not us_data.empty:
+                us_name_map = us_data.set_index("Ticker")["name"].to_dict()
 
-        scanner_df.insert(
-            1,
-            "Nama Perusahaan",
-            scanner_df["Ticker"].map(us_name_map).fillna("-")
-        )
+                scanner_df.insert(
+                    1,
+                    "Nama Perusahaan",
+                    scanner_df["Ticker"].map(us_name_map).fillna("-")
+                )
 
-elif market_choice == "Indonesia":
-    if not indonesia_data.empty:
-        name_map = indonesia_data.set_index("Ticker")["name"].to_dict()
-        board_map = indonesia_data.set_index("Ticker")["listingBoard"].to_dict()
-
-        scanner_df.insert(
-            1,
-            "Nama Perusahaan",
-            scanner_df["Ticker"].map(name_map).fillna("-")
-        )
-
-        scanner_df.insert(
-            2,
-            "Papan",
-            scanner_df["Ticker"].map(board_map).fillna("-")
-        )
-
-else:
-    us_name_map = (
-        us_data.set_index("Ticker")["name"].to_dict()
-        if not us_data.empty else {}
-    )
-
-    id_name_map = (
-        indonesia_data.set_index("Ticker")["name"].to_dict()
-        if not indonesia_data.empty else {}
-    )
-
-    combined_name_map = {**us_name_map, **id_name_map}
-
-    board_map = (
-        indonesia_data.set_index("Ticker")["listingBoard"].to_dict()
-        if not indonesia_data.empty else {}
-    )
-
-    scanner_df.insert(
-        1,
-        "Nama Perusahaan",
-        scanner_df["Ticker"].map(combined_name_map).fillna("-")
-    )
-
-    scanner_df.insert(
-        2,
-        "Papan",
-        scanner_df["Ticker"].map(board_map).fillna("-")
-    )
+        elif market_choice == "Indonesia":
             if not indonesia_data.empty:
                 name_map = indonesia_data.set_index("Ticker")["name"].to_dict()
                 board_map = indonesia_data.set_index("Ticker")["listingBoard"].to_dict()
@@ -392,6 +347,35 @@ else:
                     scanner_df["Ticker"].map(board_map).fillna("-")
                 )
 
+        else:
+            us_name_map = (
+                us_data.set_index("Ticker")["name"].to_dict()
+                if not us_data.empty else {}
+            )
+
+            id_name_map = (
+                indonesia_data.set_index("Ticker")["name"].to_dict()
+                if not indonesia_data.empty else {}
+            )
+
+            combined_name_map = {**us_name_map, **id_name_map}
+
+            board_map = (
+                indonesia_data.set_index("Ticker")["listingBoard"].to_dict()
+                if not indonesia_data.empty else {}
+            )
+
+            scanner_df.insert(
+                1,
+                "Nama Perusahaan",
+                scanner_df["Ticker"].map(combined_name_map).fillna("-")
+            )
+
+            scanner_df.insert(
+                2,
+                "Papan",
+                scanner_df["Ticker"].map(board_map).fillna("-")
+            )
         scanner_df = scanner_df.sort_values(
             by="AI Ranking Score",
             ascending=False
