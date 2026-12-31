@@ -107,7 +107,9 @@ elif market_choice == "Indonesia":
 else:
     selected_tickers = scan_tickers
 
-selected_tickers = selected_tickers[:scan_limit]
+if len(selected_tickers) > scan_limit:
+    step = len(selected_tickers) // scan_limit
+    selected_tickers = selected_tickers[::step][:scan_limit]
 
 if st.button("Jalankan AI Stock Scanner"):
     st.info(f"Scanner menganalisis {len(selected_tickers)} saham.")
