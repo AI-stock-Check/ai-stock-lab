@@ -662,7 +662,8 @@ def get_etf_value(key, fallback=None):
 # PREPARE ETF SCORING DATA
 
 etf_scoring_data = {}
-
+st.write("DEBUG ETF DATA:", etf_scoring_data)
+st.write("DEBUG ETF QUALITY:", analysis_result["scores"] if "analysis_result" in locals() else "Belum dihitung")
 if market == "US ETFs":
     etf_scoring_data = {
         "expenseRatio": get_etf_value("netExpenseRatio"),
