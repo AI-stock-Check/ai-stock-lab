@@ -733,12 +733,12 @@ with col_yahoo:
 with col_supercuan:
     st.markdown("### Supercuan AI")
 
-    if supercuan_recommendation == "BUY":
-        st.success("**BUY**")
+    if supercuan_recommendation in ["STRONG BUY", "BUY"]:
+        st.success(f"**{supercuan_recommendation}**")
     elif supercuan_recommendation == "HOLD":
         st.warning("**HOLD**")
-    elif supercuan_recommendation == "SELL":
-        st.error("**SELL**")
+    elif supercuan_recommendation in ["STRONG SELL", "SELL"]:
+        st.error(f"**{supercuan_recommendation}**")
     else:
         st.info("**N/A**")
 
