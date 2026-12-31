@@ -330,12 +330,16 @@ if pd.notna(latest_macd) and pd.notna(latest_signal):
 
 if valid_signals < 5:
     st.warning("Data indikator belum cukup untuk menghasilkan sinyal.")
-elif score >= 3:
-    st.success("BUY - Technical trend bullish")
-elif score <= -3:
-    st.error("AVOID - Technical trend bearish")
+elif score >= 4:
+    st.success("Strong Bullish")
+elif score >= 2:
+    st.success("Bullish")
+elif score >= -1:
+    st.info("Neutral")
+elif score >= -3:
+    st.warning("Bearish")
 else:
-    st.warning("HOLD - Technical signal belum kuat")
+    st.error("Strong Bearish")
 
 st.metric(
     "Technical Score",
