@@ -263,7 +263,7 @@ if st.button("Jalankan AI Stock Scanner"):
             current_volume = float(volume.iloc[-1])
             volume_ma20 = float(volume.rolling(20).mean().iloc[-1])
 
-            if ticker not in indonesia_tickers and volume_ma20 < 100000:
+            if ticker not in indonesia_tickers and volume_ma20 < 500000:
                 continue
             values = [
                 current_price, current_rsi, current_macd,
