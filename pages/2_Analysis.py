@@ -185,15 +185,40 @@ if period == "1D":
         auto_adjust=True
     )
 
+elif period == "1M":
+    chart_data = stock.history(
+        period="1mo",
+        interval="1d",
+        auto_adjust=True
+    )
+
+elif period == "3M":
+    chart_data = stock.history(
+        period="3mo",
+        interval="1d",
+        auto_adjust=True
+    )
+
+elif period == "6M":
+    chart_data = stock.history(
+        period="6mo",
+        interval="1d",
+        auto_adjust=True
+    )
+
+elif period == "1Y":
+    chart_data = stock.history(
+        period="1y",
+        interval="1d",
+        auto_adjust=True
+    )
+
 elif period == "10Y":
     chart_data = stock.history(
         period="10y",
         interval="1d",
         auto_adjust=True
     )
-
-else:
-    chart_data = history.copy()
 
 
 # TECHNICAL INDICATORS
