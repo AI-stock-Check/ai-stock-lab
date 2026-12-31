@@ -649,6 +649,13 @@ analyst_count = info.get("numberOfAnalystOpinions")
 
 st.divider()
 
+def get_etf_value(key, fallback=None):
+        for source in [fund_overview, fund_operations, info]:
+            if isinstance(source, dict):
+                value = source.get(key)
+                if value is not None:
+                    return value
+        return fallback
 
 # GENERATE SUPERCUAN RECOMMENDATION
 
@@ -825,13 +832,7 @@ if market == "US ETFs":
 
     recommendation_section.subheader("ETF Analysis")
 
-    def get_etf_value(key, fallback=None):
-        for source in [fund_overview, fund_operations, info]:
-            if isinstance(source, dict):
-                value = source.get(key)
-                if value is not None:
-                    return value
-        return fallback
+    
 
    
 
