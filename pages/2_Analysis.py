@@ -589,6 +589,9 @@ if recommendation_mean is not None:
     )
 else:
     
+else:
+    st.caption("Yahoo recommendation score tidak tersedia.")
+
 # SUPERCUAN AI RECOMMENDATION
 
 st.divider()
@@ -678,8 +681,6 @@ else:
             )
 
    
-    st.caption("Yahoo recommendation score tidak tersedia.")
-
 
 if market == "US ETFs":
     try:
