@@ -247,8 +247,13 @@ if st.button("Jalankan AI Stock Scanner"):
             macd = ema12 - ema26
             signal = macd.ewm(span=9, adjust=False).mean()
 
+            if len(close) < 126:
+                continue
             current_price = float(close.iloc[-1])
 
+            return_1m = (current_price / float(close.iloc[-21]) - 1) * 100
+            return_3m = (current_price / float(close.iloc[-63]) - 1) * 100
+            return_6m = (current_price / float(close.iloc[-126]) - 1) * 100
             if ticker not in indonesia_tickers and current_price < 5:
                 continue
 
@@ -310,6 +315,9 @@ if st.button("Jalankan AI Stock Scanner"):
             results.append({
                 "Ticker": symbol,
                 "Harga": round(current_price, 2),
+                "Return 1M": round(return_1m, 2),
+                "Return 3M": round(return_3m, 2),
+                "Return 6M": round(return_6m, 2),
                 "RSI": round(current_rsi, 2),
                 "MACD": round(current_macd, 2),
                 "Sinyal MACD": (
