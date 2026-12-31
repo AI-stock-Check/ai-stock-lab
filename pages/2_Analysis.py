@@ -676,15 +676,13 @@ def get_etf_value(key, fallback=None):
 
 # PREPARE ETF SCORING DATA
 
-etf_scoring_data = {}
-if market == "US ETFs":
-    etf_scoring_data = {
-        "expenseRatio": get_etf_value("netExpenseRatio"),
-        "totalAssets": get_etf_value("totalNetAssets"),
-        "threeYearReturn": get_etf_value("threeYearAverageReturn"),
-        "fiveYearReturn": get_etf_value("fiveYearAverageReturn"),
-        "beta": get_etf_value("beta3Year")
-    }
+etf_scoring_data = {
+    "expenseRatio": get_etf_value("netExpenseRatio"),
+    "totalAssets": get_etf_value("totalAssets"),
+    "threeYearReturn": get_etf_value("threeYearAverageReturn"),
+    "fiveYearReturn": get_etf_value("fiveYearAverageReturn"),
+    "beta": get_etf_value("beta3Year")
+}
 
 analysis_result = generate_analysis(
     ticker=ticker,
