@@ -832,11 +832,11 @@ if market != "US ETFs":
             display = "N/A"
 
         elif name in [
-    "Revenue Growth",
-    "Profit Margin",
-    "ROE",
-    "Dividend Yield"
-]:
+            "Revenue Growth",
+            "Profit Margin",
+            "ROE",
+            "Dividend Yield"
+    ]:
     percentage_value = value if abs(value) > 1 else value * 100
     display = f"{percentage_value:.2f}%"
 
