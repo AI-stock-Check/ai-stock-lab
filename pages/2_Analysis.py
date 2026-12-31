@@ -743,10 +743,9 @@ if market != "US ETFs":
     )
 
 
-
 # ETF ANALYSIS
 
-else:
+if market == "US ETFs":
 
     st.subheader("ETF Analysis")
 
