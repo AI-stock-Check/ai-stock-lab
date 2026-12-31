@@ -774,7 +774,7 @@ with col_supercuan:
     st.write(recommendation_reason)
 
     if st.button("📊 Detail Analysis", key="detail_analysis_btn"):
-    st.switch_page("pages/3_Detailed_Analysis.py")
+        st.switch_page("pages/3_Detailed_Analysis.py")
 
 # YAHOO VS SUPERCUAN COMPARISON
 
