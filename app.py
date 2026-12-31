@@ -337,11 +337,11 @@ if st.button("Jalankan AI Stock Scanner"):
             else:
                 score -= 10
 
-            score = max(0, min(100, score))
+            score = round(max(0, min(100, (score / 130) * 100)))
             
-            if score >= 80:
+            if score >= 85:
                 trend = "Strong Bullish"
-            elif score >= 65:
+            elif score >= 70:
                 trend = "Bullish"
             elif score >= 45:
                 trend = "Neutral"
