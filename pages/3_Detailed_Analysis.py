@@ -1,5 +1,8 @@
 import streamlit as st
 import yfinance as yf
+import numpy as np
+import pandas as pd
+
 
 st.set_page_config(
     page_title="Supercuan Detailed Analysis",
@@ -103,6 +106,57 @@ st.dataframe(
     use_container_width=True,
     hide_index=True
 )
+
+st.divider()
+st.header("3. Technical Analysis")
+
+history = stock.history(period="1y", interval="1d")
+
+if not history.empty:
+    close = history["Close"]
+
+    ma20 = close.rolling(20).mean().iloc[-1]
+    ma50 = close.rolling(50).mean().iloc[-1]
+    ma200 = close.rolling(200).mean().iloc[-1]
+
+    delta = close.diff()
+    gain = delta.clip(lower=0).rolling(14).mean()
+    loss = -delta.clip(upper=0).rolling(14).mean()
+
+    rs = gain / loss.replace(0, np.nan)
+    rsi = (100 - (100 / (1 + rs))).iloc[-1]
+
+    ema12 = close.ewm(span=12, adjust=False).mean()
+    ema26 = close.ewm(span=26, adjust=False).mean()
+
+    macd = ema12 - ema26
+    signal = macd.ewm(span=9, adjust=False).mean()
+
+    technical_metrics = {
+        "Current Price": close.iloc[-1],
+        "MA20": ma20,
+        "MA50": ma50,
+        "MA200": ma200,
+        "RSI (14)": rsi,
+        "MACD": macd.iloc[-1],
+        "MACD Signal": signal.iloc[-1]
+    }
+
+    technical_rows = []
+
+    for name, value in technical_metrics.items():
+        technical_rows.append({
+            "Indicator": name,
+            "Value": f"{value:,.2f}" if pd.notna(value) else "N/A"
+        })
+
+    st.dataframe(
+        technical_rows,
+        use_container_width=True,
+        hide_index=True
+    )
+else:
+    st.warning("Data teknikal tidak tersedia.")
 
 st.divider()
 
