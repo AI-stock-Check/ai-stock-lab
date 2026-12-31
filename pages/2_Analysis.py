@@ -224,6 +224,26 @@ chart_history = history.loc[
     )
 ].copy()
 
+# SGOV RAW PRICE DATA (WITHOUT DIVIDEND ADJUSTMENT)
+
+if ticker.strip().upper() == "SGOV":
+
+    raw_history = stock.history(
+        period="1y",
+        interval="1d",
+        auto_adjust=False
+    )
+
+    if not raw_history.empty:
+
+        raw_history = raw_history.dropna(subset=["Close"])
+
+        chart_history = raw_history.loc[
+            raw_history.index >= (
+                raw_history.index[-1] - timedelta(days=days[period])
+            )
+        ].copy()
+
 # INTERACTIVE PLOTLY CHART
 
 
