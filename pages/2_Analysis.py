@@ -157,6 +157,9 @@ st.caption(
     + history.index[-1].strftime("%Y-%m-%d")
 )
 
+# SLOT RECOMMENDATION DI ATAS CHART
+recommendation_section = st.container()
+
 # CHART PERIOD
 
 st.divider()
