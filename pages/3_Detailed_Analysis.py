@@ -159,6 +159,36 @@ else:
     st.warning("Data teknikal tidak tersedia.")
 
 st.divider()
+st.divider()
+st.header("4. Analyst Sentiment")
 
+recommendation_mean = info.get("recommendationMean")
+analyst_count = info.get("numberOfAnalystOpinions")
+recommendation_key = info.get("recommendationKey", "N/A")
+
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    st.metric(
+        "Analyst Recommendation",
+        str(recommendation_key).replace("_", " ").title()
+    )
+
+with col2:
+    st.metric(
+        "Number of Analysts",
+        analyst_count if analyst_count is not None else "N/A"
+    )
+
+with col3:
+    st.metric(
+        "Recommendation Mean",
+        f"{recommendation_mean:.2f}"
+        if recommendation_mean is not None else "N/A"
+    )
+
+st.caption(
+    "Recommendation Mean: 1 = Strong Buy, 5 = Strong Sell"
+)
 if st.button("⬅ Kembali ke Analysis"):
     st.switch_page("pages/2_Analysis.py")
