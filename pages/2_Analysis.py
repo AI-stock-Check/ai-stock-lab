@@ -1,4 +1,3 @@
-from streamlit_autorefresh import st_autorefresh
 import numpy as np
 import streamlit as st
 import yfinance as yf
@@ -6,18 +5,21 @@ import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 from datetime import timedelta
+from streamlit_autorefresh import st_autorefresh
 
 st.set_page_config(
+   
+    page_title="Supercuan Analysis",
+    page_icon="📊",
+    layout="wide"
+)
+
 # AUTO REFRESH EVERY 5 MINUTES
 
 st_autorefresh(
     interval=300000,
     key="market_data_refresh"
-)    
-    page_title="Supercuan Analysis",
-    page_icon="📊",
-    layout="wide"
-)
+) 
 
 st.title("📊 Supercuan Investment Analysis")
 
