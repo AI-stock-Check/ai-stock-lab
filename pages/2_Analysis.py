@@ -236,6 +236,13 @@ history["Signal"] = history["MACD"].ewm(
 chart_history = chart_data.dropna(
     subset=["Close"]
 ).copy()
+
+# CALCULATE CHART MOVING AVERAGES
+
+chart_history["MA20"] = chart_history["Close"].rolling(20).mean()
+chart_history["MA50"] = chart_history["Close"].rolling(50).mean()
+chart_history["MA200"] = chart_history["Close"].rolling(200).mean()
+
 # SGOV RAW PRICE DATA (WITHOUT DIVIDEND ADJUSTMENT)
 
 if ticker.strip().upper() == "SGOV":
