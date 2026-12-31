@@ -248,6 +248,11 @@ if st.button("Jalankan AI Stock Scanner"):
             signal = macd.ewm(span=9, adjust=False).mean()
 
             current_price = float(close.iloc[-1])
+
+            if ticker not in indonesia_tickers and current_price < 5:
+                continue
+
+            current_rsi = float(rsi.iloc[-1])
             current_rsi = float(rsi.iloc[-1])
             current_macd = float(macd.iloc[-1])
             current_signal = float(signal.iloc[-1])
@@ -258,6 +263,8 @@ if st.button("Jalankan AI Stock Scanner"):
             current_volume = float(volume.iloc[-1])
             volume_ma20 = float(volume.rolling(20).mean().iloc[-1])
 
+            if ticker not in indonesia_tickers and volume_ma20 < 100000:
+                continue
             values = [
                 current_price, current_rsi, current_macd,
                 current_signal, ma20, ma50,
