@@ -219,7 +219,7 @@ history["Signal"] = history["MACD"].ewm(
 # FILTER CHART PERIOD
 
 if period == "1D":
-    chart_history = history.tail(1).copy()
+    chart_history = history.copy()
 
 elif period == "10Y":
     chart_history = history.tail(2520).copy()
