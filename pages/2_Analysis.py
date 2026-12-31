@@ -1,6 +1,7 @@
 import numpy as np
 import streamlit as st
 import yfinance as yf
+import pandas as pd
 
 st.title("📊 Investment Analysis")
 
@@ -147,6 +148,48 @@ elif score <= -3:
     st.error("AVOID - Technical trend bearish")
 else:
     st.warning("HOLD - Technical signal belum kuat")
+
+st.divider()
+st.subheader("Fundamental Analysis")
+
+if market != "US ETFs":
+    try:
+        info = yf.Ticker(ticker).info
+
+        fundamental_data = {
+            "Market Cap": info.get("marketCap"),
+            "P/E Ratio": info.get("trailingPE"),
+            "Forward P/E": info.get("forwardPE"),
+            "EPS": info.get("trailingEps"),
+            "Revenue Growth": info.get("revenueGrowth"),
+            "Profit Margin": info.get("profitMargins"),
+            "ROE": info.get("returnOnEquity"),
+            "Debt to Equity": info.get("debtToEquity"),
+            "Dividend Yield": info.get("dividendYield"),
+        }
+
+        for name, value in fundamental_data.items():
+            if value is not None:
+                if name in ["Revenue Growth", "Profit Margin", "ROE", "Dividend Yield"]:
+                    fundamental_data[name] = f"{value * 100:.2f}%"
+                elif name == "Market Cap":
+                    fundamental_data[name] = f"{value:,.0f}"
+                else:
+                    fundamental_data[name] = f"{value:.2f}"
+
+        st.dataframe(
+            pd.DataFrame(
+                fundamental_data.items(),
+                columns=["Metric", "Value"]
+            ),
+            use_container_width=True,
+            hide_index=True
+        )
+
+    except Exception as e:
+        st.warning(f"Data fundamental tidak tersedia: {e}")
+else:
+    st.info("Analisis fundamental ETF akan menggunakan metrik khusus ETF pada tahap berikutnya.")
 
 st.metric("Technical Score", f"{score}/5")
 
