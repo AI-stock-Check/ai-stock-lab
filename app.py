@@ -656,7 +656,7 @@ if st.button("Analisis Saham"):
 
             st.subheader("Indikator MACD")
 
-                        st.subheader("AI Stock Prediction - LightGBM")
+            st.subheader("AI Stock Prediction - LightGBM")
 
             features = [
                 "Return",
