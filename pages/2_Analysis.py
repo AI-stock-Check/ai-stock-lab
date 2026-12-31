@@ -365,6 +365,12 @@ if market == "US ETFs":
     except Exception:
         st.warning("Data khusus ETF gagal diambil dari Yahoo Finance.")
 
+        st.write("DEBUG ETF OVERVIEW")
+        st.write(fund_overview)
+
+        st.write("DEBUG ETF OPERATIONS")
+        st.write(fund_operations)
+
 if market != "US ETFs":
 
     fundamental_data = {
