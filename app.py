@@ -529,6 +529,8 @@ if st.button("Analisis Saham"):
 
             try:
                 info = stock.info or {}
+                st.write("DEBUG Fundamental:", len(info))
+                st.write("DEBUG P/E:", info.get("trailingPE"))
             except Exception as e:
                 info = {}
                 st.warning(f"Data fundamental gagal diambil: {e}")
