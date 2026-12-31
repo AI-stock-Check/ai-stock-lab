@@ -421,6 +421,7 @@ col2.metric(
     f"{latest_macd:.2f}"
 )
 
+
 # TECHNICAL SCORE
 
 st.divider()
@@ -430,7 +431,6 @@ if ticker.strip().upper() == "SGOV":
 
     st.info(
         "Cash Equivalent / Stable ETF — "
-        "SGOV adalah ETF Treasury jangka pendek. "
         "Technical BUY/SELL signal tidak diterapkan."
     )
 
@@ -446,6 +446,7 @@ else:
 
     if pd.notna(latest_rsi):
         valid_signals += 1
+
         if latest_rsi < 30:
             score += 1
         elif latest_rsi > 70:
@@ -462,22 +463,69 @@ else:
         valid_signals += 1
         score += 1 if latest_macd > latest_signal else -1
 
+    # RISK CONFIRMATION
+
+    is_overbought = (
+        pd.notna(latest_rsi) and latest_rsi > 70
+    )
+
+    is_deep_drawdown = (
+        pd.notna(distance_from_ath)
+        and distance_from_ath <= -20
+    )
+
+    # FINAL SIGNAL
+
     if valid_signals < 5:
-        st.warning("Data indikator belum cukup untuk menghasilkan sinyal.")
+        st.warning("Data indikator belum cukup.")
+
+    elif is_overbought and is_deep_drawdown:
+        st.error(
+            "HIGH RISK — Overbought + Deep Drawdown"
+        )
+
+    elif is_overbought:
+        st.warning(
+            "CAUTION — Bullish momentum, but Overbought"
+        )
+
+    elif is_deep_drawdown:
+        st.warning(
+            "CAUTION — More than 20% below ATH"
+        )
+
     elif score >= 4:
         st.success("Strong Bullish")
+
     elif score >= 2:
         st.success("Bullish")
+
     elif score >= -1:
         st.info("Neutral")
+
     elif score >= -3:
         st.warning("Bearish")
+
     else:
         st.error("Strong Bearish")
 
     st.metric(
         "Technical Score",
         f"{score}/{valid_signals}"
+    )
+
+    # RISK INDICATORS
+
+    col1, col2 = st.columns(2)
+
+    col1.metric(
+        "RSI Risk",
+        "Overbought" if is_overbought else "Normal"
+    )
+
+    col2.metric(
+        "ATH Risk",
+        "Deep Drawdown" if is_deep_drawdown else "Normal"
     )
 
 
