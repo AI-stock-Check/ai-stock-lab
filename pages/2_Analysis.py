@@ -1,4 +1,4 @@
-
+import numpy as np
 import streamlit as st
 import yfinance as yf
 
@@ -68,8 +68,41 @@ with st.spinner(f"Mengambil data {ticker}..."):
             f"{latest_volume:,.0f}"
         )
 
-        st.subheader("Price History - 1 Year")
-        st.line_chart(history["Close"])
+        st.subheader("Technical Indicators")
+
+history["MA20"] = history["Close"].rolling(20).mean()
+history["MA50"] = history["Close"].rolling(50).mean()
+history["MA200"] = history["Close"].rolling(200).mean()
+
+delta = history["Close"].diff()
+gain = delta.clip(lower=0)
+loss = -delta.clip(upper=0)
+
+avg_gain = gain.rolling(14).mean()
+avg_loss = loss.rolling(14).mean()
+
+rs = avg_gain / avg_loss.replace(0, np.nan)
+history["RSI"] = 100 - (100 / (1 + rs))
+
+ema12 = history["Close"].ewm(span=12, adjust=False).mean()
+ema26 = history["Close"].ewm(span=26, adjust=False).mean()
+
+history["MACD"] = ema12 - ema26
+history["Signal"] = history["MACD"].ewm(
+    span=9,
+    adjust=False
+).mean()
+
+st.line_chart(
+    history[["Close", "MA20", "MA50", "MA200"]]
+)
+
+col1, col2 = st.columns(2)
+
+col1.metric("RSI (14)", f"{history['RSI'].iloc[-1]:.2f}")
+col2.metric("MACD", f"{history['MACD'].iloc[-1]:.2f}")
+
+st.line_chart(history[["MACD", "Signal"]])
 
         st.caption(
             "Data terakhir: "
