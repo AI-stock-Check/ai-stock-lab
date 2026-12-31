@@ -108,11 +108,7 @@ days = {
     "1Y": 365
 }
 
-chart_history = history.loc[
-    history.index >= (
-        history.index[-1] - timedelta(days=days[period])
-    )
-].copy()
+
 
 # TECHNICAL INDICATORS
 
@@ -151,6 +147,14 @@ history["Signal"] = history["MACD"].ewm(
     span=9,
     adjust=False
 ).mean()
+
+# FILTER CHART PERIOD
+
+chart_history = history.loc[
+    history.index >= (
+        history.index[-1] - timedelta(days=days[period])
+    )
+].copy()
 
 # INTERACTIVE PLOTLY CHART
 
