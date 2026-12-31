@@ -421,19 +421,29 @@ else:
 
     st.subheader("ETF Analysis")
 
+    def get_etf_value(key, fallback=None):
+        for source in [fund_overview, fund_operations, info]:
+            if isinstance(source, dict):
+                value = source.get(key)
+                if value is not None:
+                    return value
+        return fallback
+
     etf_data = {
         "ETF Name": info.get("longName", ticker),
-        "Fund Family": info.get("fundFamily"),
-        "Category": info.get("category"),
-        "Total Assets": info.get("totalAssets"),
-        "Expense Ratio": info.get("annualReportExpenseRatio"),
-        "Dividend Yield": info.get("yield"),
+        "Fund Family": get_etf_value("family"),
+        "Category": get_etf_value("category"),
+        "Legal Type": get_etf_value("legalType"),
+        "Total Assets": get_etf_value("totalNetAssets", info.get("totalAssets")),
+        "Expense Ratio": get_etf_value(
+            "annualReportExpenseRatio",
+            info.get("annualReportExpenseRatio")
+        ),
+        "Dividend Yield": get_etf_value("yield", info.get("yield")),
         "Beta": info.get("beta3Year"),
         "3-Year Average Return": info.get("threeYearAverageReturn"),
         "5-Year Average Return": info.get("fiveYearAverageReturn"),
     }
-
-    rows = []
 
     percentage_fields = [
         "Expense Ratio",
@@ -441,6 +451,8 @@ else:
         "3-Year Average Return",
         "5-Year Average Return"
     ]
+
+    rows = []
 
     for name, value in etf_data.items():
 
