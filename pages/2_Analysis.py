@@ -666,7 +666,7 @@ etf_scoring_data = {}
 if market == "US ETFs":
     etf_scoring_data = {
         "expenseRatio": get_etf_value("netExpenseRatio"),
-        "totalAssets": get_etf_value("totalAssets"),
+        "totalAssets": get_etf_value("totalNetAssets"),
         "threeYearReturn": get_etf_value("threeYearAverageReturn"),
         "fiveYearReturn": get_etf_value("fiveYearAverageReturn"),
         "beta": get_etf_value("beta3Year")
