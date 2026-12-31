@@ -284,10 +284,28 @@ if st.button("Jalankan AI Stock Scanner"):
         except Exception:
             continue
 
-    if results:
-        scanner_df = pd.DataFrame(results)
+    
+if results:
+    scanner_df = pd.DataFrame(results)
 
-        scanner_df = scanner_df.sort_values(
+    if not indonesia_data.empty:
+        name_map = indonesia_data.set_index("Ticker")["name"].to_dict()
+        board_map = indonesia_data.set_index("Ticker")["listingBoard"].to_dict()
+
+        scanner_df.insert(
+            1,
+            "Nama Perusahaan",
+            scanner_df["Ticker"].map(name_map).fillna("-")
+        )
+
+        scanner_df.insert(
+            2,
+            "Papan",
+            scanner_df["Ticker"].map(board_map).fillna("-")
+        )
+
+    scanner_df = scanner_df.sort_values(
+
             by="AI Ranking Score",
             ascending=False
         ).reset_index(drop=True)
