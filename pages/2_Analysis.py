@@ -233,19 +233,9 @@ history["Signal"] = history["MACD"].ewm(
 
 # FILTER CHART PERIOD
 
-if period == "1D":
-    chart_history = history.copy()
-
-elif period == "10Y":
-    chart_history = history.tail(2520).copy()
-
-else:
-    chart_history = history.loc[
-        history.index >= (
-            history.index[-1] - timedelta(days=days[period])
-        )
-    ].copy()
-
+chart_history = chart_data.dropna(
+    subset=["Close"]
+).copy()
 # SGOV RAW PRICE DATA (WITHOUT DIVIDEND ADJUSTMENT)
 
 if ticker.strip().upper() == "SGOV":
