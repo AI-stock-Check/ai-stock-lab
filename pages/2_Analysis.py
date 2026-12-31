@@ -431,6 +431,16 @@ else:
                     return value
         return fallback
 
+    st.write(
+        "Expense Ratio Fields:",
+        {
+            key: value
+            for key, value in info.items()
+            if "expense" in key.lower()
+            or "fee" in key.lower()
+        }
+    )
+
     etf_data = {
         "ETF Name": info.get("longName", ticker),
         "Fund Family": get_etf_value("family"),
