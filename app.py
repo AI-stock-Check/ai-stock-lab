@@ -509,16 +509,22 @@ if st.button("Jalankan AI Stock Scanner"):
 
 stock = yf.Ticker(ticker)
 
+info = {}
+
 try:
-    info = stock.info
-    financials = stock.financials
-    balance_sheet = stock.balance_sheet
-    if not info:
-        info = {}
-        st.warning("Data fundamental belum tersedia dari Yahoo Finance.")
+    info = stock.info or {}
+
+    st.write("DEBUG jumlah data:", len(info))
+    st.write("DEBUG fundamental:", {
+        "P/E": info.get("trailingPE"),
+        "EPS": info.get("trailingEps"),
+        "Market Cap": info.get("marketCap"),
+        "Revenue": info.get("totalRevenue"),
+        "Profit Margin": info.get("profitMargins")
+    })
+
 except Exception as e:
-    info = {}
-    st.warning("Gagal mengambil data fundamental. Coba lagi nanti.")
+    st.error(f"Error Yahoo Finance: {e}")
 if st.button("Analisis Saham"):
 
 
