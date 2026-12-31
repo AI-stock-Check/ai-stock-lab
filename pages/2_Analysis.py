@@ -544,6 +544,53 @@ try:
 except Exception:
     st.warning("Data fundamental gagal diambil dari Yahoo Finance.")
 
+
+# YAHOO FINANCE ANALYST RECOMMENDATION
+
+st.divider()
+st.subheader("Yahoo Finance Analyst Recommendation")
+
+recommendation_key = str(
+    info.get("recommendationKey", "")
+).lower().replace(" ", "_")
+
+recommendation_labels = {
+    "strong_buy": "Strong Buy",
+    "buy": "Buy",
+    "hold": "Hold",
+    "sell": "Sell",
+    "strong_sell": "Strong Sell"
+}
+
+yahoo_recommendation = recommendation_labels.get(
+    recommendation_key,
+    "N/A"
+)
+
+recommendation_mean = info.get("recommendationMean")
+analyst_count = info.get("numberOfAnalystOpinions")
+
+col1, col2 = st.columns(2)
+
+col1.metric(
+    "Yahoo Analyst Consensus",
+    yahoo_recommendation
+)
+
+col2.metric(
+    "Number of Analysts",
+    analyst_count if analyst_count is not None else "N/A"
+)
+
+if recommendation_mean is not None:
+    st.caption(
+        f"Yahoo Recommendation Mean: {recommendation_mean:.2f} "
+        "(1 = Strong Buy, 5 = Strong Sell)"
+    )
+else:
+    st.caption("Yahoo recommendation score tidak tersedia.")
+
+
 if market == "US ETFs":
     try:
         funds_data = stock.funds_data
