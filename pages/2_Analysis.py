@@ -709,7 +709,8 @@ with col_supercuan:
     else:
         st.info("**N/A**")
 
-    st.metric("Technical Score", technical_score_display)
+    st.metric("Overall Score", technical_score_display)
+    st.caption(f"Confidence: {confidence}")
 
     st.caption("Analysis Reason:")
     st.write(recommendation_reason)
