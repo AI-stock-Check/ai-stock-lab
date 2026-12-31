@@ -89,6 +89,31 @@ st.caption(
     + history.index[-1].strftime("%Y-%m-%d")
 )
 
+# CHART PERIOD
+
+st.divider()
+st.subheader("📈 Interactive Technical Chart")
+
+period = st.radio(
+    "Pilih Periode Grafik",
+    ["1M", "3M", "6M", "1Y"],
+    index=3,
+    horizontal=True
+)
+
+days = {
+    "1M": 30,
+    "3M": 90,
+    "6M": 180,
+    "1Y": 365
+}
+
+chart_history = history.loc[
+    history.index >= (
+        history.index[-1] - timedelta(days=days[period])
+    )
+].copy()
+
 # TECHNICAL INDICATORS
 
 st.divider()
