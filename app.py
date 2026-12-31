@@ -322,23 +322,43 @@ if st.button("Jalankan AI Stock Scanner"):
             scanner_df["Trend"].isin(["Bearish", "Strong Bearish"])
         ]
 
-        st.subheader("🟢 Bullish Candidates")
-        if not bullish_df.empty:
-            st.dataframe(bullish_df, use_container_width=True)
-        else:
-            st.info("Belum ada saham bullish.")
+        
+        def show_category(title, dataframe, key):
+            st.subheader(title)
 
-        st.subheader("🟡 Neutral Watchlist")
-        if not neutral_df.empty:
-            st.dataframe(neutral_df, use_container_width=True)
-        else:
-            st.info("Tidak ada saham neutral.")
+            if dataframe.empty:
+                st.info("Belum ada saham dalam kategori ini.")
+                return
 
-        st.subheader("🔴 Bearish / Avoid")
-        if not bearish_df.empty:
-            st.dataframe(bearish_df, use_container_width=True)
-        else:
-            st.info("Tidak ada saham bearish.")
+            page_size = 5
+            total_pages = (len(dataframe) - 1) // page_size + 1
+
+            page = st.number_input(
+                f"Halaman {title}",
+                min_value=1,
+                max_value=total_pages,
+                value=1,
+                step=1,
+                key=key
+            )
+
+            start = (page - 1) * page_size
+            end = start + page_size
+
+            st.dataframe(
+                dataframe.iloc[start:end],
+                use_container_width=True
+            )
+
+            st.caption(
+                f"Menampilkan {start + 1}–{min(end, len(dataframe))} "
+                f"dari {len(dataframe)} saham"
+            )
+
+        show_category("🟢 Bullish Candidates", bullish_df, "bullish_page")
+        show_category("🟡 Neutral Watchlist", neutral_df, "neutral_page")
+        show_category("🔴 Bearish / Avoid", bearish_df, "bearish_page")
+
 
 
     else:
