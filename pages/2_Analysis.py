@@ -226,6 +226,7 @@ chart_history = history.loc[
 
 # INTERACTIVE PLOTLY CHART
 
+
 # SPECIAL CHART FOR SGOV
 
 if ticker.strip().upper() == "SGOV":
@@ -242,8 +243,6 @@ if ticker.strip().upper() == "SGOV":
         )
     )
 
-    # PRICE LINE
-
     fig.add_trace(
         go.Scatter(
             x=chart_history.index,
@@ -255,7 +254,70 @@ if ticker.strip().upper() == "SGOV":
         row=1, col=1
     )
 
-    # VOLUME
+    fig.add_trace(
+        go.Bar(
+            x=chart_history.index,
+            y=chart_history["Volume"],
+            name="Volume"
+        ),
+        row=2, col=1
+    )
+
+    price_min = chart_history["Close"].min()
+    price_max = chart_history["Close"].max()
+    price_range = price_max - price_min
+    padding = max(price_range * 0.20, 0.02)
+
+    fig.update_yaxes(
+        range=[price_min - padding, price_max + padding],
+        row=1, col=1
+    )
+
+    fig.update_layout(
+        height=650,
+        hovermode="x unified",
+        legend=dict(orientation="h", y=1.02, x=0),
+        margin=dict(l=20, r=20, t=70, b=20)
+    )
+
+else:
+
+    fig = make_subplots(
+        rows=4,
+        cols=1,
+        shared_xaxes=True,
+        vertical_spacing=0.04,
+        row_heights=[0.48, 0.15, 0.18, 0.19],
+        subplot_titles=(
+            "Price & Moving Averages",
+            "Trading Volume",
+            "RSI (14)",
+            "MACD"
+        )
+    )
+
+    fig.add_trace(
+        go.Candlestick(
+            x=chart_history.index,
+            open=chart_history["Open"],
+            high=chart_history["High"],
+            low=chart_history["Low"],
+            close=chart_history["Close"],
+            name="Price"
+        ),
+        row=1, col=1
+    )
+
+    for ma in ["MA20", "MA50", "MA200"]:
+        fig.add_trace(
+            go.Scatter(
+                x=chart_history.index,
+                y=chart_history[ma],
+                mode="lines",
+                name=ma
+            ),
+            row=1, col=1
+        )
 
     fig.add_trace(
         go.Bar(
@@ -266,41 +328,62 @@ if ticker.strip().upper() == "SGOV":
         row=2, col=1
     )
 
-    # PRICE SCALE
+    fig.add_trace(
+        go.Scatter(
+            x=chart_history.index,
+            y=chart_history["RSI"],
+            mode="lines",
+            name="RSI"
+        ),
+        row=3, col=1
+    )
 
-    price_min = chart_history["Close"].min()
-    price_max = chart_history["Close"].max()
-    price_range = price_max - price_min
+    fig.add_hline(y=70, line_dash="dash", row=3, col=1)
+    fig.add_hline(y=30, line_dash="dash", row=3, col=1)
+    fig.update_yaxes(range=[0, 100], row=3, col=1)
 
-    padding = max(price_range * 0.20, 0.02)
+    fig.add_trace(
+        go.Bar(
+            x=chart_history.index,
+            y=chart_history["MACD"] - chart_history["Signal"],
+            name="MACD Histogram"
+        ),
+        row=4, col=1
+    )
 
-    fig.update_yaxes(
-        range=[
-            price_min - padding,
-            price_max + padding
-        ],
-        row=1, col=1
+    fig.add_trace(
+        go.Scatter(
+            x=chart_history.index,
+            y=chart_history["MACD"],
+            mode="lines",
+            name="MACD"
+        ),
+        row=4, col=1
+    )
+
+    fig.add_trace(
+        go.Scatter(
+            x=chart_history.index,
+            y=chart_history["Signal"],
+            mode="lines",
+            name="Signal"
+        ),
+        row=4, col=1
     )
 
     fig.update_layout(
-        height=650,
-        hovermode="x unified",
+        height=950,
         xaxis_rangeslider_visible=False,
-        legend=dict(
-            orientation="h",
-            y=1.02,
-            x=0
-        ),
+        hovermode="x unified",
+        legend=dict(orientation="h", y=1.02, x=0),
         margin=dict(l=20, r=20, t=70, b=20)
     )
 
-else:
-
-    # TARUH KODE GRAFIK LAMA VOO DAN ETF LAIN DI SINI
-
+st.plotly_chart(
     fig,
     use_container_width=True
 )
+
 
 latest_rsi = history["RSI"].iloc[-1]
 latest_macd = history["MACD"].iloc[-1]
