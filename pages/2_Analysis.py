@@ -43,6 +43,12 @@ with st.spinner("Mengambil data market..."):
         auto_adjust=True
     )
 
+    ath_history = stock.history(
+    period="max",
+    interval="1d",
+    auto_adjust=False
+    )
+
 if history.empty or len(history) < 2:
     st.error("Data harga tidak tersedia atau belum cukup.")
     st.stop()
@@ -65,9 +71,42 @@ daily_change = (
 
 latest_volume = history["Volume"].iloc[-1]
 
+# ATH CALCULATION
+
+if not ath_history.empty:
+    ath_price = ath_history["High"].max()
+else:
+    ath_price = np.nan
+
+distance_from_ath = (
+    (latest_price / ath_price) - 1
+) * 100 if pd.notna(ath_price) and ath_price > 0 else np.nan
+
+# YTD RETURN
+
+current_year = history.index[-1].year
+
+year_history = stock.history(
+    start=f"{current_year}-01-01",
+    end=f"{current_year + 1}-01-01",
+    interval="1d",
+    auto_adjust=True
+)
+
+if not year_history.empty:
+    year_start_price = year_history["Close"].iloc[0]
+
+    ytd_return = (
+        (latest_price / year_start_price) - 1
+    ) * 100
+else:
+    ytd_return = np.nan
+
 currency = "Rp" if market == "Indonesia - IHSG All Market" else "$"
 
 col1, col2, col3 = st.columns(3)
+
+col4, col5, col6 = st.columns(3)
 
 col1.metric(
     "Harga Terakhir",
@@ -82,6 +121,21 @@ col2.metric(
 col3.metric(
     "Volume",
     f"{latest_volume:,.0f}"
+)
+
+col4.metric(
+    "All-Time High (ATH)",
+    f"{currency}{ath_price:,.2f}" if pd.notna(ath_price) else "N/A"
+)
+
+col5.metric(
+    "Kondisi dari ATH",
+    f"{distance_from_ath:+.2f}%" if pd.notna(distance_from_ath) else "N/A"
+)
+
+col6.metric(
+    "YTD Return",
+    f"{ytd_return:+.2f}%" if pd.notna(ytd_return) else "N/A"
 )
 
 st.caption(
