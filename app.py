@@ -506,17 +506,7 @@ if st.button("Jalankan AI Stock Scanner"):
     else:
         st.warning("Data saham tidak berhasil diambil.")
 
-stock = yf.Ticker(ticker)
 
-info = {}
-
-try:
-    info = stock.info or {}
-
-  
-
-except Exception as e:
-    st.error(f"Error Yahoo Finance: {e}")
 if st.button("Analisis Saham"):
 
 
@@ -535,6 +525,13 @@ if st.button("Analisis Saham"):
             st.error("Data tidak ditemukan. Periksa kode saham.")
 
         else:
+            stock = yf.Ticker(ticker)
+
+            try:
+                info = stock.info or {}
+            except Exception as e:
+                info = {}
+                st.warning(f"Data fundamental gagal diambil: {e}")
             if isinstance(data.columns, pd.MultiIndex):
                 data.columns = data.columns.get_level_values(0)
             data = data.dropna(subset=["Close"])
