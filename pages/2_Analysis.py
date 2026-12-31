@@ -571,10 +571,9 @@ else:
     )
 
 
-# FUNDAMENTAL ANALYSIS
-
-st.divider()
-st.markdown(
+# FUNDAMENTAL & INVESTMENT RECOMMENDATION
+recommendation_section.divider()
+recommendation_section.markdown(
     "<h2 style='text-align: center;'>Fundamental & Investment Recommendation</h2>",
     unsafe_allow_html=True
 )
@@ -704,7 +703,7 @@ else:
 
 # DISPLAY YAHOO AND SUPERCUAN SIDE BY SIDE
 
-col_yahoo, col_supercuan = st.columns(2)
+col_yahoo, col_supercuan = recommendation_section.columns(2)
 
 with col_yahoo:
     st.markdown("### Yahoo Finance")
@@ -749,9 +748,9 @@ with col_supercuan:
 
 # YAHOO VS SUPERCUAN COMPARISON
 
-st.divider()
+recommendation_section.divider()
 
-col_left, col_center, col_right = st.columns([1, 2, 1])
+col_left, col_center, col_right = recommendation_section.columns([1,2,1])
 
 with col_center:
     st.markdown(
