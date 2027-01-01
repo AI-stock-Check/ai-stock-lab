@@ -106,44 +106,40 @@ def get_stock_details(ticker):
 
         history = history.dropna(subset=["Close"])
 
+        # ==================================
+        # CURRENT STOCK PRICE
+        # ==================================
+
         price = float(history["Close"].iloc[-1])
 
         if not np.isfinite(price) or price <= 0:
             return None
 
-        
-        price = float(history["Close"].iloc[-1])
+        # Normalize date index
+        history.index = pd.to_datetime(history.index)
 
-        if not np.isfinite(price) or price <= 0:
-            return None
+        if history.index.tz is not None:
+            history.index = history.index.tz_localize(None)
 
-       
         # ==================================
         # YTD PRICE PERFORMANCE
         # ==================================
 
         today = date.today()
         current_year = today.year
+
         year_start = pd.Timestamp(
             year=current_year,
             month=1,
             day=1
         )
 
-        # Normalize Yahoo Finance date index
-        ytd_data = history.copy()
-
-        if ytd_data.index.tz is not None:
-            ytd_data.index = ytd_data.index.tz_localize(None)
-
-        # Price data in current year
-        current_year_data = ytd_data[
-            ytd_data.index >= year_start
+        current_year_data = history[
+            history.index >= year_start
         ]
 
-        # Last available closing price before current year
-        previous_year_data = ytd_data[
-            ytd_data.index < year_start
+        previous_year_data = history[
+            history.index < year_start
         ]
 
         if (
@@ -161,13 +157,30 @@ def get_stock_details(ticker):
 
             if previous_close > 0:
                 ytd_return = (
-                    (current_close / previous_close) - 1
+                    current_close / previous_close - 1
                 ) * 100
             else:
                 ytd_return = None
 
         else:
             ytd_return = None
+
+        # ==================================
+        # EXACT TTM DIVIDEND: LAST 365 DAYS
+        # ==================================
+
+        cutoff = today - timedelta(days=365)
+
+        history_dates = history.index.date
+
+        ttm_history = history.loc[
+            [
+                d >= cutoff and d <= today
+                for d in history_dates
+            ]
+        ]
+
+        
 
 
         # ==================================
