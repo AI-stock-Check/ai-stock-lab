@@ -1597,28 +1597,24 @@ def etf_market_strategy_details(info, history):
     # BASE STRATEGY SCORE
     # ==========================================
 
+    
     if drawdown <= -20:
         base_score = 100
-        base_explanation = "Harga turun 20% atau lebih dari ATH."
+        base_explanation = "ATH drawdown mencapai 20% atau lebih."
 
     elif drawdown <= -10:
         base_score = 80
-        base_explanation = "Harga turun 10%–20% dari ATH."
+        base_explanation = "ATH drawdown mencapai 10%–20%."
 
     else:
-
-        if (
-            ma20 is not None
-            and ma50 is not None
-            and current_price > ma20
-            and current_price > ma50
-        ):
+        if current_price > ma20 and current_price > ma50:
             base_score = 70
             base_explanation = "Harga berada di atas MA20 dan MA50."
 
         else:
             base_score = 45
-            base_explanation = "Harga tidak berada di atas kedua moving average."
+            base_explanation = "ATH discount belum mencapai 10% dan harga belum di atas kedua MA."
+
 
     # ==========================================
     # YTD SCORE CAP
