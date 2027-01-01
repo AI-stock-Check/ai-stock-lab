@@ -36,7 +36,7 @@ def get_dividend_candidates(market):
 
     response = yf.screen(
         query,
-        size=250,
+        size=50,
         sortField="forward_dividend_yield",
         sortAsc=False
     )
