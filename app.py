@@ -26,7 +26,6 @@ st.set_page_config(
 )
 
 
-
 # ==============================
 # STOCK DATABASE
 # ==============================
@@ -40,12 +39,8 @@ def load_us_stocks():
         response = requests.get(url, timeout=30)
         response.raise_for_status()
 
-        df = pd.read_csv(
-            StringIO(response.text),
-            sep="|"
-        )
+        df = pd.read_csv(StringIO(response.text), sep="|")
 
-    
         df = df[
             (df["ETF"].astype(str).str.strip() == "N") &
             (df["Test Issue"].astype(str).str.strip() == "N") &
@@ -54,9 +49,7 @@ def load_us_stocks():
 
         df = df.dropna(subset=["Symbol"])
 
-        return sorted(
-            df["Symbol"].astype(str).unique().tolist()
-        )
+        return sorted(df["Symbol"].astype(str).unique().tolist())
 
     except Exception as e:
         st.error(f"Gagal mengambil database saham US: {e}")
@@ -109,48 +102,10 @@ def load_indonesia_stocks():
             tickers.str.match(r"^[A-Z0-9]+$")
         ]
 
-        return sorted(
-            set((tickers + ".JK").tolist())
-        )
+        return sorted(set((tickers + ".JK").tolist()))
 
     except Exception as e:
         st.error(f"Gagal mengambil database saham Indonesia: {e}")
-        return []
-
-
-@st.cache_data(ttl=86400)
-def load_us_etfs():
-
-    url = "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt"
-
-    try:
-        response = requests.get(url, timeout=30)
-        response.raise_for_status()
-
-        df = pd.read_csv(StringIO(response.text), sep="|")
-
-        df = df[
-            (df["ETF"].astype(str).str.strip() == "Y") &
-            (df["Test Issue"].astype(str).str.strip() == "N")
-        ]
-
-        df = df.dropna(subset=["Symbol"])
-
-        tickers = (
-            df["Symbol"]
-            .astype(str)
-            .str.strip()
-            .str.upper()
-        )
-
-        tickers = tickers[
-            tickers.str.match(r"^[A-Z0-9.-]+$")
-        ]
-
-        return sorted(tickers.unique().tolist())
-
-    except Exception as e:
-        st.error(f"Gagal mengambil database US ETF: {e}")
         return []
 
 
@@ -221,35 +176,34 @@ def load_price_history(ticker):
 
 
 # ==============================
-# BEUNTA MARKET AI HEADER
+# COMPACT HEADER STYLE
 # ==============================
 
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 .beunta-header {
     text-align: center;
-    padding: 30px 10px 25px;
-    font-family: 'Inter', sans-serif;
+    padding: 10px 10px 8px;
+    font-family: sans-serif;
 }
 
 .beunta-title {
-    font-size: 42px;
+    font-size: 38px;
     font-weight: 800;
     letter-spacing: -1.5px;
-    line-height: 1.3;
-    margin-bottom: 12px;
+    line-height: 1.2;
+    margin-bottom: 4px;
 }
 
 .beunta-subtitle {
-    font-size: 19px;
+    font-size: 17px;
     font-weight: 600;
-    margin-bottom: 8px;
+    margin-bottom: 3px;
 }
 
 .beunta-description {
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 400;
     opacity: 0.7;
 }
@@ -275,10 +229,11 @@ st.markdown("""
 }
 
 @media (max-width: 768px) {
-    .beunta-title { font-size: 30px; }
-    .beunta-subtitle { font-size: 16px; }
-    .beunta-description { font-size: 12px; }
+    .beunta-title { font-size: 29px; }
+    .beunta-subtitle { font-size: 15px; }
+    .beunta-description { font-size: 11px; }
 }
+
 </style>
 
 <div class="beunta-header">
@@ -296,8 +251,6 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-st.divider()
-
 
 # ==============================
 # LOAD STOCK DATABASE
@@ -311,6 +264,7 @@ indo_stocks = load_indonesia_stocks()
 # ==============================
 # SHARE DATABASE WITH TRADING EXPLORER
 # ==============================
+
 st.session_state["us_stocks_database"] = us_stocks
 st.session_state["us_etfs_database"] = us_etfs
 st.session_state["indo_stocks_database"] = indo_stocks
@@ -320,37 +274,41 @@ st.session_state["indo_stocks_database"] = indo_stocks
 # DATABASE INFORMATION
 # ==============================
 
+st.divider()
+
 col1, col2, col3 = st.columns(3)
 
 with col1:
-    st.markdown(f"**Total saham US:** {len(us_stocks):,}")
+    st.markdown(
+        f"<div style='text-align:center;'><b>Total saham US</b><br>{len(us_stocks):,}</div>",
+        unsafe_allow_html=True
+    )
 
 with col2:
     st.markdown(
-        f"<div style='text-align:center;'><b>Total saham Indonesia:</b> {len(indo_stocks):,}</div>",
+        f"<div style='text-align:center;'><b>Total saham Indonesia</b><br>{len(indo_stocks):,}</div>",
         unsafe_allow_html=True
     )
 
 with col3:
     st.markdown(
-        f"<div style='text-align:right;'><b>Total US ETF:</b> {len(us_etfs):,}</div>",
+        f"<div style='text-align:center;'><b>Total US ETF</b><br>{len(us_etfs):,}</div>",
         unsafe_allow_html=True
     )
-
-
-st.divider()
 
 
 # ==============================
 # STOCK EXPLORER HEADER
 # ==============================
 
+st.divider()
+
 st.markdown("""
-<div style="text-align:center; padding:10px 0 20px 0;">
-    <div style="font-size:32px; font-weight:800;">
+<div style="text-align:center; padding:4px 0 8px 0;">
+    <div style="font-size:30px; font-weight:800;">
         📊 Stock Explorer
     </div>
-    <div style="font-size:14px; opacity:0.7; margin-top:6px;">
+    <div style="font-size:13px; opacity:0.7; margin-top:2px;">
         Explore, Analyze & Discover Investment Opportunities
     </div>
 </div>
@@ -358,53 +316,45 @@ st.markdown("""
 
 
 # ==============================
-# MARKET SELECTION
+# MARKET AND TICKER SELECTION
 # ==============================
 
-market = st.selectbox(
-    "Pilih Market",
-    [
-        "US Stocks",
-        "US ETFs",
-        "Indonesia - IHSG All Market"
-    ]
-)
+col_market, col_ticker = st.columns([1, 2])
 
+with col_market:
 
-# ==============================
-# SELECT DATABASE
-# ==============================
+    market = st.selectbox(
+        "Pilih Market",
+        [
+            "US Stocks",
+            "US ETFs",
+            "Indonesia - IHSG All Market"
+        ]
+    )
 
 if market == "US Stocks":
-
     available_tickers = us_stocks
 
 elif market == "US ETFs":
-
     available_tickers = us_etfs
 
 else:
-
     available_tickers = indo_stocks
 
+with col_ticker:
+
+    ticker_input = st.selectbox(
+        "Cari atau pilih kode saham / ETF",
+        options=[""] + available_tickers,
+        index=0,
+        placeholder="Ketik ticker, contoh NVDA, VOO, BBCA.JK"
+    )
+
+ticker_input = ticker_input.upper().strip()
 
 st.caption(
     f"Total instrumen tersedia: {len(available_tickers):,}"
 )
-
-
-# ==============================
-# ASSET INPUT
-# ==============================
-
-ticker_input = st.selectbox(
-    "Cari atau pilih kode saham / ETF",
-    options=[""] + available_tickers,
-    index=0,
-    placeholder="Ketik ticker, contoh NVDA, VOO, BBCA.JK"
-)
-
-ticker_input = ticker_input.upper().strip()
 
 
 # ==============================
@@ -417,9 +367,6 @@ analyze_button = st.button(
     use_container_width=True,
     disabled=not ticker_input
 )
-
-
-st.divider()
 
 
 # ==============================
@@ -443,39 +390,40 @@ if analyze_button:
 
 
 # ==============================
-# DIVIDEND SCREENER
+# OTHER EXPLORERS
 # ==============================
 
 st.divider()
 
-st.subheader("💰 Dividend Investment")
+col_dividend, col_trading = st.columns(2)
 
-if st.button(
-    "💰 Open Dividend Screener",
-    use_container_width=True
-):
+with col_dividend:
 
-    st.switch_page("pages/4_Dividend_Screener.py")
+    st.subheader("💰 Dividend Investment")
+
+    if st.button(
+        "💰 Open Dividend Screener",
+        use_container_width=True
+    ):
+        st.switch_page("pages/4_Dividend_Screener.py")
 
 
-# ==============================
-# TRADING EXPLORER
-# ==============================
+with col_trading:
 
-st.divider()
+    st.subheader("⚡ Trading Explorer")
 
-st.subheader("⚡ Trading Explorer")
-
-if st.button(
-    "⚡ Open Trading Explorer",
-    use_container_width=True
-):
-    st.switch_page("pages/5_Trading_Explorer.py")
+    if st.button(
+        "⚡ Open Trading Explorer",
+        use_container_width=True
+    ):
+        st.switch_page("pages/5_Trading_Explorer.py")
 
 
 # ==============================
 # FOOTER
 # ==============================
+
+st.divider()
 
 st.caption(
     f"Market: {market} | "
