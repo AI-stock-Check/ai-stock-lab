@@ -2123,10 +2123,6 @@ with col3:
 
 st.progress(progress)
 
-st.markdown(
-    '<div class="academy-section-title">🎓 Choose Your Learning Module</div>',
-    unsafe_allow_html=True
-)
 
 st.markdown(
     '<div class="academy-section-subtitle">Choose any topic and learn at your own pace.</div>',
