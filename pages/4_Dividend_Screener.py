@@ -775,7 +775,33 @@ if st.button(
         st.caption(
             "Periksa koneksi Yahoo Finance dan versi yfinance."
         )
+# ==========================================
+# YAHOO CONNECTION DIAGNOSTIC
+# ==========================================
 
+with st.expander("Yahoo Finance Connection Test"):
+
+    if st.button("Test Yahoo Connection"):
+
+        try:
+            test = yf.Ticker("AAPL").history(period="5d")
+
+            if not test.empty:
+                st.success("Yahoo Price History: CONNECTED")
+                st.write(test.tail())
+            else:
+                st.warning("Yahoo returned empty data.")
+
+        except Exception as e:
+            st.error(f"Yahoo History Error: {e}")
+
+        try:
+            test_screen = yf.screen("most_actives")
+
+            st.success("Yahoo Screener: CONNECTED")
+
+        except Exception as e:
+            st.error(f"Yahoo Screener Error: {e}")
 
 # ==========================================
 # DISCLAIMER
