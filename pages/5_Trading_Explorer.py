@@ -169,15 +169,14 @@ if ticker:
     )
 
 
-st.divider()
-
-
-
-
 # ==============================
-# TECHNICAL ANALYSIS ENGINE
+# TECHNICAL ANALYSIS
 # ==============================
 
+st.markdown(
+    "<div style='margin-top:-15px;'></div>",
+    unsafe_allow_html=True
+)
 @st.cache_data(ttl=900)
 def load_trading_data(symbol):
 
