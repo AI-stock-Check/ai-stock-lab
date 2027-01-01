@@ -1450,620 +1450,767 @@ Portofolio perlu disesuaikan dengan tujuan, horizon, dan toleransi risiko.
 
 
 # =========================================================
-# VISUAL ENGINE
-# All charts use illustrative sample data.
+# ADVANCED VISUAL ENGINE — 30 EDUCATIONAL ILLUSTRATIONS
+# All examples use illustrative data, not live market data.
 # =========================================================
 
 def render_visual(lesson):
 
     kind = lesson["visual"]
 
-    st.markdown(
-        f"""
-        <div class="visual-panel">
-            <div class="visual-title">📊 {lesson['title'].split('—')[-1].strip()}</div>
-            <div class="visual-subtitle">
-                Interactive learning illustration
-            </div>
-        """,
-        unsafe_allow_html=True
-    )
+    # ---------- VISUAL STYLE ----------
+    fig, ax = plt.subplots(figsize=(11, 4.2))
+    fig.patch.set_alpha(0)
+    ax.set_facecolor("#101827")
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 100)
+    ax.axis("off")
 
-    # -----------------------------------------------------
-    # 1. OWNERSHIP
-    # -----------------------------------------------------
+    BLUE = "#60A5FA"
+    GREEN = "#34D399"
+    RED = "#F87171"
+    YELLOW = "#FBBF24"
+    PURPLE = "#A78BFA"
+    WHITE = "#F8FAFC"
+    MUTED = "#94A3B8"
+    DARK = "#1E293B"
+
+    def label(x, y, text, size=11, color=WHITE, weight="normal",
+              ha="center", va="center"):
+        ax.text(
+            x, y, text,
+            fontsize=size,
+            color=color,
+            fontweight=weight,
+            ha=ha,
+            va=va
+        )
+
+    def box(x, y, w, h, text, color=BLUE, size=10):
+        patch = FancyBboxPatch(
+            (x, y), w, h,
+            boxstyle="round,pad=1.2,rounding_size=3",
+            linewidth=1.4,
+            edgecolor=color,
+            facecolor=DARK
+        )
+        ax.add_patch(patch)
+        label(x + w/2, y + h/2, text, size, WHITE, "bold")
+
+    def arrow(x1, y1, x2, y2, color=WHITE):
+        ax.add_patch(FancyArrowPatch(
+            (x1, y1), (x2, y2),
+            arrowstyle="-|>",
+            mutation_scale=15,
+            linewidth=1.8,
+            color=color
+        ))
+
+    def line(points, color=BLUE, width=2.5):
+        xs = [p[0] for p in points]
+        ys = [p[1] for p in points]
+        ax.plot(xs, ys, color=color, linewidth=width)
+
+    def title(text):
+        label(50, 91, text, 16, WHITE, "bold")
+
+    def caption(text):
+        label(50, 7, text, 9, MUTED)
+
+    # =====================================================
+    # 1. STOCK OWNERSHIP
+    # =====================================================
 
     if kind == "ownership":
 
-        cols = st.columns(4)
-        items = [
-            ("🏢", "COMPANY", "Menerbitkan saham"),
-            ("📊", "SHARES", "Kepemilikan dibagi"),
-            ("👤", "INVESTOR", "Membeli saham"),
-            ("💰", "OWNERSHIP", "Memiliki bagian bisnis")
-        ]
+        title("HOW STOCK OWNERSHIP WORKS")
 
-        for col, item in zip(cols, items):
-            with col:
-                st.metric(item[1], item[0])
-                st.caption(item[2])
+        box(5, 42, 22, 24, "COMPANY\n1,000,000 SHARES", BLUE)
+        arrow(27, 54, 39, 54)
 
-        st.bar_chart(
-            pd.DataFrame({
-                "Investor": [0.1],
-                "Other shareholders": [99.9]
-            }, index=["Ownership (%)"]),
-            y_label="Persentase kepemilikan",
-            height=220
-        )
+        box(40, 42, 20, 24, "INVESTOR\n1,000 SHARES", GREEN)
+        arrow(60, 54, 72, 54)
 
-    # -----------------------------------------------------
+        box(73, 42, 23, 24, "OWNERSHIP\n0.1%", PURPLE)
+
+        label(50, 27, "1,000 / 1,000,000 × 100 = 0.1%", 13, YELLOW, "bold")
+        caption("Membeli saham berarti memiliki sebagian dari bisnis.")
+
+    # =====================================================
     # 2. BID ASK
-    # -----------------------------------------------------
+    # =====================================================
 
     elif kind == "bidask":
 
-        a, b, c = st.columns(3)
-        a.metric("BID", "$99.90")
-        b.metric("ASK", "$100.00")
-        c.metric("SPREAD", "$0.10")
+        title("UNDERSTANDING BID, ASK & SPREAD")
 
-        st.bar_chart(
-            pd.DataFrame({
-                "Bid": [99.90],
-                "Ask": [100.00]
-            }, index=["Illustrative price"]),
-            height=240
-        )
+        box(8, 43, 25, 25, "BID\n$99.90", GREEN, 14)
+        box(67, 43, 25, 25, "ASK\n$100.00", RED, 14)
 
-    # -----------------------------------------------------
+        arrow(34, 55, 65, 55, YELLOW)
+
+        label(50, 68, "SPREAD", 12, YELLOW, "bold")
+        label(50, 38, "$0.10", 18, WHITE, "bold")
+
+        caption("Bid = harga pembeli | Ask = harga penjual.")
+
+    # =====================================================
     # 3. MARKET CYCLE
-    # -----------------------------------------------------
+    # =====================================================
 
     elif kind == "marketcycle":
 
-        x = np.arange(40)
-        prices = np.concatenate([
-            np.linspace(100, 130, 10),
-            np.linspace(130, 116, 8),
-            np.linspace(116, 85, 10),
-            np.linspace(85, 108, 12)
-        ])
+        title("THE MARKET CYCLE")
 
-        st.line_chart(
-            pd.DataFrame({"Illustrative Market": prices}, index=x),
-            height=260
-        )
+        line([
+            (5, 25), (15, 35), (25, 48), (35, 65),
+            (45, 75), (55, 62), (65, 38),
+            (75, 20), (85, 35), (95, 60)
+        ], BLUE, 3)
 
-        st.caption("Bull market → Correction → Bear market → Recovery")
+        label(22, 77, "BULL MARKET", 11, GREEN, "bold")
+        label(48, 84, "CORRECTION", 11, YELLOW, "bold")
+        label(72, 77, "BEAR MARKET", 11, RED, "bold")
+        label(91, 72, "RECOVERY", 10, GREEN, "bold")
 
-    # -----------------------------------------------------
+        caption("Siklus ilustratif: naik, koreksi, turun, lalu pulih.")
+
+    # =====================================================
     # 4. FINANCIAL STATEMENTS
-    # -----------------------------------------------------
+    # =====================================================
 
     elif kind == "statements":
 
-        cols = st.columns(3)
+        title("THREE FINANCIAL STATEMENTS")
 
-        data = [
-            ("INCOME", "Revenue & Profit"),
-            ("BALANCE", "Assets & Liabilities"),
-            ("CASH FLOW", "Cash In & Out")
-        ]
+        box(3, 43, 28, 30, "INCOME STATEMENT\nRevenue\nExpenses\nNet Income", BLUE)
+        box(36, 43, 28, 30, "BALANCE SHEET\nAssets\nLiabilities\nEquity", GREEN)
+        box(69, 43, 28, 30, "CASH FLOW\nOperating\nInvesting\nFinancing", PURPLE)
 
-        for col, item in zip(cols, data):
-            with col:
-                st.metric(item[0], "REPORT")
-                st.caption(item[1])
+        label(50, 24, "Read all three reports together", 13, YELLOW, "bold")
+        caption("Laba, posisi keuangan, dan pergerakan kas saling melengkapi.")
 
-        st.bar_chart(
-            pd.DataFrame({
-                "Value": [1000, 600, 250, 180]
-            }, index=["Revenue", "Gross Profit", "Operating Income", "Net Income"]),
-            height=250
-        )
-
-    # -----------------------------------------------------
-    # 5. PROFIT
-    # -----------------------------------------------------
+    # =====================================================
+    # 5. PROFITABILITY
+    # =====================================================
 
     elif kind == "profit":
 
-        st.bar_chart(
-            pd.DataFrame({
-                "Amount": [200, 20]
-            }, index=["Revenue", "Net Income"]),
-            height=250
-        )
+        title("FROM REVENUE TO NET PROFIT")
 
-        st.metric("Net Profit Margin", "10%")
+        values = [
+            ("REVENUE", 100, BLUE),
+            ("COSTS", 70, RED),
+            ("NET INCOME", 10, GREEN)
+        ]
 
-    # -----------------------------------------------------
-    # 6. RATIOS
-    # -----------------------------------------------------
+        for i, (name, value, color) in enumerate(values):
+            x = 8 + i * 32
+            ax.add_patch(Rectangle((x, 30), 20, value * 0.48,
+                                   facecolor=color, alpha=.85))
+            label(x + 10, 30 + value * .48 + 7,
+                  f"${value}M", 11, WHITE, "bold")
+            label(x + 10, 20, name, 10, WHITE, "bold")
+
+        caption("Contoh sederhana: revenue dikurangi biaya menghasilkan laba.")
+
+    # =====================================================
+    # 6. FINANCIAL RATIOS
+    # =====================================================
 
     elif kind == "ratios":
 
-        cols = st.columns(4)
+        title("KEY FINANCIAL RATIOS")
 
-        for col, name, value in zip(
-            cols,
-            ["P/E", "ROE", "D/E", "FCF"],
-            ["20x", "15%", "0.5x", "$500M"]
-        ):
-            with col:
-                st.metric(name, value)
+        ratios = [
+            ("P/E", "PRICE / EPS", BLUE),
+            ("ROE", "PROFIT / EQUITY", GREEN),
+            ("D/E", "DEBT / EQUITY", RED),
+            ("FCF", "CASH AFTER CAPEX", PURPLE)
+        ]
 
-        st.bar_chart(
-            pd.DataFrame({
-                "Illustrative Ratio": [20, 15, 0.5, 10]
-            }, index=["P/E", "ROE", "D/E", "FCF Index"]),
-            height=240
-        )
+        for i, (name, desc, color) in enumerate(ratios):
+            x = 4 + i * 24
+            box(x, 43, 20, 27, name, color, 17)
+            label(x + 10, 31, desc, 8, MUTED, "bold")
 
-    # -----------------------------------------------------
+        caption("Gunakan beberapa rasio untuk memahami kualitas bisnis.")
+
+    # =====================================================
     # 7. CANDLESTICK
-    # -----------------------------------------------------
+    # =====================================================
 
     elif kind == "candlestick":
 
-        candle_data = pd.DataFrame({
-            "Open": [100, 104, 102, 108, 110],
-            "High": [106, 109, 110, 113, 115],
-            "Low": [98, 101, 100, 106, 107],
-            "Close": [104, 102, 108, 110, 108]
-        }, index=["Day 1", "Day 2", "Day 3", "Day 4", "Day 5"])
+        title("HOW TO READ A CANDLESTICK")
 
-        st.dataframe(candle_data, use_container_width=True)
+        candles = [
+            (15, 35, 72, 45, 65, GREEN),
+            (32, 25, 75, 65, 38, RED),
+            (49, 30, 78, 42, 68, GREEN),
+            (66, 22, 70, 55, 32, RED),
+            (83, 28, 80, 40, 72, GREEN)
+        ]
 
-        st.line_chart(
-            candle_data[["Open", "Close"]],
-            height=230
-        )
+        for x, low, high, op, cl, color in candles:
+            ax.plot([x, x], [low, high], color=WHITE, linewidth=2)
 
-        st.caption("Contoh data OHLC. Perhatikan hubungan Open, High, Low, dan Close.")
+            bottom = min(op, cl)
+            height = max(abs(cl - op), 2)
 
-    # -----------------------------------------------------
-    # 8. TREND
-    # -----------------------------------------------------
+            ax.add_patch(Rectangle(
+                (x - 4, bottom), 8, height,
+                facecolor=color,
+                edgecolor=color
+            ))
+
+        label(15, 15, "BULLISH", 9, GREEN, "bold")
+        label(49, 15, "OPEN / CLOSE", 9, YELLOW, "bold")
+        label(83, 15, "BEARISH / BULLISH", 8, MUTED)
+
+        caption("Body = Open dan Close | Wick = High dan Low.")
+
+    # =====================================================
+    # 8. TREND / SUPPORT / RESISTANCE
+    # =====================================================
 
     elif kind == "trend":
 
-        x = np.arange(20)
+        title("TREND, SUPPORT & RESISTANCE")
 
-        st.line_chart(
-            pd.DataFrame({
-                "Uptrend": np.linspace(50, 90, 20),
-                "Downtrend": np.linspace(100, 60, 20),
-                "Sideways": 75 + np.sin(x) * 3
-            }, index=x),
-            height=270
-        )
+        ax.axhline(28, color=GREEN, linestyle="--", linewidth=2)
+        ax.axhline(73, color=RED, linestyle="--", linewidth=2)
 
-        st.caption("Contoh ilustrasi tiga kondisi tren harga.")
+        label(8, 31, "SUPPORT", 9, GREEN, "bold", ha="left")
+        label(8, 77, "RESISTANCE", 9, RED, "bold", ha="left")
 
-    # -----------------------------------------------------
+        line([
+            (10, 35), (18, 45), (26, 39), (35, 55),
+            (44, 49), (53, 65), (62, 57), (72, 75),
+            (82, 66), (92, 82)
+        ], BLUE, 3)
+
+        caption("Support dan resistance merupakan area, bukan jaminan pembalikan.")
+
+    # =====================================================
     # 9. TECHNICAL INDICATORS
-    # -----------------------------------------------------
+    # =====================================================
 
     elif kind == "indicators":
 
-        x = np.arange(60)
-        price = 100 + np.cumsum(np.sin(x / 4) * 1.3 + 0.25)
+        title("FOUR POPULAR TECHNICAL INDICATORS")
 
-        price_series = pd.Series(price)
+        x = np.arange(50)
+        price = 50 + np.cumsum(np.sin(x / 4) * .7 + .15)
+        sma = pd.Series(price).rolling(8).mean()
+        ema = pd.Series(price).ewm(span=8, adjust=False).mean()
 
-        sma = price_series.rolling(10).mean()
-        ema = price_series.ewm(span=10, adjust=False).mean()
+        ax.plot(x, price, color=WHITE, linewidth=2, label="Price")
+        ax.plot(x, sma, color=BLUE, linewidth=2, label="SMA")
+        ax.plot(x, ema, color=YELLOW, linewidth=2, label="EMA")
 
-        st.markdown("#### 1. Moving Average — SMA & EMA")
-
-        st.line_chart(
-            pd.DataFrame({
-                "Price": price_series,
-                "SMA 10": sma,
-                "EMA 10": ema
-            }),
-            height=240
+        ax.legend(
+            loc="upper left",
+            facecolor=DARK,
+            labelcolor=WHITE,
+            fontsize=8
         )
 
-        st.markdown("#### 2. Relative Strength Index — RSI")
+        caption("SMA / EMA = tren | RSI = momentum | MACD = momentum | Bollinger = volatilitas.")
 
-        rsi = 50 + np.sin(x / 5) * 25
-
-        st.line_chart(
-            pd.DataFrame({
-                "RSI": rsi,
-                "Overbought 70": np.full(60, 70),
-                "Oversold 30": np.full(60, 30)
-            }),
-            height=220
-        )
-
-        st.markdown("#### 3. MACD")
-
-        macd = np.sin(x / 6) * 3
-        signal = pd.Series(macd).ewm(span=9, adjust=False).mean()
-
-        st.line_chart(
-            pd.DataFrame({
-                "MACD": macd,
-                "Signal": signal
-            }),
-            height=220
-        )
-
-        st.bar_chart(
-            pd.DataFrame({
-                "Histogram": macd - signal
-            }),
-            height=150
-        )
-
-        st.markdown("#### 4. Bollinger Bands")
-
-        middle = price_series.rolling(10).mean()
-        std = price_series.rolling(10).std()
-
-        st.line_chart(
-            pd.DataFrame({
-                "Price": price_series,
-                "Upper Band": middle + 2 * std,
-                "Middle Band": middle,
-                "Lower Band": middle - 2 * std
-            }),
-            height=240
-        )
-
-    # -----------------------------------------------------
-    # 10. VALUATION
-    # -----------------------------------------------------
+    # =====================================================
+    # 10. INTRINSIC VALUE
+    # =====================================================
 
     elif kind == "valuation":
 
-        a, b, c = st.columns(3)
-        a.metric("Intrinsic Value", "$100")
-        b.metric("Market Price", "$80")
-        c.metric("Margin of Safety", "20%")
+        title("INTRINSIC VALUE VS MARKET PRICE")
 
-        st.bar_chart(
-            pd.DataFrame({
-                "Value": [100, 80]
-            }, index=["Intrinsic Value", "Market Price"]),
-            height=230
+        ax.barh(
+            ["Intrinsic Value", "Market Price"],
+            [100, 80],
+            color=[GREEN, BLUE],
+            height=.45
         )
 
-    # -----------------------------------------------------
+        label(80, 1.8, "$100", 12, WHITE, "bold")
+        label(64, .8, "$80", 12, WHITE, "bold")
+        label(50, 28, "MARGIN OF SAFETY = 20%", 14, YELLOW, "bold")
+
+        caption("Harga pasar dibandingkan dengan estimasi nilai intrinsik.")
+
+    # =====================================================
     # 11. P/E
-    # -----------------------------------------------------
+    # =====================================================
 
     elif kind == "pe":
 
-        cols = st.columns(3)
-        cols[0].metric("Share Price", "$150")
-        cols[1].metric("EPS", "$5")
-        cols[2].metric("P/E", "30x")
+        title("PRICE-TO-EARNINGS RATIO")
 
-        st.bar_chart(
-            pd.DataFrame({
-                "Value": [150, 5, 30]
-            }, index=["Price", "EPS", "P/E"]),
-            height=220
-        )
+        box(5, 43, 24, 25, "SHARE PRICE\n$150", BLUE, 13)
+        box(39, 43, 22, 25, "EPS\n$5", GREEN, 13)
+        box(71, 43, 24, 25, "P/E\n30x", PURPLE, 15)
 
-    # -----------------------------------------------------
+        arrow(29, 55, 38, 55)
+        arrow(61, 55, 70, 55)
+
+        label(50, 25, "$150 / $5 = 30x", 14, YELLOW, "bold")
+        caption("P/E mengukur harga relatif terhadap laba per saham.")
+
+    # =====================================================
     # 12. DCF
-    # -----------------------------------------------------
+    # =====================================================
 
     elif kind == "dcf":
 
-        cols = st.columns(3)
-        cols[0].metric("Future Cash Flow", "$110")
-        cols[1].metric("Discount Rate", "10%")
-        cols[2].metric("Present Value", "$100")
+        title("DISCOUNTED CASH FLOW")
 
-        st.bar_chart(
-            pd.DataFrame({
-                "Value": [110, 100]
-            }, index=["Future Cash Flow", "Present Value"]),
-            height=230
-        )
+        box(5, 43, 25, 25, "FUTURE CASH FLOW\n$110", BLUE, 12)
+        box(39, 43, 22, 25, "DISCOUNT RATE\n10%", YELLOW, 11)
+        box(70, 43, 25, 25, "PRESENT VALUE\n$100", GREEN, 12)
 
-    # -----------------------------------------------------
+        arrow(30, 55, 38, 55)
+        arrow(62, 55, 69, 55)
+
+        label(50, 25, "$110 / 1.10 = $100", 14, WHITE, "bold")
+        caption("Arus kas masa depan dikonversi ke nilai saat ini.")
+
+    # =====================================================
     # 13. ETF
-    # -----------------------------------------------------
+    # =====================================================
 
     elif kind == "etf":
 
-        st.markdown("#### Contoh komposisi ETF")
+        title("HOW AN ETF HOLDS MULTIPLE ASSETS")
 
-        st.bar_chart(
-            pd.DataFrame({
-                "Allocation": [35, 25, 20, 12, 8]
-            }, index=["Company A", "Company B", "Company C", "Company D", "Others"]),
-            height=250
-        )
+        box(35, 68, 30, 17, "ONE ETF", PURPLE, 14)
 
-        st.caption("Ilustrasi komposisi portofolio ETF, bukan holdings ETF tertentu.")
+        holdings = [
+            (5, 27, "STOCK A", BLUE),
+            (28, 27, "STOCK B", GREEN),
+            (51, 27, "STOCK C", YELLOW),
+            (74, 27, "STOCK D", RED)
+        ]
 
-    # -----------------------------------------------------
+        for x, y, name, color in holdings:
+            box(x, y, 20, 20, name, color, 9)
+            arrow(50, 67, x + 10, 48, MUTED)
+
+        caption("Satu ETF dapat memberikan eksposur ke banyak aset.")
+
+    # =====================================================
     # 14. DIVERSIFICATION
-    # -----------------------------------------------------
+    # =====================================================
 
     elif kind == "diversification":
 
-        st.bar_chart(
-            pd.DataFrame({
-                "Allocation": [40, 25, 20, 10, 5]
-            }, index=["US Stocks", "International", "Bonds", "Cash", "Gold"]),
-            height=250
-        )
+        title("PORTFOLIO DIVERSIFICATION")
 
-    # -----------------------------------------------------
+        allocations = [
+            ("US STOCKS", 40, BLUE),
+            ("GLOBAL", 25, GREEN),
+            ("BONDS", 20, PURPLE),
+            ("CASH", 10, YELLOW),
+            ("GOLD", 5, RED)
+        ]
+
+        left = 5
+        for name, value, color in allocations:
+            width = value * .9
+            ax.add_patch(Rectangle(
+                (left, 45), width, 20,
+                facecolor=color
+            ))
+            label(left + width/2, 55, f"{value}%", 9, "#111827", "bold")
+            label(left + width/2, 34, name, 7, WHITE, "bold")
+            left += width
+
+        caption("Ilustrasi alokasi portofolio dengan beberapa kelas aset.")
+
+    # =====================================================
     # 15. ETF COST
-    # -----------------------------------------------------
+    # =====================================================
 
     elif kind == "etfcost":
 
-        st.metric("Investment", "$10,000")
+        title("HOW EXPENSE RATIO AFFECTS COST")
 
-        cols = st.columns(3)
-        cols[0].metric("Expense Ratio", "0.10%")
-        cols[1].metric("Annual Cost", "$10")
-        cols[2].metric("AUM", "$1B")
+        costs = [3, 10, 50, 100]
+        names = ["0.03%", "0.10%", "0.50%", "1.00%"]
 
-        st.bar_chart(
-            pd.DataFrame({
-                "Annual Cost": [3, 10, 50, 100]
-            }, index=["0.03%", "0.10%", "0.50%", "1.00%"]),
-            height=230
-        )
+        ax.bar(names, costs, color=[GREEN, BLUE, YELLOW, RED])
+        ax.set_ylim(0, 115)
+        ax.tick_params(colors=WHITE, labelsize=9)
+        ax.set_ylabel("Annual Cost ($)", color=WHITE)
+        ax.grid(axis="y", alpha=.2)
 
-    # -----------------------------------------------------
+        caption("Biaya ilustrasi pada investasi sebesar $10,000.")
+
+    # =====================================================
     # 16. DIVIDEND
-    # -----------------------------------------------------
+    # =====================================================
 
     elif kind == "dividend":
 
-        cols = st.columns(4)
+        title("DIVIDEND PAYMENT TIMELINE")
 
-        for col, title, value in zip(
-            cols,
-            ["Declaration", "Ex-Date", "Record Date", "Payment"],
-            ["Announced", "Eligibility", "Recorded", "Paid"]
-        ):
-            with col:
-                st.metric(title, value)
+        dates = [
+            (10, "DECLARATION", BLUE),
+            (36, "EX-DATE", YELLOW),
+            (62, "RECORD DATE", PURPLE),
+            (88, "PAYMENT", GREEN)
+        ]
 
-        st.markdown("**Dividend Yield Calculation**")
+        ax.plot([10, 88], [52, 52], color=MUTED, linewidth=3)
 
-        st.metric("Annual Dividend", "$5")
-        st.metric("Share Price", "$100")
-        st.metric("Dividend Yield", "5%")
+        for x, name, color in dates:
+            ax.add_patch(Circle((x, 52), 4, color=color))
+            label(x, 72, name, 9, color, "bold")
+            label(x, 32, "●", 9, color)
 
-    # -----------------------------------------------------
-    # 17. PAYOUT
-    # -----------------------------------------------------
+        caption("Tahapan umum proses pembagian dividen.")
+
+    # =====================================================
+    # 17. PAYOUT RATIO
+    # =====================================================
 
     elif kind == "payout":
 
-        st.bar_chart(
-            pd.DataFrame({
-                "Amount": [200, 100, 100]
-            }, index=["Net Income", "Dividend", "Retained Earnings"]),
-            height=250
+        title("HOW COMPANY PROFIT IS DISTRIBUTED")
+
+        ax.barh(
+            ["Net Income"],
+            [100],
+            color=DARK,
+            height=.5
         )
 
-        st.metric("Payout Ratio", "50%")
+        ax.barh(
+            ["Net Income"],
+            [50],
+            color=GREEN,
+            height=.5
+        )
 
-    # -----------------------------------------------------
+        label(25, 57, "50% DIVIDEND", 10, WHITE, "bold")
+        label(75, 57, "50% RETAINED", 10, WHITE, "bold")
+
+        label(50, 28, "PAYOUT RATIO = 50%", 14, YELLOW, "bold")
+        caption("Ilustrasi pembagian laba perusahaan.")
+
+    # =====================================================
     # 18. COMPOUNDING
-    # -----------------------------------------------------
+    # =====================================================
 
     elif kind == "compounding":
 
-        years = np.arange(0, 21)
+        title("THE POWER OF COMPOUNDING")
 
+        years = np.arange(0, 21)
         value = 10000 * (1.08 ** years)
 
-        st.line_chart(
-            pd.DataFrame({
-                "Investment Value": value
-            }, index=years),
-            height=260
-        )
+        ax.plot(years, value, color=GREEN, linewidth=3)
+        ax.fill_between(years, value, alpha=.15, color=GREEN)
 
-        st.caption("Ilustrasi modal $10.000 dengan return hipotetis 8% per tahun.")
+        ax.set_xlabel("Years", color=WHITE)
+        ax.set_ylabel("Investment Value ($)", color=WHITE)
+        ax.tick_params(colors=WHITE)
+        ax.grid(alpha=.2)
 
-    # -----------------------------------------------------
+        caption("Modal $10,000 dengan return hipotetis 8% per tahun.")
+
+    # =====================================================
     # 19. RISK
-    # -----------------------------------------------------
+    # =====================================================
 
     elif kind == "risk":
 
-        st.bar_chart(
-            pd.DataFrame({
-                "Risk Exposure": [80, 65, 45, 35]
-            }, index=["Market Risk", "Company Risk", "Currency Risk", "Liquidity Risk"]),
-            height=250
-        )
+        title("UNDERSTANDING INVESTMENT RISKS")
 
-        st.caption("Angka hanya ilustrasi, bukan pengukuran risiko aktual.")
+        risks = [
+            ("MARKET", BLUE),
+            ("COMPANY", GREEN),
+            ("CURRENCY", YELLOW),
+            ("LIQUIDITY", RED),
+            ("INTEREST RATE", PURPLE)
+        ]
 
-    # -----------------------------------------------------
+        for i, (name, color) in enumerate(risks):
+            x = 3 + i * 20
+            box(x, 43, 18, 25, name, color, 9)
+
+        label(50, 25, "Different risks require different controls.", 12, YELLOW, "bold")
+        caption("Ilustrasi kategori risiko investasi, bukan tingkat risikonya.")
+
+    # =====================================================
     # 20. DRAWDOWN
-    # -----------------------------------------------------
+    # =====================================================
 
     elif kind == "drawdown":
 
-        st.bar_chart(
-            pd.DataFrame({
-                "Loss": [10, 20, 30, 40, 50],
-                "Recovery Needed": [11.1, 25, 42.9, 66.7, 100]
-            }, index=["-10%", "-20%", "-30%", "-40%", "-50%"]),
-            height=260
-        )
+        title("LOSSES REQUIRE LARGER RECOVERY")
 
-    # -----------------------------------------------------
-    # 21. ALLOCATION
-    # -----------------------------------------------------
+        losses = [10, 20, 30, 40, 50]
+        recovery = [11.1, 25, 42.9, 66.7, 100]
+
+        x = np.arange(5)
+        ax.bar(x - .18, losses, .36, label="Loss (%)", color=RED)
+        ax.bar(x + .18, recovery, .36, label="Recovery Needed (%)", color=GREEN)
+
+        ax.set_xticks(x)
+        ax.set_xticklabels([f"-{v}%" for v in losses])
+        ax.tick_params(colors=WHITE)
+        ax.legend(facecolor=DARK, labelcolor=WHITE, fontsize=8)
+        ax.grid(axis="y", alpha=.2)
+
+        caption("Kerugian 50% membutuhkan kenaikan 100% untuk pulih.")
+
+    # =====================================================
+    # 21. ASSET ALLOCATION
+    # =====================================================
 
     elif kind == "allocation":
 
-        st.bar_chart(
-            pd.DataFrame({
-                "Target": [60, 30, 10],
-                "After Market Move": [75, 20, 5]
-            }, index=["Stocks", "Bonds", "Cash"]),
-            height=250
-        )
+        title("PORTFOLIO REBALANCING")
 
-    # -----------------------------------------------------
+        names = ["Stocks", "Bonds", "Cash"]
+        target = [60, 30, 10]
+        actual = [75, 20, 5]
+
+        x = np.arange(3)
+        ax.bar(x - .18, target, .36, label="Target", color=BLUE)
+        ax.bar(x + .18, actual, .36, label="After Market Move", color=YELLOW)
+
+        ax.set_xticks(x)
+        ax.set_xticklabels(names)
+        ax.tick_params(colors=WHITE)
+        ax.legend(facecolor=DARK, labelcolor=WHITE, fontsize=8)
+        ax.grid(axis="y", alpha=.2)
+
+        caption("Rebalancing membantu mengembalikan alokasi ke target.")
+
+    # =====================================================
     # 22. EMOTION
-    # -----------------------------------------------------
+    # =====================================================
 
     elif kind == "emotion":
 
-        cols = st.columns(4)
+        title("FOUR EMOTIONS IN THE STOCK MARKET")
 
-        items = [
-            ("😨", "FEAR"),
-            ("😐", "UNCERTAINTY"),
-            ("🤑", "GREED"),
-            ("🏃", "FOMO")
+        emotions = [
+            ("FEAR", "😨", RED),
+            ("UNCERTAINTY", "?", YELLOW),
+            ("GREED", "🤑", GREEN),
+            ("FOMO", "🏃", PURPLE)
         ]
 
-        for col, item in zip(cols, items):
-            with col:
-                st.metric(item[1], item[0])
+        for i, (name, symbol, color) in enumerate(emotions):
+            x = 4 + i * 24
+            box(x, 43, 20, 27, symbol + "\n" + name, color, 12)
 
-        st.caption("Emosi dapat memengaruhi keputusan beli dan jual.")
+        caption("Kenali emosi sebelum mengambil keputusan investasi.")
 
-    # -----------------------------------------------------
-    # 23. BIAS
-    # -----------------------------------------------------
+    # =====================================================
+    # 23. BEHAVIORAL BIAS
+    # =====================================================
 
     elif kind == "bias":
 
-        st.bar_chart(
-            pd.DataFrame({
-                "Examples": [1, 1, 1, 1]
-            }, index=["Anchoring", "Confirmation", "Recency", "Overconfidence"]),
-            height=240
-        )
+        title("COMMON INVESTOR BEHAVIORAL BIASES")
 
-    # -----------------------------------------------------
-    # 24. DISCIPLINE
-    # -----------------------------------------------------
+        biases = [
+            ("ANCHORING", "Terpaku harga awal"),
+            ("CONFIRMATION", "Mencari pembenaran"),
+            ("RECENCY", "Terlalu fokus kejadian terbaru"),
+            ("OVERCONFIDENCE", "Terlalu yakin")
+        ]
+
+        for i, (name, desc) in enumerate(biases):
+            y = 73 - i * 17
+            box(8, y - 5, 30, 12, name, PURPLE, 9)
+            label(70, y + 1, desc, 10, WHITE, ha="left")
+
+        caption("Bias dapat membuat keputusan tidak objektif.")
+
+    # =====================================================
+    # 24. INVESTMENT DISCIPLINE
+    # =====================================================
 
     elif kind == "discipline":
 
-        cols = st.columns(4)
+        title("BUILDING INVESTMENT DISCIPLINE")
 
-        items = [
+        steps = [
             ("1", "GOALS"),
             ("2", "PLAN"),
             ("3", "JOURNAL"),
             ("4", "REVIEW")
         ]
 
-        for col, item in zip(cols, items):
-            with col:
-                st.metric(item[1], item[0])
+        for i, (number, name) in enumerate(steps):
+            x = 5 + i * 24
+            box(x, 43, 20, 25, number + "\n" + name, BLUE, 13)
 
-    # -----------------------------------------------------
-    # 25. STRATEGY
-    # -----------------------------------------------------
+            if i < 3:
+                arrow(x + 20, 55, x + 23, 55, GREEN)
+
+        caption("Tujuan → Rencana → Catatan → Evaluasi.")
+
+    # =====================================================
+    # 25. DCA
+    # =====================================================
 
     elif kind == "strategy":
 
-        st.bar_chart(
-            pd.DataFrame({
-                "Method": [500, 500, 500, 500]
-            }, index=["Month 1", "Month 2", "Month 3", "Month 4"]),
-            height=230
-        )
+        title("DOLLAR COST AVERAGING")
 
-        st.caption("Ilustrasi investasi DCA dengan nominal tetap.")
+        months = np.arange(1, 7)
+        investment = np.full(6, 500)
 
-    # -----------------------------------------------------
-    # 26. STRATEGIES
-    # -----------------------------------------------------
+        ax.bar(months, investment, color=BLUE, width=.55)
+        ax.set_xticks(months)
+        ax.set_xticklabels([f"Month {i}" for i in months])
+        ax.tick_params(colors=WHITE)
+        ax.set_ylabel("Investment ($)", color=WHITE)
+        ax.grid(axis="y", alpha=.2)
+
+        label(50, 82, "$500 INVESTED EVERY MONTH", 12, GREEN, "bold")
+        caption("Ilustrasi DCA dengan nominal investasi tetap.")
+
+    # =====================================================
+    # 26. VALUE / GROWTH / MOMENTUM
+    # =====================================================
 
     elif kind == "strategies":
 
-        cols = st.columns(3)
+        title("THREE INVESTMENT APPROACHES")
 
-        cols[0].metric("VALUE", "Valuation")
-        cols[1].metric("GROWTH", "Business")
-        cols[2].metric("MOMENTUM", "Price Trend")
+        approaches = [
+            ("VALUE", "Intrinsic Value", BLUE),
+            ("GROWTH", "Business Growth", GREEN),
+            ("MOMENTUM", "Price Trend", PURPLE)
+        ]
 
-    # -----------------------------------------------------
-    # 27. ECONOMY
-    # -----------------------------------------------------
+        for i, (name, desc, color) in enumerate(approaches):
+            x = 5 + i * 33
+            box(x, 46, 27, 25, name, color, 14)
+            label(x + 13.5, 33, desc, 10, WHITE)
+
+        caption("Setiap pendekatan memiliki fokus dan risiko berbeda.")
+
+    # =====================================================
+    # 27. ECONOMIC INDICATORS
+    # =====================================================
 
     elif kind == "economy":
 
-        st.bar_chart(
-            pd.DataFrame({
-                "Economic Indicators": [3.0, 4.0, 2.5, 5.0]
-            }, index=["Inflation", "Interest Rate", "GDP Growth", "Employment Index"]),
-            height=250
-        )
+        title("ECONOMIC INDICATORS & THE MARKET")
 
-        st.caption("Angka ilustrasi untuk menunjukkan jenis indikator ekonomi.")
+        box(5, 59, 25, 18, "INFLATION", RED, 11)
+        box(38, 59, 25, 18, "INTEREST RATE", YELLOW, 10)
+        box(71, 59, 25, 18, "GDP GROWTH", GREEN, 11)
 
-    # -----------------------------------------------------
-    # 28. GLOSSARY
-    # -----------------------------------------------------
+        arrow(17, 57, 40, 38, MUTED)
+        arrow(50, 57, 50, 38, MUTED)
+        arrow(83, 57, 60, 38, MUTED)
+
+        box(35, 17, 30, 20, "STOCK MARKET", BLUE, 12)
+
+        caption("Faktor ekonomi dapat memengaruhi valuasi dan kinerja saham.")
+
+    # =====================================================
+    # 28. MARKET GLOSSARY
+    # =====================================================
 
     elif kind == "glossary":
 
-        cols = st.columns(4)
+        title("IMPORTANT STOCK MARKET TERMS")
 
-        for col, title, value in zip(
-            cols,
-            ["TICKER", "ATH", "VOLUME", "MARKET CAP"],
-            ["Symbol", "All-Time High", "Trading", "Company Value"]
-        ):
-            with col:
-                st.metric(title, value)
+        terms = [
+            ("TICKER", "Trading Symbol"),
+            ("ATH", "All-Time High"),
+            ("VOLUME", "Shares Traded"),
+            ("MARKET CAP", "Company Value")
+        ]
 
-    # -----------------------------------------------------
+        for i, (name, desc) in enumerate(terms):
+            x = 4 + i * 24
+            box(x, 47, 20, 23, name, BLUE, 10)
+            label(x + 10, 33, desc, 9, MUTED)
+
+        caption("Kenali istilah dasar yang sering digunakan investor.")
+
+    # =====================================================
     # 29. FINANCIAL TERMS
-    # -----------------------------------------------------
+    # =====================================================
 
     elif kind == "financialterms":
 
-        st.bar_chart(
-            pd.DataFrame({
-                "Financial Metrics": [100, 20, 15, 10]
-            }, index=["Revenue", "Net Income", "EPS Index", "FCF Index"]),
-            height=250
-        )
+        title("FINANCIAL METRICS RELATIONSHIP")
 
-    # -----------------------------------------------------
+        box(4, 55, 25, 20, "REVENUE", BLUE, 12)
+        arrow(29, 65, 39, 65)
+
+        box(40, 55, 25, 20, "NET INCOME", GREEN, 11)
+        arrow(65, 65, 75, 65)
+
+        box(76, 55, 20, 20, "EPS", PURPLE, 12)
+
+        label(50, 34, "FCF  •  ROE  •  ROA  •  CAGR  •  DCF", 12, YELLOW, "bold")
+        caption("Metrik keuangan membantu memahami performa perusahaan.")
+
+    # =====================================================
     # 30. PORTFOLIO TERMS
-    # -----------------------------------------------------
+    # =====================================================
 
     elif kind == "portfolioterms":
 
-        st.bar_chart(
-            pd.DataFrame({
-                "Allocation": [60, 30, 10]
-            }, index=["Stocks", "Bonds", "Cash"]),
-            height=240
-        )
+        title("PORTFOLIO MANAGEMENT")
+
+        box(5, 58, 25, 20, "ASSET\nALLOCATION", BLUE, 10)
+        box(38, 58, 25, 20, "DIVERSIFICATION", GREEN, 9)
+        box(71, 58, 25, 20, "REBALANCING", PURPLE, 10)
+
+        arrow(30, 68, 37, 68)
+        arrow(63, 68, 70, 68)
+
+        box(29, 20, 42, 20, "PORTFOLIO", YELLOW, 13)
+
+        arrow(50, 57, 50, 41, WHITE)
+
+        caption("Alokasi, diversifikasi, dan rebalancing membantu mengelola portofolio.")
+
+    # =====================================================
+    # RENDER
+    # =====================================================
+
+    fig.tight_layout(pad=1.5)
+
+    st.markdown(
+        f"""
+        <div class="visual-panel">
+            <div class="visual-title">📊 {lesson['title'].split('—')[-1].strip()}</div>
+            <div class="visual-subtitle">
+                Visual Learning Illustration
+            </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    st.pyplot(fig, use_container_width=True)
+    plt.close(fig)
 
     st.markdown(
         """
         <div class="visual-note">
-        💡 Visual menggunakan angka ilustrasi untuk pembelajaran, bukan data pasar real-time.
+            💡 Ilustrasi dibuat untuk membantu memahami konsep.
+            Angka dan contoh bukan data pasar real-time.
         </div>
         </div>
         """,
         unsafe_allow_html=True
     )
+
 
 
 # =========================================================
