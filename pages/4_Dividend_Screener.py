@@ -433,33 +433,76 @@ def get_stock_details(ticker):
         except Exception:
             info = {}
 
-        # ==================================
+               # ==================================
         # FORWARD / INDICATED DIVIDEND
         # ==================================
 
-        forward_dividend = (
-            info.get("dividendRate")
-            or info.get("forwardDividendPerShare")
-        )
+        forward_dividend = None
+        forward_yield = None
+        forward_source = "Unavailable"
 
-        forward_dividend = safe_float(
-            forward_dividend
-        )
+        # 1. Yahoo official forward dividend
+        for field in [
+            "dividendRate",
+            "forwardDividendPerShare"
+        ]:
 
+            value = safe_float(info.get(field))
+
+            if value is not None and value > 0:
+
+                forward_dividend = value
+                forward_source = "Yahoo Forward"
+                break
+
+        # 2. Estimate using last dividend payment
+        if forward_dividend is None:
+
+            last_dividend = safe_float(
+                info.get("lastDividendValue")
+            )
+
+            if last_dividend is not None and last_dividend > 0:
+
+                if payment_count >= 10:
+                    frequency = 12
+
+                elif payment_count >= 3:
+                    frequency = 4
+
+                elif payment_count >= 2:
+                    frequency = 2
+
+                else:
+                    frequency = 1
+
+                forward_dividend = (
+                    last_dividend * frequency
+                )
+
+                forward_source = "Estimated from Last Payment"
+
+        # 3. Historical annualized estimate
+        if (
+            forward_dividend is None
+            and ttm_dividend is not None
+            and ttm_dividend > 0
+            and payment_count >= 2
+        ):
+
+            forward_dividend = ttm_dividend
+
+            forward_source = "Estimated from TTM"
+
+        # 4. Calculate forward yield
         if (
             forward_dividend is not None
-            and forward_dividend <= 0
+            and price > 0
         ):
-            forward_dividend = None
-
-        forward_yield = None
-
-        if forward_dividend is not None:
 
             forward_yield = (
                 forward_dividend / price
             ) * 100
-
         # ==================================
         # PAYOUT RATIO
         # ==================================
@@ -546,6 +589,7 @@ def get_stock_details(ticker):
             "Forward Dividend": forward_dividend,
 
             "Forward Yield (%)": forward_yield,
+            "Forward Source": forward_source,
 
             "Payment Count": payment_count,
 
