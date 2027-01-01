@@ -1650,7 +1650,8 @@ def build_analysis_details(
     market,
     info,
     history,
-    etf_data=None
+    etf_data=None,
+    vix_value=None
 ):
 
     if not isinstance(info, dict):
@@ -1663,11 +1664,15 @@ def build_analysis_details(
 
         return {
             "ETF Quality": etf_quality_details(etf_data),
+
             "ETF Valuation": valuation_details(info),
+
             "ETF Performance": etf_performance_details(etf_data),
+
             "Personal Market Strategy": etf_market_strategy_details(
                 info,
-                history
+                history,
+                vix_value
             )
         }
 
@@ -1711,8 +1716,11 @@ def generate_analysis(
             "reason": "SGOV diklasifikasikan sebagai cash equivalent."
         }
 
-    # ETF ANALYSIS
+    vix_value = None
+
     if market == "US ETFs":
+
+        vix_value = get_vix_value()
 
         scores = {
             "ETF Quality": etf_quality_score(etf_data),
@@ -1723,47 +1731,38 @@ def generate_analysis(
 
             "Personal Market Strategy": etf_market_strategy_score(
                 info,
-                history
+                history,
+                vix_value
             )
         }
 
         weights = ETF_WEIGHTS
 
-    # STOCK ANALYSIS
     else:
 
         scores = {
             "Fundamental": fundamental_score(info),
-
             "Technical": technical_score(history),
-
             "Valuation": valuation_score(info),
-
             "Analyst Sentiment": analyst_score(info),
-
-            "Risk Assessment": risk_assessment_score(
-                info,
-                history
-            )
+            "Risk Assessment": risk_assessment_score(info, history)
         }
 
         weights = STOCK_WEIGHTS
 
-    # BUILD FACTOR DETAILS
     details = build_analysis_details(
         market=market,
         info=info,
         history=history,
-        etf_data=etf_data
+        etf_data=etf_data,
+        vix_value=vix_value
     )
 
-    # CALCULATE FINAL SCORE
     overall, recommendation, confidence = score_result(
         scores,
         weights
     )
 
-    # STOCK RISK GATE
     if market != "US ETFs":
 
         risk_score = safe_float(
@@ -1780,7 +1779,6 @@ def generate_analysis(
             if recommendation == "STRONG BUY":
                 recommendation = "BUY"
 
-    # ANALYSIS REASON
     available_components = sum(
         value is not None
         for value in scores.values()
@@ -1795,38 +1793,7 @@ def generate_analysis(
 
     else:
 
-        reason = (
-            "Data belum cukup untuk menghitung rekomendasi."
-        )
-
-    if market != "US ETFs":
-
-        risk_score = safe_float(
-            scores.get("Risk Assessment")
-        )
-
-        if risk_score is None:
-
-            reason += " Risk Assessment belum tersedia."
-
-        elif risk_score < 50:
-
-            reason += (
-                f" Risk Assessment rendah ({risk_score:.1f}); "
-                "rekomendasi BUY dibatasi menjadi HOLD."
-            )
-
-        elif risk_score < 65:
-
-            reason += (
-                f" Risk Assessment sedang ({risk_score:.1f})."
-            )
-
-        else:
-
-            reason += (
-                f" Risk Assessment cukup baik ({risk_score:.1f})."
-            )
+        reason = "Data belum cukup untuk menghitung rekomendasi."
 
     return {
         "scores": scores,
