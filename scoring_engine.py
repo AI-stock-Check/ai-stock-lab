@@ -1315,7 +1315,7 @@ def risk_assessment_details(info, history):
     except (AttributeError, TypeError, IndexError):
         pass
 
-    # 2. ATH DRAWDOWN
+        # 2. ATH DRAWDOWN
 
     ath = safe_float(info.get("allTimeHigh"))
     observed_high = safe_float(close.max())
@@ -1344,12 +1344,12 @@ def risk_assessment_details(info, history):
         else:
             score = 20
 
-            rows.append(detail_row(
-        "ATH Drawdown",
-        display_value(drawdown, "%"),
-        None,
-        f"Drawdown dari ATH sebesar {abs(drawdown):.2f}%."
-    ))
+        rows.append(detail_row(
+            "ATH Drawdown",
+            display_value(drawdown, "%"),
+            score,
+            f"Drawdown dari ATH sebesar {abs(drawdown):.2f}%."
+        ))
 
     # 3. RSI
 
@@ -1659,7 +1659,7 @@ def etf_market_strategy_details(info, history):
         "ATH Drawdown",
         display_value(drawdown, "%"),
         None,
-        base_explanation
+        f"Jarak harga sekarang dari ATH adalah {abs(drawdown):.2f}%."
     ))
 
     rows.append(detail_row(
