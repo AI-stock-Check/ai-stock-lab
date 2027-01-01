@@ -301,11 +301,16 @@ database_card = """
     ">{title}</div>
 
     <div style="
+        display: inline-block;
         font-size: 32px;
-        font-weight: 800;
-        color: white;
-        margin-top: 8px;
-        text-shadow: 2px 2px 5px black;
+        font-weight: 900;
+        color: #ffffff;
+        margin-top: 10px;
+        padding: 5px 16px;
+        border-radius: 8px;
+        background: rgba(0,0,0,0.65);
+        text-shadow: 1px 2px 4px #000000;
+        border: 1px solid rgba(255,255,255,0.35);
     ">{total:,}</div>
 </div>
 """
