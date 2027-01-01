@@ -746,221 +746,415 @@ def etf_valuation_score(info):
     return valuation_score(info)
 
 
+
 # =========================================================
-# 11. ETF PERFORMANCE SCORE — ORIGINAL, UNCHANGED
+# 12. ETF PERSONAL MARKET STRATEGY
 # =========================================================
 
-def etf_performance_score(etf_data):
+PERSONAL_STRATEGY_WEIGHTS = {
+    "ATH Discount": 30,
+    "Moving Average Trend": 20,
+    "RSI / Market Momentum": 15,
+    "YTD Performance": 15,
+    "VIX / Market Fear": 20
+}
 
-    scores = []
 
-    for key in ["threeYearReturn", "fiveYearReturn"]:
+# ---------------------------------------------------------
+# 1. GET CURRENT VIX VALUE
+# ---------------------------------------------------------
 
-        value = safe_float(
-            etf_data.get(key)
+def get_vix_value():
+
+    try:
+        vix_history = yf.Ticker("^VIX").history(
+            period="5d",
+            interval="1d"
         )
 
-        if value is not None:
+        if vix_history is None or vix_history.empty:
+            return None
 
-            if value >= 0.15:
-                scores.append(100)
+        close = get_close_series(vix_history)
 
-            elif value >= 0.10:
-                scores.append(80)
+        if close is None or close.empty:
+            return None
 
-            elif value >= 0.05:
-                scores.append(60)
+        return safe_float(close.iloc[-1])
 
-            elif value >= 0:
-                scores.append(40)
-
-            else:
-                scores.append(20)
-
-    # Beta
-    beta = safe_float(
-        etf_data.get("beta")
-    )
-
-    if beta is not None and beta >= 0:
-
-        if beta <= 0.8:
-            scores.append(100)
-
-        elif beta <= 1.0:
-            scores.append(80)
-
-        elif beta <= 1.2:
-            scores.append(60)
-
-        elif beta <= 1.5:
-            scores.append(40)
-
-        else:
-            scores.append(20)
-
-    return average_score(scores)
+    except Exception:
+        return None
 
 
+# ---------------------------------------------------------
+# 2. PERSONAL MARKET STRATEGY ANALYSIS
+# ---------------------------------------------------------
 
-def generate_analysis(
-    ticker,
-    market,
+def personal_strategy_analysis(
     info,
     history,
-    etf_data=None
+    vix_value=None
 ):
 
-    ticker = str(ticker).strip().upper()
+    rows = []
+    factor_scores = {}
+
+    close = get_close_series(history)
 
     if not isinstance(info, dict):
         info = {}
 
-    if not isinstance(etf_data, dict):
-        etf_data = {}
+    # -----------------------------------------------------
+    # FACTOR 1: ATH DISCOUNT — 30%
+    # Higher discount = higher opportunity score
+    # -----------------------------------------------------
 
-    # SGOV SPECIAL CLASSIFICATION
-    if ticker == "SGOV":
+    ath_score = None
+    ath_actual = "N/A"
+    ath_explanation = "Data ATH tidak tersedia."
 
-        return {
-            "scores": {},
-            "details": {},
-            "overall_score": None,
-            "recommendation": "HOLD",
-            "confidence": "Special Classification",
-            "reason": "SGOV diklasifikasikan sebagai cash equivalent."
-        }
+    if close is not None and len(close) > 0:
 
-    vix_value = None
+        current_price = safe_float(close.iloc[-1])
+        reported_ath = safe_float(info.get("allTimeHigh"))
+        observed_ath = safe_float(close.max())
 
-    # ETF ANALYSIS
-    if market == "US ETFs":
+        possible_ath = [
+            value for value in [reported_ath, observed_ath]
+            if value is not None and value > 0
+        ]
 
-        vix_value = get_vix_value()
+        if current_price is not None and current_price > 0 and possible_ath:
 
-        scores = {
-            "ETF Quality": etf_quality_score(etf_data),
+            ath = max(possible_ath)
 
-            "ETF Valuation": etf_valuation_score(info),
+            drawdown = (
+                (current_price / ath) - 1
+            ) * 100
 
-            "ETF Performance": etf_performance_score(etf_data),
+            if drawdown >= -5:
+                ath_score = 20
+            elif drawdown >= -10:
+                ath_score = 40
+            elif drawdown >= -15:
+                ath_score = 60
+            elif drawdown >= -25:
+                ath_score = 75
+            elif drawdown >= -35:
+                ath_score = 90
+            else:
+                ath_score = 100
 
-            "Personal Market Strategy": etf_market_strategy_score(
-                info,
-                history,
-                vix_value
-            )
-        }
+            ath_actual = f"{drawdown:.2f}%"
 
-        weights = ETF_WEIGHTS
-
-    # STOCK ANALYSIS — ORIGINAL, UNCHANGED
-    else:
-
-        scores = {
-            "Fundamental": fundamental_score(info),
-
-            "Technical": technical_score(history),
-
-            "Valuation": valuation_score(info),
-
-            "Analyst Sentiment": analyst_score(info),
-
-            "Risk Assessment": risk_assessment_score(
-                info,
-                history
-            )
-        }
-
-        weights = STOCK_WEIGHTS
-
-    # BUILD FACTOR DETAILS
-    details = build_analysis_details(
-        market=market,
-        info=info,
-        history=history,
-        etf_data=etf_data,
-        vix_value=vix_value
-    )
-
-    # CALCULATE FINAL SCORE
-    overall, recommendation, confidence = score_result(
-        scores,
-        weights
-    )
-
-    # STOCK RISK GATE — ORIGINAL, UNCHANGED
-    if market != "US ETFs":
-
-        risk_score = safe_float(
-            scores.get("Risk Assessment")
-        )
-
-        if risk_score is None or risk_score < 50:
-
-            if recommendation in ["STRONG BUY", "BUY"]:
-                recommendation = "HOLD"
-
-        elif risk_score < 65:
-
-            if recommendation == "STRONG BUY":
-                recommendation = "BUY"
-
-    available_components = sum(
-        value is not None
-        for value in scores.values()
-    )
-
-    if overall is not None:
-
-        reason = (
-            f"Skor gabungan {overall:.2f}/100 "
-            f"dari {available_components} komponen tersedia."
-        )
-
-    else:
-
-        reason = (
-            "Data belum cukup untuk menghitung rekomendasi."
-        )
-
-    if market != "US ETFs":
-
-        risk_score = safe_float(
-            scores.get("Risk Assessment")
-        )
-
-        if risk_score is None:
-
-            reason += " Risk Assessment belum tersedia."
-
-        elif risk_score < 50:
-
-            reason += (
-                f" Risk Assessment rendah ({risk_score:.1f}); "
-                "rekomendasi BUY dibatasi menjadi HOLD."
+            ath_explanation = (
+                f"Harga berada {abs(drawdown):.2f}% "
+                "di bawah All-Time High. "
+                "Diskon lebih besar mendapat skor peluang lebih tinggi."
             )
 
-        elif risk_score < 65:
+    factor_scores["ATH Discount"] = ath_score
 
-            reason += (
-                f" Risk Assessment sedang ({risk_score:.1f})."
+    rows.append(detail_row(
+        "ATH Discount (30%)",
+        ath_actual,
+        ath_score,
+        ath_explanation
+    ))
+
+    # -----------------------------------------------------
+    # FACTOR 2: MOVING AVERAGE TREND — 20%
+    # -----------------------------------------------------
+
+    ma_score = None
+    ma_actual = "N/A"
+    ma_explanation = "Data moving average tidak mencukupi."
+
+    if close is not None and len(close) >= 50:
+
+        current = safe_float(close.iloc[-1])
+
+        ma20 = safe_float(
+            close.rolling(20).mean().iloc[-1]
+        )
+
+        ma50 = safe_float(
+            close.rolling(50).mean().iloc[-1]
+        )
+
+        if all(value is not None for value in [current, ma20, ma50]):
+
+            if current > ma20 and ma20 > ma50:
+                ma_score = 100
+                ma_explanation = "Tren bullish kuat: harga di atas MA20 dan MA20 di atas MA50."
+
+            elif current > ma20 and ma20 <= ma50:
+                ma_score = 70
+                ma_explanation = "Harga di atas MA20, tetapi MA20 belum di atas MA50."
+
+            elif current <= ma20 and current > ma50:
+                ma_score = 50
+                ma_explanation = "Harga melemah terhadap MA20, tetapi masih di atas MA50."
+
+            else:
+                ma_score = 25
+                ma_explanation = "Tren bearish: harga berada di bawah MA20 dan MA50."
+
+            ma_actual = (
+                f"Price: {current:.2f} | "
+                f"MA20: {ma20:.2f} | "
+                f"MA50: {ma50:.2f}"
             )
+
+    factor_scores["Moving Average Trend"] = ma_score
+
+    rows.append(detail_row(
+        "Moving Average Trend (20%)",
+        ma_actual,
+        ma_score,
+        ma_explanation
+    ))
+
+    # -----------------------------------------------------
+    # FACTOR 3: RSI / MARKET MOMENTUM — 15%
+    # Lower RSI = potentially better entry opportunity
+    # -----------------------------------------------------
+
+    rsi_score = None
+    rsi_actual = "N/A"
+    rsi_explanation = "Data RSI tidak tersedia."
+
+    if close is not None and len(close) >= 15:
+
+        delta = close.diff()
+
+        gain = delta.clip(lower=0).rolling(14).mean()
+        loss = -delta.clip(upper=0).rolling(14).mean()
+
+        avg_gain = gain.iloc[-1]
+        avg_loss = loss.iloc[-1]
+
+        if pd.notna(avg_gain) and pd.notna(avg_loss):
+
+            if avg_loss == 0:
+                rsi = 50 if avg_gain == 0 else 100
+            else:
+                rs = avg_gain / avg_loss
+                rsi = 100 - (100 / (1 + rs))
+
+            if rsi < 30:
+                rsi_score = 100
+                rsi_explanation = "Oversold: potensi peluang beli, tetapi risiko penurunan lanjutan tetap ada."
+
+            elif rsi < 40:
+                rsi_score = 85
+                rsi_explanation = "Momentum lemah dan mendekati area oversold."
+
+            elif rsi < 50:
+                rsi_score = 70
+                rsi_explanation = "Momentum relatif lemah."
+
+            elif rsi < 60:
+                rsi_score = 55
+                rsi_explanation = "Momentum relatif netral."
+
+            elif rsi < 70:
+                rsi_score = 40
+                rsi_explanation = "Momentum cukup kuat, tetapi ruang entry lebih terbatas."
+
+            else:
+                rsi_score = 20
+                rsi_explanation = "Overbought: risiko membeli pada harga terlalu tinggi."
+
+            rsi_actual = f"{rsi:.2f}"
+
+    factor_scores["RSI / Market Momentum"] = rsi_score
+
+    rows.append(detail_row(
+        "RSI / Market Momentum (15%)",
+        rsi_actual,
+        rsi_score,
+        rsi_explanation
+    ))
+
+    # -----------------------------------------------------
+    # FACTOR 4: YTD PERFORMANCE — 15%
+    # Negative YTD performance = higher correction opportunity
+    # -----------------------------------------------------
+
+    ytd_score = None
+    ytd_actual = "N/A"
+    ytd_explanation = "Data YTD tidak tersedia."
+
+    if close is not None and len(close) > 0:
+
+        try:
+
+            current_year = close.index[-1].year
+
+            ytd_data = close[
+                close.index.year == current_year
+            ]
+
+            previous_year_data = close[
+                close.index.year < current_year
+            ]
+
+            if not ytd_data.empty:
+
+                if not previous_year_data.empty:
+                    reference_price = safe_float(
+                        previous_year_data.iloc[-1]
+                    )
+                else:
+                    reference_price = safe_float(
+                        ytd_data.iloc[0]
+                    )
+
+                current_price = safe_float(close.iloc[-1])
+
+                if (
+                    reference_price is not None
+                    and reference_price > 0
+                    and current_price is not None
+                ):
+
+                    ytd_return = (
+                        (current_price / reference_price) - 1
+                    ) * 100
+
+                    if ytd_return <= -20:
+                        ytd_score = 100
+                    elif ytd_return <= -10:
+                        ytd_score = 85
+                    elif ytd_return < 0:
+                        ytd_score = 70
+                    elif ytd_return <= 10:
+                        ytd_score = 55
+                    elif ytd_return <= 20:
+                        ytd_score = 40
+                    else:
+                        ytd_score = 25
+
+                    ytd_actual = f"{ytd_return:.2f}%"
+
+                    ytd_explanation = (
+                        "Kinerja YTD negatif mendapat skor peluang lebih tinggi. "
+                        "Kenaikan YTD besar mendapat skor lebih rendah."
+                    )
+
+        except (AttributeError, TypeError, IndexError):
+            pass
+
+    factor_scores["YTD Performance"] = ytd_score
+
+    rows.append(detail_row(
+        "YTD Performance (15%)",
+        ytd_actual,
+        ytd_score,
+        ytd_explanation
+    ))
+
+    # -----------------------------------------------------
+    # FACTOR 5: VIX / MARKET FEAR — 20%
+    # Higher VIX = higher contrarian opportunity score
+    # -----------------------------------------------------
+
+    vix_score = None
+    vix_actual = "N/A"
+    vix_explanation = "Data VIX tidak tersedia."
+
+    vix_value = safe_float(vix_value)
+
+    if vix_value is not None and vix_value >= 0:
+
+        if vix_value < 12:
+            vix_score = 20
+            vix_label = "Very Low Volatility"
+
+        elif vix_value < 15:
+            vix_score = 35
+            vix_label = "Low Volatility"
+
+        elif vix_value < 20:
+            vix_score = 50
+            vix_label = "Normal Market"
+
+        elif vix_value < 25:
+            vix_score = 70
+            vix_label = "Elevated Fear"
+
+        elif vix_value < 30:
+            vix_score = 85
+            vix_label = "High Fear"
 
         else:
+            vix_score = 100
+            vix_label = "Extreme Fear"
 
-            reason += (
-                f" Risk Assessment cukup baik ({risk_score:.1f})."
-            )
+        vix_actual = f"{vix_value:.2f}"
 
-    return {
-        "scores": scores,
-        "details": details,
-        "overall_score": overall,
-        "recommendation": recommendation,
-        "confidence": confidence,
-        "reason": reason
-    }
+        vix_explanation = (
+            f"{vix_label}. VIX tinggi dapat membuka peluang entry "
+            "kontrarian, tetapi juga menunjukkan risiko volatilitas "
+            "pasar yang lebih tinggi."
+        )
+
+    factor_scores["VIX / Market Fear"] = vix_score
+
+    rows.append(detail_row(
+        "VIX / Market Fear (20%)",
+        vix_actual,
+        vix_score,
+        vix_explanation
+    ))
+
+    # -----------------------------------------------------
+    # FINAL WEIGHTED PERSONAL STRATEGY SCORE
+    # -----------------------------------------------------
+
+    weighted_total = 0
+    available_weight = 0
+
+    for factor, weight in PERSONAL_STRATEGY_WEIGHTS.items():
+
+        score = safe_float(factor_scores.get(factor))
+
+        if score is not None:
+
+            weighted_total += score * weight
+            available_weight += weight
+
+    if available_weight == 0:
+        final_score = None
+
+    else:
+        final_score = round(
+            weighted_total / available_weight,
+            2
+        )
+
+    return final_score, rows
+
+
+# ---------------------------------------------------------
+# 3. ETF PERSONAL MARKET STRATEGY SCORE
+# ---------------------------------------------------------
+
+def etf_market_strategy_score(
+    info,
+    history,
+    vix_value=None
+):
+
+    score, _ = personal_strategy_analysis(
+        info,
+        history,
+        vix_value
+    )
+
+    return score
+
 
 
 # =========================================================
