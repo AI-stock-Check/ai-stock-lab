@@ -262,10 +262,6 @@ scores = analysis_result.get("scores", {})
 
 details = analysis_result.get("details", {})
 
-st.write(
-    details.get("Personal Market Strategy", [])
-)
-
 overall = analysis_result.get("overall_score")
 
 recommendation = analysis_result.get("recommendation", "HOLD")
