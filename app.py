@@ -224,7 +224,7 @@ st.markdown("""
             Intelligent Investment Analysis
         </div>
     </div>
-    <div class="chart-line">📈</div>
+    
 </div>
 """, unsafe_allow_html=True)
 
