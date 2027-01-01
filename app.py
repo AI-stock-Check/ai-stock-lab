@@ -161,6 +161,7 @@ def load_price_history(ticker):
 # ==============================
 
 
+
 st.set_page_config(
     page_title="Beunta Market AI",
     page_icon="📈",
@@ -185,7 +186,6 @@ st.markdown("""
     font-size: 38px;
     font-weight: 800;
     color: var(--text-color);
-    white-space: nowrap;
 }
 
 .eyes {
@@ -225,7 +225,6 @@ st.markdown("""
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-dasharray: 300;
-    stroke-dashoffset: 300;
     animation: drawLine 3s ease-in-out infinite alternate;
 }
 
@@ -242,7 +241,6 @@ st.markdown("""
 @media (max-width: 600px) {
     .beunta-title {
         font-size: 25px;
-        white-space: normal;
     }
 
     .stock-chart {
@@ -295,12 +293,9 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-st.caption(
-    "AI-Powered Stock & ETF Investment Analysis"
-)
+st.caption("AI-Powered Stock & ETF Investment Analysis")
 
 st.divider()
-
 
 # ==============================
 # LOAD STOCK DATABASE
