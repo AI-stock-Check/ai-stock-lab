@@ -480,7 +480,7 @@ def get_stock_details(ticker):
         }
 
       except Exception:
-        return None  
+          return None  
 
 
 # ==========================================
