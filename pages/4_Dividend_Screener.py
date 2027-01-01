@@ -80,14 +80,7 @@ def get_dividend_candidates(market):
                 sortAsc=False
             )
 
-            st.subheader("Yahoo Finance Connection Test")
-
-            try:
-                test = yf.screen("top_etfs_us")
-                st.success("Yahoo ETF Screener berhasil!")
-                st.write(test)
-            except Exception as e:
-                st.error(f"Yahoo ETF Screener gagal: {e}")
+           
            
         # US STOCKS - HIGH DIVIDEND
         elif market == "US Stocks - High Dividend":
