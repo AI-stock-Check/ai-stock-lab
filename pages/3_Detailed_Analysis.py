@@ -410,6 +410,39 @@ if not is_etf:
         "Recommendation Mean: 1 = Strong Buy, 5 = Strong Sell"
     )
 
+    # =========================================================
+# RISK ASSESSMENT - STOCKS ONLY
+# =========================================================
+
+if not is_etf:
+
+    st.divider()
+    st.header("5. Risk Assessment")
+
+    risk_score = scores.get("Risk Assessment")
+
+    if risk_score is not None:
+
+        st.metric(
+            "Risk Assessment Score",
+            f"{risk_score:.2f}/100"
+        )
+
+        if risk_score >= 85:
+            st.success("Low Risk - Relatively favorable risk profile.")
+
+        elif risk_score >= 65:
+            st.info("Moderate Risk - Risk remains manageable.")
+
+        elif risk_score >= 50:
+            st.warning("Elevated Risk - Consider carefully before investing.")
+
+        else:
+            st.error("High Risk - Risk profile is unfavorable.")
+
+    else:
+        st.warning("Risk Assessment data is not available.")
+
 # =========================================================
 # BACK BUTTON
 # =========================================================
