@@ -164,10 +164,9 @@ if ticker:
     st.session_state["trading_selected_ticker"] = ticker
     st.session_state["trading_selected_market"] = market
 
-    st.success(
+    st.caption(
         f"Selected: {ticker} | {market}"
     )
-
 
 # ==============================
 # TECHNICAL ANALYSIS
