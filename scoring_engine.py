@@ -1,3 +1,6 @@
+import numpy as np
+import pandas as pd
+
 def average_score(scores):
     valid_scores = [
         score for score in scores
