@@ -237,7 +237,9 @@ def download_market_data(tickers):
                         if len(close) <= days:
                             return np.nan
 
-                        previous = float(close.iloc[-days - 1])
+                        previous = float(
+                            close.iloc[-days - 1]
+                        )
 
                         if previous <= 0:
                             return np.nan
@@ -250,6 +252,9 @@ def download_market_data(tickers):
                     weekly = period_return(5)
                     monthly = period_return(21)
                     yearly = period_return(252)
+
+                    ret_3m = period_return(63)
+                    ret_6m = period_return(126)
 
                     ma20 = float(
                         close.tail(20).mean()
@@ -267,7 +272,10 @@ def download_market_data(tickers):
                         else np.nan
                     )
 
+
+                    # ==============================
                     # RSI 14
+                    # ==============================
 
                     delta = close.diff()
 
@@ -299,21 +307,29 @@ def download_market_data(tickers):
                         avg_loss.iloc[-1] == 0
                         and avg_gain.iloc[-1] > 0
                     ):
+
                         rsi = 100.0
 
                     elif (
                         avg_loss.iloc[-1] == 0
                         and avg_gain.iloc[-1] == 0
                     ):
+
                         rsi = 50.0
 
                     else:
-                        rsi = float(rsi_series.iloc[-1])
 
-                    # FORECAST SCORE
+                        rsi = float(
+                            rsi_series.iloc[-1]
+                        )
 
-                    ret_3m = period_return(63)
-                    ret_6m = period_return(126)
+                    if not np.isfinite(rsi):
+                        rsi = 50.0
+
+
+                    # ==============================
+                    # BEUNTA FORECAST SCORE
+                    # ==============================
 
                     if np.isnan(ret_3m):
                         ret_3m = monthly
@@ -330,7 +346,10 @@ def download_market_data(tickers):
                     if price > ma20:
                         forecast_score += 5
 
-                    if not np.isnan(ma50) and ma20 > ma50:
+                    if (
+                        not np.isnan(ma50)
+                        and ma20 > ma50
+                    ):
                         forecast_score += 5
 
                     if (
@@ -341,6 +360,34 @@ def download_market_data(tickers):
 
                     if 45 <= rsi <= 70:
                         forecast_score += 5
+
+
+                    # ==============================
+                    # MOMENTUM PROJECTION
+                    # ==============================
+
+                    daily_momentum = (
+                        np.log1p(monthly / 100) / 21 * 0.40
+                        + np.log1p(ret_3m / 100) / 63 * 0.35
+                        + np.log1p(ret_6m / 100) / 126 * 0.25
+                    )
+
+                    forecast_1m = (
+                        np.exp(daily_momentum * 21) - 1
+                    ) * 100
+
+                    forecast_3m = (
+                        np.exp(daily_momentum * 63) - 1
+                    ) * 100
+
+                    forecast_6m = (
+                        np.exp(daily_momentum * 126) - 1
+                    ) * 100
+
+
+                    # ==============================
+                    # BULLISH CONDITIONS
+                    # ==============================
 
                     bullish_conditions = sum([
                         price > ma20,
@@ -360,6 +407,11 @@ def download_market_data(tickers):
 
                     else:
                         forecast = "BEARISH"
+
+
+                    # ==============================
+                    # STORE RESULTS
+                    # ==============================
 
                     all_data.append({
 
@@ -383,7 +435,11 @@ def download_market_data(tickers):
 
                         "Forecast": forecast,
                         "Forecast Score": forecast_score,
-                        "Confidence": confidence
+                        "Confidence": confidence,
+
+                        "Forecast 1M": forecast_1m,
+                        "Forecast 3M": forecast_3m,
+                        "Forecast 6M": forecast_6m
 
                     })
 
@@ -430,6 +486,77 @@ def format_percent(value):
         return "N/A"
 
     return f"{value:+.2f}%"
+
+
+# ==============================
+# YAHOO FINANCE ANALYST DATA
+# ==============================
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def get_analyst_benchmark(symbol):
+
+    try:
+
+        info = yf.Ticker(symbol).info
+
+        target = info.get("targetMeanPrice")
+        current = info.get("currentPrice")
+
+        if current is None:
+            current = info.get("regularMarketPrice")
+
+        upside = None
+
+        if (
+            target is not None
+            and current is not None
+            and current > 0
+        ):
+
+            upside = (
+                (target / current) - 1
+            ) * 100
+
+        recommendation = info.get(
+            "recommendationKey",
+            "Not Covered"
+        )
+
+        return {
+
+            "Recommendation": str(
+                recommendation
+            ).upper(),
+
+            "Analyst Count": info.get(
+                "numberOfAnalystOpinions"
+            ),
+
+            "Target Price": target,
+            "Analyst Upside": upside,
+
+            "Target High": info.get(
+                "targetHighPrice"
+            ),
+
+            "Target Low": info.get(
+                "targetLowPrice"
+            )
+
+        }
+
+    except Exception:
+
+        return {
+
+            "Recommendation": "NOT AVAILABLE",
+            "Analyst Count": None,
+            "Target Price": None,
+            "Analyst Upside": None,
+            "Target High": None,
+            "Target Low": None
+
+        }
 
 
 # ==============================
@@ -507,6 +634,7 @@ if (
         f"Analyzed instruments: {len(data):,}"
     )
 
+
     # ==============================
     # 1. LIQUIDITY MONITOR
     # ==============================
@@ -535,10 +663,22 @@ if (
 
         "Ticker": liquidity["Ticker"],
         "Price": liquidity["Price"].map(format_price),
-        "Latest Volume": liquidity["Volume"].map(format_volume),
-        "Dollar Volume": liquidity["Dollar Volume"].map(format_money),
-        "Avg Volume 20D": liquidity["Avg Volume 20D"].map(format_volume),
-        "Avg Dollar Volume 20D": liquidity["Avg Dollar Volume 20D"].map(format_money)
+
+        "Latest Volume": liquidity["Volume"].map(
+            format_volume
+        ),
+
+        "Dollar Volume": liquidity["Dollar Volume"].map(
+            format_money
+        ),
+
+        "Avg Volume 20D": liquidity["Avg Volume 20D"].map(
+            format_volume
+        ),
+
+        "Avg Dollar Volume 20D": liquidity[
+            "Avg Dollar Volume 20D"
+        ].map(format_money)
 
     })
 
@@ -586,10 +726,14 @@ if (
             key="trading_performance_type"
         )
 
+    valid_performance = data.dropna(
+        subset=[selected_period]
+    )
+
     if performance_type == "Top Gainers":
 
         performance = (
-            data.sort_values(
+            valid_performance.sort_values(
                 selected_period,
                 ascending=False
             )
@@ -600,7 +744,7 @@ if (
     else:
 
         performance = (
-            data.sort_values(
+            valid_performance.sort_values(
                 selected_period,
                 ascending=True
             )
@@ -611,9 +755,18 @@ if (
     performance_display = pd.DataFrame({
 
         "Ticker": performance["Ticker"],
-        "Price": performance["Price"].map(format_price),
-        f"{selected_period} Change": performance[selected_period].map(format_percent),
-        "Volume": performance["Volume"].map(format_volume)
+
+        "Price": performance["Price"].map(
+            format_price
+        ),
+
+        f"{selected_period} Change": performance[
+            selected_period
+        ].map(format_percent),
+
+        "Volume": performance["Volume"].map(
+            format_volume
+        )
 
     })
 
@@ -636,11 +789,14 @@ if (
     )
 
     st.caption(
-        "Top 20 tickers ranked by historical momentum and technical trend score."
+        "Comparison between Wall Street analyst consensus "
+        "and the Beunta AI internal momentum model."
     )
 
     forecast_data = (
-        data[data["Forecast"] == "BULLISH"]
+        data[
+            data["Forecast"] == "BULLISH"
+        ]
         .sort_values(
             "Forecast Score",
             ascending=False
@@ -657,19 +813,145 @@ if (
 
     else:
 
-        forecast_display = pd.DataFrame({
+        # ==============================
+        # YAHOO FINANCE / WALL STREET
+        # ==============================
+
+        st.subheader(
+            "🌎 Yahoo Finance / Wall Street Analyst"
+        )
+
+        st.caption(
+            "External analyst recommendations and price targets."
+        )
+
+        analyst_rows = []
+
+        progress = st.progress(0)
+
+        for i, (_, row) in enumerate(
+            forecast_data.iterrows()
+        ):
+
+            analyst = get_analyst_benchmark(
+                row["Ticker"]
+            )
+
+            analyst_rows.append({
+
+                "Ticker": row["Ticker"],
+
+                "Recommendation": analyst[
+                    "Recommendation"
+                ],
+
+                "Analysts": (
+                    analyst["Analyst Count"]
+                    if analyst["Analyst Count"] is not None
+                    else "N/A"
+                ),
+
+                "Current Price": format_price(
+                    row["Price"]
+                ),
+
+                "Average Target": format_price(
+                    analyst["Target Price"]
+                    if analyst["Target Price"] is not None
+                    else np.nan
+                ),
+
+                "Upside": format_percent(
+                    analyst["Analyst Upside"]
+                    if analyst["Analyst Upside"] is not None
+                    else np.nan
+                ),
+
+                "High Target": format_price(
+                    analyst["Target High"]
+                    if analyst["Target High"] is not None
+                    else np.nan
+                ),
+
+                "Low Target": format_price(
+                    analyst["Target Low"]
+                    if analyst["Target Low"] is not None
+                    else np.nan
+                )
+
+            })
+
+            progress.progress(
+                (i + 1) / len(forecast_data)
+            )
+
+        progress.empty()
+
+        analyst_display = pd.DataFrame(
+            analyst_rows
+        )
+
+        st.dataframe(
+            analyst_display,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.caption(
+            "Analyst price targets are generally 12-month estimates. "
+            "Coverage and availability vary by ticker. "
+            "N/A means Yahoo Finance did not provide the data."
+        )
+
+
+        # ==============================
+        # BEUNTA AI PREDICTION MODEL
+        # ==============================
+
+        st.divider()
+
+        st.subheader(
+            "🤖 Beunta AI Prediction Model"
+        )
+
+        st.caption(
+            "Internal projections based on historical momentum and technical indicators."
+        )
+
+        model_display = pd.DataFrame({
 
             "Ticker": forecast_data["Ticker"],
-            "Price": forecast_data["Price"].map(format_price),
-            "Forecast": forecast_data["Forecast"],
-            "Confidence": forecast_data["Confidence"].map(
-                lambda x: f"{x:.0f}%"
+
+            "Direction": forecast_data["Forecast"],
+
+            "Current Price": forecast_data["Price"].map(
+                format_price
             ),
-            "Forecast Score": forecast_data["Forecast Score"].map(
+
+            "1M Estimated Return": forecast_data[
+                "Forecast 1M"
+            ].map(format_percent),
+
+            "3M Estimated Return": forecast_data[
+                "Forecast 3M"
+            ].map(format_percent),
+
+            "6M Estimated Return": forecast_data[
+                "Forecast 6M"
+            ].map(format_percent),
+
+            "Model Score": forecast_data[
+                "Forecast Score"
+            ].map(
                 lambda x: f"{x:.2f}"
             ),
-            "Monthly Return": forecast_data["Monthly"].map(format_percent),
-            "Yearly Return": forecast_data["Yearly"].map(format_percent),
+
+            "Confidence": forecast_data[
+                "Confidence"
+            ].map(
+                lambda x: f"{x:.0f}%"
+            ),
+
             "RSI": forecast_data["RSI"].map(
                 lambda x: f"{x:.2f}"
             )
@@ -677,15 +959,17 @@ if (
         })
 
         st.dataframe(
-            forecast_display,
+            model_display,
             use_container_width=True,
             hide_index=True
         )
 
-    st.caption(
-        "Forecast is a model-based technical estimate, not a guaranteed prediction. "
-        "Confidence represents the number of bullish conditions met."
-    )
+        st.caption(
+            "Important: Beunta projections are historical momentum extrapolations, "
+            "not trained AI predictions or guaranteed future returns. "
+            "Confidence is a technical-condition score, "
+            "not a statistically calibrated probability."
+        )
 
 
 # ==============================
@@ -697,6 +981,14 @@ elif data is None:
     st.info(
         "Select a market and click **Run Market Analysis** "
         "to generate the three market monitoring tables."
+    )
+
+
+elif scanned_market != market:
+
+    st.info(
+        f"You selected {market}. "
+        "Click **Run Market Analysis** to scan this market."
     )
 
 
