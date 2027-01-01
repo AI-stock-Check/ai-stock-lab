@@ -809,7 +809,7 @@ def etf_market_strategy_score(info, history):
 
     close = get_close_series(history)
 
-    if close is none or len(close) < 50:
+    if close is None or len(close) < 50:
         return None
 
     current_price = safe_float(
