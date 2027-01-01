@@ -284,56 +284,52 @@ database_card = """
     position: relative;
     overflow: hidden;
     border-radius: 12px;
-    padding: 22px 15px;
+    padding: 25px 15px;
     text-align: center;
-    background: linear-gradient(135deg, #172b46, #263e5c);
-    border: 1px solid rgba(255,255,255,0.15);
+    background-image:
+        linear-gradient(rgba(5,15,30,0.48), rgba(5,15,30,0.65)),
+        url('{flag_url}');
+    background-size: cover;
+    background-position: center;
+    border: 1px solid rgba(255,255,255,0.2);
 ">
     <div style="
-        position: absolute;
-        right: 8px;
-        top: -15px;
-        font-size: 75px;
-        opacity: 0.18;
-    ">{flag}</div>
-    <div style="position: relative; z-index: 1;">
-        <div style="font-size: 15px; font-weight: 700;">{title}</div>
-        <div style="font-size: 30px; font-weight: 800; margin-top: 8px;">
-            {total:,}
-        </div>
-    </div>
+        font-size: 15px;
+        font-weight: 700;
+        color: white;
+        text-shadow: 1px 1px 4px black;
+    ">{title}</div>
+
+    <div style="
+        font-size: 32px;
+        font-weight: 800;
+        color: white;
+        margin-top: 8px;
+        text-shadow: 2px 2px 5px black;
+    ">{total:,}</div>
 </div>
 """
 
 with col1:
-    st.markdown(
-        database_card.format(
-            flag="🇺🇸",
-            title="Total Saham US",
-            total=len(us_stocks)
-        ),
-        unsafe_allow_html=True
-    )
+    st.markdown(database_card.format(
+        flag_url="https://flagcdn.com/w640/us.png",
+        title="Total Saham US",
+        total=len(us_stocks)
+    ), unsafe_allow_html=True)
 
 with col2:
-    st.markdown(
-        database_card.format(
-            flag="🇮🇩",
-            title="Total Saham Indonesia",
-            total=len(indo_stocks)
-        ),
-        unsafe_allow_html=True
-    )
+    st.markdown(database_card.format(
+        flag_url="https://flagcdn.com/w640/id.png",
+        title="Total Saham Indonesia",
+        total=len(indo_stocks)
+    ), unsafe_allow_html=True)
 
 with col3:
-    st.markdown(
-        database_card.format(
-            flag="🇺🇸",
-            title="Total US ETF",
-            total=len(us_etfs)
-        ),
-        unsafe_allow_html=True
-    )
+    st.markdown(database_card.format(
+        flag_url="https://flagcdn.com/w640/us.png",
+        title="Total US ETF",
+        total=len(us_etfs)
+    ), unsafe_allow_html=True)
     
 # ==============================
 # SPACING BEFORE MARKET SELECTION
