@@ -111,6 +111,65 @@ def get_stock_details(ticker):
         if not np.isfinite(price) or price <= 0:
             return None
 
+        
+        price = float(history["Close"].iloc[-1])
+
+        if not np.isfinite(price) or price <= 0:
+            return None
+
+        # ==================================
+        # YTD PRICE PERFORMANCE
+        # ==================================
+
+        today = date.today()
+        current_year = today.year
+        year_start = date(current_year, 1, 1)
+
+        history_dates = pd.to_datetime(
+            history.index
+        ).date
+
+        ytd_history = history.loc[
+            [
+                d >= year_start and d <= today
+                for d in history_dates
+            ]
+        ]
+
+        previous_year_history = history.loc[
+            [
+                d < year_start
+                for d in history_dates
+            ]
+        ]
+
+        if not ytd_history.empty and not previous_year_history.empty:
+
+            previous_close = float(
+                previous_year_history["Close"].iloc[-1]
+            )
+
+            if previous_close > 0:
+                ytd_return = (
+                    (price / previous_close) - 1
+                ) * 100
+            else:
+                ytd_return = None
+
+        else:
+            ytd_return = None
+
+        # ==================================
+        # EXACT TTM DIVIDEND: LAST 365 DAYS
+        # ==================================
+
+        cutoff = today - timedelta(days=365)
+
+        ttm_history = history.loc[
+            [d >= cutoff and d <= today for d in history_dates]
+        ]
+
+        
         # ==================================
         # EXACT TTM DIVIDEND: LAST 365 DAYS
         # ==================================
@@ -303,6 +362,7 @@ def get_stock_details(ticker):
 
         return {
             "Price": price,
+            "YTD Return (%)": ytd_return,
             "TTM Dividend": ttm_dividend,
             "TTM Yield (%)": ttm_yield,
             "Forward Dividend": forward_dividend,
@@ -513,6 +573,7 @@ if st.button(
                 display_df.style.format(
                     {
                         "Price": "{:,.2f}",
+                        "YTD Return (%)": "{:+.2f}%",
                         "TTM Dividend": "{:,.4f}",
                         "TTM Yield (%)": "{:.2f}%",
                         "Forward Dividend": "{:,.4f}",
