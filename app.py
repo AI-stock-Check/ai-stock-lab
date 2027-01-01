@@ -276,11 +276,22 @@ indo_stocks = load_indonesia_stocks()
 # DATABASE INFORMATION
 # ==============================
 
-st.markdown(
-    f"**Total saham US:** {len(us_stocks):,}  |  "
-    f"**Total saham Indonesia:** {len(indo_stocks):,}  |  "
-    f"**Total US ETF:** {len(us_etfs):,}"
-)
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    st.markdown(f"**Total saham US:** {len(us_stocks):,}")
+
+with col2:
+    st.markdown(
+        f"<div style='text-align:center;'><b>Total saham Indonesia:</b> {len(indo_stocks):,}</div>",
+        unsafe_allow_html=True
+    )
+
+with col3:
+    st.markdown(
+        f"<div style='text-align:right;'><b>Total US ETF:</b> {len(us_etfs):,}</div>",
+        unsafe_allow_html=True
+    )
 
 # ==============================
 # MARKET SELECTION
