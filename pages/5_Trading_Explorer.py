@@ -3,11 +3,14 @@ import streamlit as st
 import yfinance as yf
 import pandas as pd
 import numpy as np
+import requests
+
+from io import StringIO
 
 
-# ==============================
-# PAGE CONFIGURATION
-# ==============================
+# =========================================================
+# 1. PAGE CONFIGURATION
+# =========================================================
 
 st.set_page_config(
     page_title="Trading Explorer - Beunta Market AI",
@@ -15,48 +18,37 @@ st.set_page_config(
     layout="wide"
 )
 
-
-# ==============================
-# CUSTOM DESIGN
-# ==============================
-
 st.markdown("""
 <style>
-
 .block-container {
     padding-top: 1.5rem;
     padding-bottom: 2rem;
 }
-
 .main-header {
     text-align: center;
-    padding: 10px 0 20px;
+    padding: 10px 0 18px;
 }
-
 .main-title {
     font-size: 38px;
     font-weight: 800;
     letter-spacing: -1px;
 }
-
 .main-subtitle {
     font-size: 14px;
     opacity: 0.65;
 }
-
 .section-title {
     font-size: 21px;
     font-weight: 750;
-    margin: 12px 0;
+    margin: 8px 0;
 }
-
 </style>
 """, unsafe_allow_html=True)
 
 
-# ==============================
-# HEADER
-# ==============================
+# =========================================================
+# 2. HEADER
+# =========================================================
 
 st.markdown("""
 <div class="main-header">
@@ -73,9 +65,154 @@ st.markdown("""
 st.divider()
 
 
-# ==============================
-# MARKET SELECTION
-# ==============================
+# =========================================================
+# 3. MARKET DATABASE
+#    Page 5 loads its own database.
+#    Does not depend on app.py session_state variables.
+# =========================================================
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def load_us_stocks():
+
+    url = "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt"
+
+    try:
+        response = requests.get(url, timeout=30)
+        response.raise_for_status()
+
+        df = pd.read_csv(
+            StringIO(response.text),
+            sep="|"
+        )
+
+        df = df[
+            (df["ETF"] == "N") &
+            (df["Test Issue"] == "N") &
+            (df["Listing Exchange"].isin(["Q", "N", "A"]))
+        ]
+
+        df = df.dropna(subset=["Symbol"])
+        df = df[
+            ~df["Symbol"].astype(str).str.contains(
+                r"[\$^]", na=False
+            )
+        ]
+
+        return sorted(
+            df["Symbol"].astype(str).str.strip().unique().tolist()
+        )
+
+    except Exception as e:
+        st.error(f"Failed to load US Stocks database: {e}")
+        return []
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def load_us_etfs():
+
+    url = "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt"
+
+    try:
+        response = requests.get(url, timeout=30)
+        response.raise_for_status()
+
+        df = pd.read_csv(
+            StringIO(response.text),
+            sep="|"
+        )
+
+        df = df[
+            (df["ETF"] == "Y") &
+            (df["Test Issue"] == "N") &
+            (df["Listing Exchange"].isin(["Q", "N", "A"]))
+        ]
+
+        df = df.dropna(subset=["Symbol"])
+        df = df[
+            ~df["Symbol"].astype(str).str.contains(
+                r"[\$^]", na=False
+            )
+        ]
+
+        return sorted(
+            df["Symbol"].astype(str).str.strip().unique().tolist()
+        )
+
+    except Exception as e:
+        st.error(f"Failed to load US ETFs database: {e}")
+        return []
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def load_indonesia_stocks():
+
+    url = (
+        "https://raw.githubusercontent.com/"
+        "wildangunawan/Dataset-Saham-IDX/master/"
+        "List%20Emiten/all.csv"
+    )
+
+    try:
+        response = requests.get(url, timeout=30)
+        response.raise_for_status()
+
+        df = pd.read_csv(StringIO(response.text))
+
+        possible_columns = [
+            "kode",
+            "symbol",
+            "ticker",
+            "code",
+            "kode saham",
+            "kode_emiten"
+        ]
+
+        columns = {
+            str(col).strip().lower(): col
+            for col in df.columns
+        }
+
+        ticker_column = next(
+            (
+                columns[col]
+                for col in possible_columns
+                if col in columns
+            ),
+            df.columns[0]
+        )
+
+        tickers = (
+            df[ticker_column]
+            .dropna()
+            .astype(str)
+            .str.strip()
+            .str.upper()
+        )
+
+        tickers = tickers[
+            tickers.str.match(r"^[A-Z0-9]+$")
+        ]
+
+        return sorted(
+            set(tickers + ".JK")
+        )
+
+    except Exception as e:
+        st.error(f"Failed to load Indonesia Stocks database: {e}")
+        return []
+
+
+# Load all three databases independently
+with st.spinner("Loading market databases..."):
+
+    us_stocks = load_us_stocks()
+    us_etfs = load_us_etfs()
+    indo_stocks = load_indonesia_stocks()
+
+
+# =========================================================
+# 4. MARKET SELECTION
+# =========================================================
 
 col_market, col_info = st.columns([1, 1])
 
@@ -98,22 +235,16 @@ with col_market:
 
 
 if market == "US Stocks":
-
-    available_tickers = st.session_state.get(
-        "us_stocks_database", []
-    )
+    available_tickers = us_stocks
+    currency_symbol = "$"
 
 elif market == "US ETFs":
-
-    available_tickers = st.session_state.get(
-        "us_etfs_database", []
-    )
+    available_tickers = us_etfs
+    currency_symbol = "$"
 
 else:
-
-    available_tickers = st.session_state.get(
-        "indo_stocks_database", []
-    )
+    available_tickers = indo_stocks
+    currency_symbol = "Rp"
 
 
 with col_info:
@@ -132,16 +263,53 @@ with col_info:
 st.divider()
 
 
-# ==============================
-# MARKET DATA ENGINE
-# ==============================
+# =========================================================
+# 5. FORMAT FUNCTIONS
+# =========================================================
+
+def format_price(value):
+
+    if pd.isna(value):
+        return "N/A"
+
+    return f"{currency_symbol}{value:,.2f}"
+
+
+def format_volume(value):
+
+    if pd.isna(value):
+        return "N/A"
+
+    return f"{value:,.0f}"
+
+
+def format_money(value):
+
+    if pd.isna(value):
+        return "N/A"
+
+    return f"{currency_symbol}{value:,.0f}"
+
+
+def format_percent(value):
+
+    if pd.isna(value):
+        return "N/A"
+
+    return f"{value:+.2f}%"
+
+
+# =========================================================
+# 6. MARKET DATA ENGINE
+# =========================================================
 
 @st.cache_data(ttl=3600, show_spinner=False)
-def download_market_data_v2(tickers):
+def download_market_data_v3(tickers):
 
-    all_data = []
+    results = []
+    batch_size = 50
 
-    batch_size = 100
+    tickers = list(tickers)
 
     for start in range(0, len(tickers), batch_size):
 
@@ -162,48 +330,38 @@ def download_market_data_v2(tickers):
             if raw is None or raw.empty:
                 continue
 
-            if not isinstance(raw.columns, pd.MultiIndex):
-
-                if len(batch) == 1:
-
-                    symbol = batch[0]
-
-                    if "Close" in raw.columns:
-
-                        raw = pd.concat(
-                            {symbol: raw},
-                            axis=1
-                        )
-
-                    else:
-                        continue
-
-                else:
-                    continue
-
             for symbol in batch:
 
                 try:
 
-                    if symbol in raw.columns.get_level_values(0):
+                    if isinstance(raw.columns, pd.MultiIndex):
 
-                        df = raw[symbol].copy()
+                        if symbol in raw.columns.get_level_values(0):
+                            df = raw[symbol].copy()
 
-                    elif symbol in raw.columns.get_level_values(1):
+                        elif symbol in raw.columns.get_level_values(1):
+                            df = raw.xs(
+                                symbol,
+                                axis=1,
+                                level=1
+                            ).copy()
 
-                        df = raw.xs(
-                            symbol,
-                            axis=1,
-                            level=1
-                        ).copy()
+                        else:
+                            continue
 
                     else:
-                        continue
+
+                        if len(batch) != 1:
+                            continue
+
+                        df = raw.copy()
 
                     if not {"Close", "Volume"}.issubset(df.columns):
                         continue
 
-                    df = df[["Close", "Volume"]].dropna()
+                    df = df[
+                        ["Close", "Volume"]
+                    ].dropna()
 
                     if len(df) < 22:
                         continue
@@ -213,7 +371,7 @@ def download_market_data_v2(tickers):
 
                     price = float(close.iloc[-1])
 
-                    if price <= 0:
+                    if not np.isfinite(price) or price <= 0:
                         continue
 
                     dollar_volume = close * volume
@@ -231,6 +389,10 @@ def download_market_data_v2(tickers):
                     latest_dollar_volume = float(
                         dollar_volume.iloc[-1]
                     )
+
+                    # -------------------------------------
+                    # PERIOD RETURNS
+                    # -------------------------------------
 
                     def period_return(days):
 
@@ -251,14 +413,15 @@ def download_market_data_v2(tickers):
                     daily = period_return(1)
                     weekly = period_return(5)
                     monthly = period_return(21)
-                    yearly = period_return(252)
-
                     ret_3m = period_return(63)
                     ret_6m = period_return(126)
+                    yearly = period_return(252)
 
-                    ma20 = float(
-                        close.tail(20).mean()
-                    )
+                    # -------------------------------------
+                    # MOVING AVERAGES
+                    # -------------------------------------
+
+                    ma20 = float(close.tail(20).mean())
 
                     ma50 = (
                         float(close.tail(50).mean())
@@ -272,10 +435,9 @@ def download_market_data_v2(tickers):
                         else np.nan
                     )
 
-
-                    # ==============================
+                    # -------------------------------------
                     # RSI 14
-                    # ==============================
+                    # -------------------------------------
 
                     delta = close.diff()
 
@@ -294,48 +456,41 @@ def download_market_data_v2(tickers):
                         adjust=False
                     ).mean()
 
-                    rs = (
-                        avg_gain /
-                        avg_loss.replace(0, np.nan)
-                    )
+                    if avg_loss.iloc[-1] == 0:
 
-                    rsi_series = 100 - (
-                        100 / (1 + rs)
-                    )
-
-                    if (
-                        avg_loss.iloc[-1] == 0
-                        and avg_gain.iloc[-1] > 0
-                    ):
-
-                        rsi = 100.0
-
-                    elif (
-                        avg_loss.iloc[-1] == 0
-                        and avg_gain.iloc[-1] == 0
-                    ):
-
-                        rsi = 50.0
+                        if avg_gain.iloc[-1] > 0:
+                            rsi = 100.0
+                        else:
+                            rsi = 50.0
 
                     else:
 
-                        rsi = float(
-                            rsi_series.iloc[-1]
+                        rs = (
+                            avg_gain.iloc[-1] /
+                            avg_loss.iloc[-1]
                         )
+
+                        rsi = 100 - (100 / (1 + rs))
 
                     if not np.isfinite(rsi):
                         rsi = 50.0
 
+                    # -------------------------------------
+                    # MOMENTUM FALLBACK
+                    # -------------------------------------
 
-                    # ==============================
-                    # BEUNTA FORECAST SCORE
-                    # ==============================
+                    if pd.isna(monthly):
+                        continue
 
-                    if np.isnan(ret_3m):
+                    if pd.isna(ret_3m):
                         ret_3m = monthly
 
-                    if np.isnan(ret_6m):
+                    if pd.isna(ret_6m):
                         ret_6m = ret_3m
+
+                    # -------------------------------------
+                    # BEUNTA FORECAST SCORE
+                    # -------------------------------------
 
                     forecast_score = (
                         monthly * 0.40
@@ -346,25 +501,18 @@ def download_market_data_v2(tickers):
                     if price > ma20:
                         forecast_score += 5
 
-                    if (
-                        not np.isnan(ma50)
-                        and ma20 > ma50
-                    ):
+                    if not np.isnan(ma50) and ma20 > ma50:
                         forecast_score += 5
 
-                    if (
-                        not np.isnan(ma200)
-                        and price > ma200
-                    ):
+                    if not np.isnan(ma200) and price > ma200:
                         forecast_score += 5
 
                     if 45 <= rsi <= 70:
                         forecast_score += 5
 
-
-                    # ==============================
+                    # -------------------------------------
                     # MOMENTUM PROJECTION
-                    # ==============================
+                    # -------------------------------------
 
                     daily_momentum = (
                         np.log1p(monthly / 100) / 21 * 0.40
@@ -384,10 +532,9 @@ def download_market_data_v2(tickers):
                         np.exp(daily_momentum * 126) - 1
                     ) * 100
 
-
-                    # ==============================
-                    # BULLISH CONDITIONS
-                    # ==============================
+                    # -------------------------------------
+                    # MARKET DIRECTION
+                    # -------------------------------------
 
                     bullish_conditions = sum([
                         price > ma20,
@@ -408,12 +555,11 @@ def download_market_data_v2(tickers):
                     else:
                         forecast = "BEARISH"
 
+                    # -------------------------------------
+                    # SAVE RESULT
+                    # -------------------------------------
 
-                    # ==============================
-                    # STORE RESULTS
-                    # ==============================
-
-                    all_data.append({
+                    results.append({
 
                         "Ticker": symbol,
                         "Price": price,
@@ -432,6 +578,7 @@ def download_market_data_v2(tickers):
                         "RSI": rsi,
                         "MA20": ma20,
                         "MA50": ma50,
+                        "MA200": ma200,
 
                         "Forecast": forecast,
                         "Forecast Score": forecast_score,
@@ -440,7 +587,6 @@ def download_market_data_v2(tickers):
                         "Forecast 1M": forecast_1m,
                         "Forecast 3M": forecast_3m,
                         "Forecast 6M": forecast_6m
-
                     })
 
                 except Exception:
@@ -449,72 +595,28 @@ def download_market_data_v2(tickers):
         except Exception:
             continue
 
-    return pd.DataFrame(all_data)
+    return pd.DataFrame(results)
 
 
-# ==============================
-# DISPLAY FORMATTERS
-# ==============================
-
-def format_price(value):
-
-    if pd.isna(value):
-        return "N/A"
-
-    return f"{value:,.2f}"
-
-
-def format_volume(value):
-
-    if pd.isna(value):
-        return "N/A"
-
-    return f"{value:,.0f}"
-
-
-def format_money(value):
-
-    if pd.isna(value):
-        return "N/A"
-
-    return f"${value:,.0f}"
-
-
-def format_percent(value):
-
-    if pd.isna(value):
-        return "N/A"
-
-    return f"{value:+.2f}%"
-
-
-# ==============================
-# YAHOO FINANCE ANALYST DATA
-# ==============================
+# =========================================================
+# 7. YAHOO FINANCE ANALYST DATA
+# =========================================================
 
 @st.cache_data(ttl=86400, show_spinner=False)
-def get_analyst_benchmark(symbol):
+def get_analyst_benchmark(symbol, current_price):
 
     try:
 
         info = yf.Ticker(symbol).info
 
         target = info.get("targetMeanPrice")
-        current = info.get("currentPrice")
-
-        if current is None:
-            current = info.get("regularMarketPrice")
 
         upside = None
 
-        if (
-            target is not None
-            and current is not None
-            and current > 0
-        ):
+        if target is not None and current_price > 0:
 
             upside = (
-                (target / current) - 1
+                (target / current_price) - 1
             ) * 100
 
         recommendation = info.get(
@@ -542,7 +644,6 @@ def get_analyst_benchmark(symbol):
             "Target Low": info.get(
                 "targetLowPrice"
             )
-
         }
 
     except Exception:
@@ -555,23 +656,28 @@ def get_analyst_benchmark(symbol):
             "Analyst Upside": None,
             "Target High": None,
             "Target Low": None
-
         }
 
 
-# ==============================
-# RUN MARKET SCAN
-# ==============================
+# =========================================================
+# 8. MARKET SCANNER
+# =========================================================
 
 st.markdown(
     '<div class="section-title">🔍 Market Scanner</div>',
     unsafe_allow_html=True
 )
 
+st.caption(
+    f"Selected market: {market} | "
+    f"Available instruments: {len(available_tickers):,}"
+)
+
 if not available_tickers:
 
     st.warning(
-        "No tickers found in the selected market database."
+        "No tickers found in the selected market database. "
+        "Please refresh the page and try again."
     )
 
 else:
@@ -586,7 +692,7 @@ else:
             f"Scanning {len(available_tickers):,} tickers in {market}..."
         ):
 
-            market_data = download_market_data_v2(
+            market_data = download_market_data_v3(
                 tuple(available_tickers)
             )
 
@@ -599,10 +705,7 @@ else:
 
             else:
 
-                st.session_state["trading_market_data"] = (
-                    market_data
-                )
-
+                st.session_state["trading_market_data"] = market_data
                 st.session_state["trading_market_scanned"] = market
 
                 st.success(
@@ -611,9 +714,9 @@ else:
                 )
 
 
-# ==============================
-# LOAD SCAN RESULTS
-# ==============================
+# =========================================================
+# 9. LOAD SCAN RESULTS
+# =========================================================
 
 data = st.session_state.get(
     "trading_market_data"
@@ -622,6 +725,7 @@ data = st.session_state.get(
 scanned_market = st.session_state.get(
     "trading_market_scanned"
 )
+
 
 if (
     data is not None
@@ -634,10 +738,9 @@ if (
         f"Analyzed instruments: {len(data):,}"
     )
 
-
-    # ==============================
-    # 1. LIQUIDITY MONITOR
-    # ==============================
+    # =====================================================
+    # 10. LIQUIDITY MONITOR
+    # =====================================================
 
     st.divider()
 
@@ -662,7 +765,10 @@ if (
     liquidity_display = pd.DataFrame({
 
         "Ticker": liquidity["Ticker"],
-        "Price": liquidity["Price"].map(format_price),
+
+        "Price": liquidity["Price"].map(
+            format_price
+        ),
 
         "Latest Volume": liquidity["Volume"].map(
             format_volume
@@ -688,10 +794,9 @@ if (
         hide_index=True
     )
 
-
-    # ==============================
-    # 2. PERFORMANCE MONITOR
-    # ==============================
+    # =====================================================
+    # 11. PERFORMANCE MONITOR
+    # =====================================================
 
     st.divider()
 
@@ -776,10 +881,9 @@ if (
         hide_index=True
     )
 
-
-    # ==============================
-    # 3. MARKET FORECAST
-    # ==============================
+    # =====================================================
+    # 12. MARKET FORECAST
+    # =====================================================
 
     st.divider()
 
@@ -789,8 +893,8 @@ if (
     )
 
     st.caption(
-        "Comparison between Wall Street analyst consensus "
-        "and the Beunta AI internal momentum model."
+        "Comparison between Yahoo Finance analyst consensus "
+        "and the Beunta internal momentum model."
     )
 
     forecast_data = (
@@ -813,9 +917,9 @@ if (
 
     else:
 
-        # ==============================
-        # YAHOO FINANCE / WALL STREET
-        # ==============================
+        # =================================================
+        # YAHOO FINANCE / WALL STREET ANALYST
+        # =================================================
 
         st.subheader(
             "🌎 Yahoo Finance / Wall Street Analyst"
@@ -834,7 +938,8 @@ if (
         ):
 
             analyst = get_analyst_benchmark(
-                row["Ticker"]
+                row["Ticker"],
+                float(row["Price"])
             )
 
             analyst_rows.append({
@@ -878,7 +983,6 @@ if (
                     if analyst["Target Low"] is not None
                     else np.nan
                 )
-
             })
 
             progress.progress(
@@ -898,15 +1002,13 @@ if (
         )
 
         st.caption(
-            "Analyst price targets are generally 12-month estimates. "
-            "Coverage and availability vary by ticker. "
-            "N/A means Yahoo Finance did not provide the data."
+            "Analyst targets are estimates, generally for the next 12 months. "
+            "Coverage varies by ticker. N/A means data is unavailable."
         )
 
-
-        # ==============================
-        # BEUNTA AI PREDICTION MODEL
-        # ==============================
+        # =================================================
+        # BEUNTA AI MODEL
+        # =================================================
 
         st.divider()
 
@@ -915,7 +1017,8 @@ if (
         )
 
         st.caption(
-            "Internal projections based on historical momentum and technical indicators."
+            "Internal projections based on historical momentum "
+            "and technical indicators."
         )
 
         model_display = pd.DataFrame({
@@ -955,7 +1058,6 @@ if (
             "RSI": forecast_data["RSI"].map(
                 lambda x: f"{x:.2f}"
             )
-
         })
 
         st.dataframe(
@@ -965,16 +1067,12 @@ if (
         )
 
         st.caption(
-            "Important: Beunta projections are historical momentum extrapolations, "
-            "not trained AI predictions or guaranteed future returns. "
-            "Confidence is a technical-condition score, "
+            "Important: Beunta projections are historical momentum "
+            "extrapolations, not trained AI predictions or guaranteed "
+            "future returns. Confidence is a technical-condition score, "
             "not a statistically calibrated probability."
         )
 
-
-# ==============================
-# INITIAL STATE
-# ==============================
 
 elif data is None:
 
@@ -992,9 +1090,9 @@ elif scanned_market != market:
     )
 
 
-# ==============================
-# FOOTER
-# ==============================
+# =========================================================
+# 13. FOOTER
+# =========================================================
 
 st.divider()
 
