@@ -182,24 +182,23 @@ def load_price_history(ticker):
         return None
 
 
+
+
 # ==============================
 # BEUNTA MARKET AI HEADER
 # ==============================
 
 st.markdown("""
 <style>
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 .beunta-header {
-    width: 100%;
     text-align: center;
     padding: 30px 10px 25px;
     font-family: 'Inter', sans-serif;
 }
 
 .beunta-title {
-    font-family: 'Inter', sans-serif;
     font-size: 42px;
     font-weight: 800;
     letter-spacing: -1.5px;
@@ -208,14 +207,12 @@ st.markdown("""
 }
 
 .beunta-subtitle {
-    font-family: 'Inter', sans-serif;
     font-size: 19px;
     font-weight: 600;
     margin-bottom: 8px;
 }
 
 .beunta-description {
-    font-family: 'Inter', sans-serif;
     font-size: 14px;
     font-weight: 400;
     opacity: 0.7;
@@ -228,69 +225,38 @@ st.markdown("""
 
 .chart-line {
     display: inline-block;
-    font-size: 42px;
     animation: marketMove 2s ease-in-out infinite alternate;
 }
 
 @keyframes blink {
-    0%, 45%, 48%, 100% {
-        transform: scaleY(1);
-    }
-    46%, 47% {
-        transform: scaleY(0.08);
-    }
+    0%, 45%, 48%, 100% { transform: scaleY(1); }
+    46%, 47% { transform: scaleY(0.08); }
 }
 
 @keyframes marketMove {
-    from {
-        transform: translateY(5px);
-    }
-    to {
-        transform: translateY(-5px);
-    }
+    from { transform: translateY(5px); }
+    to { transform: translateY(-5px); }
 }
 
 @media (max-width: 768px) {
-
-    .beunta-header {
-        padding: 20px 5px;
-    }
-
-    .beunta-title {
-        font-size: 30px;
-    }
-
-    .chart-line {
-        font-size: 30px;
-    }
-
-    .beunta-subtitle {
-        font-size: 16px;
-    }
-
-    .beunta-description {
-        font-size: 12px;
-    }
+    .beunta-title { font-size: 30px; }
+    .beunta-subtitle { font-size: 16px; }
+    .beunta-description { font-size: 12px; }
 }
-
 </style>
 
 <div class="beunta-header">
-
     <div class="beunta-title">
         <span class="chart-line">📈</span>
         Beunta Market AI
         <span class="eyes">👀</span>
     </div>
-
     <div class="beunta-subtitle">
         Intelligent Investment Analysis
     </div>
-
     <div class="beunta-description">
         AI-Powered Stock & ETF Investment Analysis
     </div>
-
 </div>
 """, unsafe_allow_html=True)
 
