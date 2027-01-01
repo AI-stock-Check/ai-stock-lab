@@ -418,20 +418,6 @@ with col_btn3:
     if st.button("⚡ Open Trading Explorer", use_container_width=True):
         st.switch_page("pages/5_Trading_Explorer.py")
 
-
-
-
-with col_trading:
-
-    st.subheader("⚡ Trading Explorer")
-
-    if st.button(
-        "⚡ Open Trading Explorer",
-        use_container_width=True
-    ):
-        st.switch_page("pages/5_Trading_Explorer.py")
-
-
 # ==============================
 # FOOTER
 # ==============================
