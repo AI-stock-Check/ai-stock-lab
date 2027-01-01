@@ -2064,31 +2064,49 @@ completed_count = len(st.session_state.completed_lessons)
 
 progress = completed_count / total_lessons if total_lessons else 0
 
+# =========================================================
+# LEARNING PROGRESS DESIGN
+# =========================================================
+
 st.markdown("""
 <style>
+
+/* Progress Header */
 .progress-header {
-    font-size: 18px;
-    font-weight: 750;
-    margin: 0 0 8px 0;
+    font-size: 22px;
+    font-weight: 800;
+    text-align: center;
+    margin-top: -25px;
+    margin-bottom: 14px;
 }
 
+/* Metric Container */
 div[data-testid="stMetric"] {
     padding: 5px 10px;
+    text-align: center;
 }
 
+/* Metric Labels */
 div[data-testid="stMetricLabel"] {
-    font-size: 12px;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    justify-content: center;
 }
 
+/* Metric Values */
 div[data-testid="stMetricValue"] {
-    font-size: 22px;
+    font-size: 30px !important;
+    font-weight: 800 !important;
+    justify-content: center;
 }
 
+/* Progress Bar */
 div[data-testid="stProgressBar"] {
-    margin-top: -8px;
-    margin-bottom: 8px;
+    margin-top: -5px;
+    margin-bottom: 5px;
 }
 
+/* Academy Section */
 .academy-section-title {
     font-size: 20px;
     font-weight: 800;
@@ -2105,22 +2123,44 @@ div[data-testid="stProgressBar"] {
 </style>
 """, unsafe_allow_html=True)
 
+# =========================================================
+# PROGRESS TITLE
+# =========================================================
+
 st.markdown(
     '<div class="progress-header">🎯 Your Learning Progress</div>',
     unsafe_allow_html=True
 )
 
+# =========================================================
+# PROGRESS METRICS
+# =========================================================
+
 col1, col2, col3 = st.columns(3)
 
 with col1:
-    st.metric("Modules", len(COURSES))
+    st.metric(
+        label="Modules",
+        value=len(COURSES)
+    )
 
 with col2:
-    st.metric("Completed", f"{completed_count}/{total_lessons}")
+    st.metric(
+        label="Completed",
+        value=f"{completed_count}/{total_lessons}"
+    )
 
 with col3:
-    st.metric("Completion", f"{progress * 100:.0f}%")
+    st.metric(
+        label="Completion",
+        value=f"{progress * 100:.0f}%"
+    )
 
+# =========================================================
+# PROGRESS BAR
+# =========================================================
+
+st.progress(progress)
 
 
 # =========================================================
