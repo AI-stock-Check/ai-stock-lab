@@ -151,7 +151,7 @@ with col_instrument:
     )
 
     ticker = st.selectbox(
-        "Search or select Ticker",
+        "Select Ticker",
         options=[""] + available_tickers,
         index=0,
         placeholder="Search ticker: NVDA, VOO, BBCA.JK",
