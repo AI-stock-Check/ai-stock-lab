@@ -24,13 +24,13 @@ st.markdown("""
 <style>
 
 .block-container {
-    padding-top: 2rem;
+    padding-top: 1.5rem;
     padding-bottom: 2rem;
 }
 
 .main-header {
     text-align: center;
-    padding: 15px 0 25px;
+    padding: 10px 0 20px;
 }
 
 .main-title {
@@ -47,31 +47,7 @@ st.markdown("""
 .section-title {
     font-size: 21px;
     font-weight: 750;
-    margin: 15px 0;
-}
-
-.scanner-card {
-    border: 1px solid rgba(128,128,128,0.25);
-    border-radius: 12px;
-    padding: 18px;
-    min-height: 125px;
-    margin-bottom: 10px;
-}
-
-.scanner-card h3 {
-    margin: 0 0 8px 0;
-    font-size: 17px;
-}
-
-.scanner-card p {
-    margin: 0;
-    font-size: 13px;
-    opacity: 0.65;
-}
-
-.card-icon {
-    font-size: 25px;
-    margin-bottom: 8px;
+    margin: 12px 0;
 }
 
 </style>
@@ -98,10 +74,10 @@ st.divider()
 
 
 # ==============================
-# MARKET & INSTRUMENT SELECTION
+# MARKET SELECTION
 # ==============================
 
-col_market, col_instrument = st.columns([1, 1])
+col_market, col_info = st.columns([1, 1])
 
 with col_market:
 
@@ -120,388 +96,617 @@ with col_market:
         key="trading_market"
     )
 
-    if market == "US Stocks":
 
-        available_tickers = st.session_state.get(
-            "us_stocks_database", []
-        )
+if market == "US Stocks":
 
-    elif market == "US ETFs":
+    available_tickers = st.session_state.get(
+        "us_stocks_database", []
+    )
 
-        available_tickers = st.session_state.get(
-            "us_etfs_database", []
-        )
+elif market == "US ETFs":
 
-    else:
+    available_tickers = st.session_state.get(
+        "us_etfs_database", []
+    )
 
-        available_tickers = st.session_state.get(
-            "indo_stocks_database", []
-        )
+else:
 
-    st.caption(
-        f"Available instruments: {len(available_tickers):,} tickers"
+    available_tickers = st.session_state.get(
+        "indo_stocks_database", []
     )
 
 
-with col_instrument:
+with col_info:
 
     st.markdown(
-        '<div class="section-title">🔎 Ticker Search</div>',
+        '<div class="section-title">📊 Market Information</div>',
         unsafe_allow_html=True
     )
 
-    ticker = st.selectbox(
-        "Select Ticker",
-        options=[""] + available_tickers,
-        index=0,
-        placeholder="Search ticker: NVDA, VOO, BBCA.JK",
-        key="trading_ticker"
+    st.metric(
+        "Available Instruments",
+        f"{len(available_tickers):,}"
     )
 
-
-if ticker:
-
-    st.session_state["trading_selected_ticker"] = ticker
-    st.session_state["trading_selected_market"] = market
-
-    st.caption(
-        f"Selected: {ticker} | {market}"
-    )
-
-# ==============================
-# TECHNICAL ANALYSIS
-# ==============================
-
-st.markdown(
-    "<div style='margin-top:-15px;'></div>",
-    unsafe_allow_html=True
-)
-@st.cache_data(ttl=900)
-def load_trading_data(symbol):
-
-    try:
-
-        data = yf.download(
-            symbol,
-            period="6mo",
-            interval="1d",
-            auto_adjust=True,
-            progress=False
-        )
-
-        if data.empty:
-            return None
-
-        if isinstance(data.columns, pd.MultiIndex):
-            data.columns = data.columns.get_level_values(0)
-
-        data = data.dropna(subset=["Close"])
-
-        if len(data) < 50:
-            return None
-
-        return data
-
-    except Exception:
-        return None
-
-
-def calculate_indicators(data):
-
-    df = data.copy()
-
-    close = df["Close"]
-
-    df["MA20"] = close.rolling(20).mean()
-    df["MA50"] = close.rolling(50).mean()
-
-    delta = close.diff()
-
-    gain = delta.clip(lower=0)
-    loss = -delta.clip(upper=0)
-
-    avg_gain = gain.ewm(
-        alpha=1/14,
-        min_periods=14,
-        adjust=False
-    ).mean()
-
-    avg_loss = loss.ewm(
-        alpha=1/14,
-        min_periods=14,
-        adjust=False
-    ).mean()
-
-    rs = avg_gain / avg_loss.replace(0, np.nan)
-
-    df["RSI"] = 100 - (100 / (1 + rs))
-
-    df.loc[
-        (avg_loss == 0) & (avg_gain > 0),
-        "RSI"
-    ] = 100
-
-    df.loc[
-        (avg_loss == 0) & (avg_gain == 0),
-        "RSI"
-    ] = 50
-
-    df["Resistance20"] = (
-        close.shift(1).rolling(20).max()
-    )
-
-    df["Support20"] = (
-        close.shift(1).rolling(20).min()
-    )
-
-    return df.dropna(
-        subset=[
-            "MA20",
-            "MA50",
-            "RSI",
-            "Resistance20",
-            "Support20"
-        ]
-    )
-
-
-# ==============================
-# TRADING SIGNAL CLASSIFICATION
-# ==============================
-
-def classify_market_signal(row):
-
-    price = float(row["Close"])
-    ma20 = float(row["MA20"])
-    ma50 = float(row["MA50"])
-    rsi = float(row["RSI"])
-    resistance = float(row["Resistance20"])
-
-    distance = (
-        (resistance - price) / resistance * 100
-        if resistance > 0 else np.nan
-    )
-
-    if rsi < 30:
-
-        return (
-            "OVERSOLD",
-            "Harga menunjukkan kondisi jenuh jual.",
-            distance
-        )
-
-    if (
-        price <= resistance
-        and distance <= 3
-        and price > ma20
-    ):
-
-        return (
-            "NEAR BREAKOUT",
-            "Harga mendekati resistance 20 hari.",
-            distance
-        )
-
-    if (
-        price > ma20
-        and ma20 > ma50
-        and 50 <= rsi <= 70
-    ):
-
-        return (
-            "BULLISH MOMENTUM",
-            "Harga di atas MA20 dan MA50 dengan momentum positif.",
-            distance
-        )
-
-    if (
-        price < ma20
-        and ma20 < ma50
-        and rsi < 50
-    ):
-
-        return (
-            "BEARISH MOMENTUM",
-            "Harga di bawah MA20 dan MA50 dengan momentum negatif.",
-            distance
-        )
-
-    return (
-        "WAIT / NEUTRAL",
-        "Belum ada kondisi teknikal yang memenuhi kategori scanner.",
-        distance
-    )
-
-
-# ==============================
-# RUN ANALYSIS
-# ==============================
 
 st.divider()
 
+
+# ==============================
+# MARKET DATA ENGINE
+# ==============================
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def download_market_data(tickers):
+
+    all_data = []
+
+    batch_size = 100
+
+    for start in range(0, len(tickers), batch_size):
+
+        batch = tickers[start:start + batch_size]
+
+        try:
+
+            raw = yf.download(
+                tickers=batch,
+                period="1y",
+                interval="1d",
+                auto_adjust=True,
+                group_by="ticker",
+                threads=True,
+                progress=False
+            )
+
+            if raw is None or raw.empty:
+                continue
+
+            if not isinstance(raw.columns, pd.MultiIndex):
+
+                if len(batch) == 1:
+
+                    symbol = batch[0]
+
+                    if "Close" in raw.columns:
+
+                        raw = pd.concat(
+                            {symbol: raw},
+                            axis=1
+                        )
+
+                    else:
+                        continue
+
+                else:
+                    continue
+
+            for symbol in batch:
+
+                try:
+
+                    if symbol in raw.columns.get_level_values(0):
+
+                        df = raw[symbol].copy()
+
+                    elif symbol in raw.columns.get_level_values(1):
+
+                        df = raw.xs(
+                            symbol,
+                            axis=1,
+                            level=1
+                        ).copy()
+
+                    else:
+                        continue
+
+                    if not {"Close", "Volume"}.issubset(df.columns):
+                        continue
+
+                    df = df[["Close", "Volume"]].dropna()
+
+                    if len(df) < 22:
+                        continue
+
+                    close = df["Close"].astype(float)
+                    volume = df["Volume"].astype(float)
+
+                    price = float(close.iloc[-1])
+
+                    if price <= 0:
+                        continue
+
+                    dollar_volume = close * volume
+
+                    avg_volume_20 = float(
+                        volume.tail(20).mean()
+                    )
+
+                    avg_dollar_volume_20 = float(
+                        dollar_volume.tail(20).mean()
+                    )
+
+                    latest_volume = float(volume.iloc[-1])
+
+                    latest_dollar_volume = float(
+                        dollar_volume.iloc[-1]
+                    )
+
+                    def period_return(days):
+
+                        if len(close) <= days:
+                            return np.nan
+
+                        previous = float(close.iloc[-days - 1])
+
+                        if previous <= 0:
+                            return np.nan
+
+                        return (
+                            price / previous - 1
+                        ) * 100
+
+                    daily = period_return(1)
+                    weekly = period_return(5)
+                    monthly = period_return(21)
+                    yearly = period_return(252)
+
+                    ma20 = float(
+                        close.tail(20).mean()
+                    )
+
+                    ma50 = (
+                        float(close.tail(50).mean())
+                        if len(close) >= 50
+                        else np.nan
+                    )
+
+                    ma200 = (
+                        float(close.tail(200).mean())
+                        if len(close) >= 200
+                        else np.nan
+                    )
+
+                    # RSI 14
+
+                    delta = close.diff()
+
+                    gain = delta.clip(lower=0)
+                    loss = -delta.clip(upper=0)
+
+                    avg_gain = gain.ewm(
+                        alpha=1 / 14,
+                        min_periods=14,
+                        adjust=False
+                    ).mean()
+
+                    avg_loss = loss.ewm(
+                        alpha=1 / 14,
+                        min_periods=14,
+                        adjust=False
+                    ).mean()
+
+                    rs = (
+                        avg_gain /
+                        avg_loss.replace(0, np.nan)
+                    )
+
+                    rsi_series = 100 - (
+                        100 / (1 + rs)
+                    )
+
+                    if (
+                        avg_loss.iloc[-1] == 0
+                        and avg_gain.iloc[-1] > 0
+                    ):
+                        rsi = 100.0
+
+                    elif (
+                        avg_loss.iloc[-1] == 0
+                        and avg_gain.iloc[-1] == 0
+                    ):
+                        rsi = 50.0
+
+                    else:
+                        rsi = float(rsi_series.iloc[-1])
+
+                    # FORECAST SCORE
+
+                    ret_3m = period_return(63)
+                    ret_6m = period_return(126)
+
+                    if np.isnan(ret_3m):
+                        ret_3m = monthly
+
+                    if np.isnan(ret_6m):
+                        ret_6m = ret_3m
+
+                    forecast_score = (
+                        monthly * 0.40
+                        + ret_3m * 0.35
+                        + ret_6m * 0.25
+                    )
+
+                    if price > ma20:
+                        forecast_score += 5
+
+                    if not np.isnan(ma50) and ma20 > ma50:
+                        forecast_score += 5
+
+                    if (
+                        not np.isnan(ma200)
+                        and price > ma200
+                    ):
+                        forecast_score += 5
+
+                    if 45 <= rsi <= 70:
+                        forecast_score += 5
+
+                    bullish_conditions = sum([
+                        price > ma20,
+                        not np.isnan(ma50) and ma20 > ma50,
+                        not np.isnan(ma200) and price > ma200,
+                        45 <= rsi <= 70,
+                        monthly > 0
+                    ])
+
+                    confidence = bullish_conditions * 20
+
+                    if bullish_conditions >= 4:
+                        forecast = "BULLISH"
+
+                    elif bullish_conditions == 3:
+                        forecast = "NEUTRAL"
+
+                    else:
+                        forecast = "BEARISH"
+
+                    all_data.append({
+
+                        "Ticker": symbol,
+                        "Price": price,
+
+                        "Volume": latest_volume,
+                        "Dollar Volume": latest_dollar_volume,
+
+                        "Avg Volume 20D": avg_volume_20,
+                        "Avg Dollar Volume 20D": avg_dollar_volume_20,
+
+                        "Daily": daily,
+                        "Weekly": weekly,
+                        "Monthly": monthly,
+                        "Yearly": yearly,
+
+                        "RSI": rsi,
+                        "MA20": ma20,
+                        "MA50": ma50,
+
+                        "Forecast": forecast,
+                        "Forecast Score": forecast_score,
+                        "Confidence": confidence
+
+                    })
+
+                except Exception:
+                    continue
+
+        except Exception:
+            continue
+
+    return pd.DataFrame(all_data)
+
+
+# ==============================
+# DISPLAY FORMATTERS
+# ==============================
+
+def format_price(value):
+
+    if pd.isna(value):
+        return "N/A"
+
+    return f"{value:,.2f}"
+
+
+def format_volume(value):
+
+    if pd.isna(value):
+        return "N/A"
+
+    return f"{value:,.0f}"
+
+
+def format_money(value):
+
+    if pd.isna(value):
+        return "N/A"
+
+    return f"${value:,.0f}"
+
+
+def format_percent(value):
+
+    if pd.isna(value):
+        return "N/A"
+
+    return f"{value:+.2f}%"
+
+
+# ==============================
+# RUN MARKET SCAN
+# ==============================
+
 st.markdown(
-    '<div class="section-title">📈 Technical Analysis</div>',
+    '<div class="section-title">🔍 Market Scanner</div>',
     unsafe_allow_html=True
 )
 
-if ticker:
+if not available_tickers:
+
+    st.warning(
+        "No tickers found in the selected market database."
+    )
+
+else:
 
     if st.button(
-        "🚀 Run Technical Analysis",
+        "🚀 Run Market Analysis",
         type="primary",
         use_container_width=True
     ):
 
-        with st.spinner(f"Analyzing {ticker}..."):
+        with st.spinner(
+            f"Scanning {len(available_tickers):,} tickers in {market}..."
+        ):
 
-            raw_data = load_trading_data(ticker)
+            market_data = download_market_data(
+                tuple(available_tickers)
+            )
 
-            if raw_data is None:
+            if market_data.empty:
 
                 st.error(
-                    "Price data unavailable or insufficient."
+                    "Unable to retrieve market data. "
+                    "Please try again later."
                 )
 
             else:
 
-                analysis = calculate_indicators(raw_data)
+                st.session_state["trading_market_data"] = (
+                    market_data
+                )
 
-                if analysis.empty:
+                st.session_state["trading_market_scanned"] = market
 
-                    st.error(
-                        "Insufficient data for technical analysis."
-                    )
-
-                else:
-
-                    latest = analysis.iloc[-1]
-
-                    signal, explanation, distance = (
-                        classify_market_signal(latest)
-                    )
-
-                    st.session_state["trading_scan_result"] = {
-                        "ticker": ticker,
-                        "market": market,
-                        "signal": signal,
-                        "explanation": explanation,
-                        "price": float(latest["Close"]),
-                        "rsi": float(latest["RSI"]),
-                        "ma20": float(latest["MA20"]),
-                        "ma50": float(latest["MA50"]),
-                        "resistance": float(latest["Resistance20"]),
-                        "support": float(latest["Support20"]),
-                        "distance": distance,
-                        "date": str(analysis.index[-1].date())
-                    }
+                st.success(
+                    f"Successfully analyzed "
+                    f"{len(market_data):,} tickers."
+                )
 
 
 # ==============================
-# ANALYSIS RESULTS
+# LOAD SCAN RESULTS
 # ==============================
 
-result = st.session_state.get(
-    "trading_scan_result"
+data = st.session_state.get(
+    "trading_market_data"
 )
 
-if result:
+scanned_market = st.session_state.get(
+    "trading_market_scanned"
+)
 
-    if (
-        result["ticker"] == ticker
-        and result["market"] == market
-    ):
+if (
+    data is not None
+    and not data.empty
+    and scanned_market == market
+):
 
-        st.divider()
+    st.caption(
+        f"Market: {market} | "
+        f"Analyzed instruments: {len(data):,}"
+    )
 
-        st.subheader("📊 Analysis Results")
+    # ==============================
+    # 1. LIQUIDITY MONITOR
+    # ==============================
 
-        signal = result["signal"]
+    st.divider()
 
-        if signal == "BULLISH MOMENTUM":
-            st.success(f"🟢 {signal}")
+    st.markdown(
+        '<div class="section-title">💧 1. Liquidity Monitor</div>',
+        unsafe_allow_html=True
+    )
 
-        elif signal == "BEARISH MOMENTUM":
-            st.error(f"🔴 {signal}")
+    st.caption(
+        "Top 20 most liquid tickers based on average Dollar Volume (20D)."
+    )
 
-        elif signal == "OVERSOLD":
-            st.warning(f"🟠 {signal}")
+    liquidity = (
+        data.sort_values(
+            "Avg Dollar Volume 20D",
+            ascending=False
+        )
+        .head(20)
+        .copy()
+    )
 
-        elif signal == "NEAR BREAKOUT":
-            st.info(f"🔵 {signal}")
+    liquidity_display = pd.DataFrame({
 
-        else:
-            st.warning(f"⚪ {signal}")
+        "Ticker": liquidity["Ticker"],
+        "Price": liquidity["Price"].map(format_price),
+        "Latest Volume": liquidity["Volume"].map(format_volume),
+        "Dollar Volume": liquidity["Dollar Volume"].map(format_money),
+        "Avg Volume 20D": liquidity["Avg Volume 20D"].map(format_volume),
+        "Avg Dollar Volume 20D": liquidity["Avg Dollar Volume 20D"].map(format_money)
 
-        st.write(result["explanation"])
+    })
 
-        st.caption(
-            f"Ticker: {result['ticker']} | "
-            f"Market: {result['market']} | "
-            f"Last update: {result['date']}"
+    st.dataframe(
+        liquidity_display,
+        use_container_width=True,
+        hide_index=True
+    )
+
+
+    # ==============================
+    # 2. PERFORMANCE MONITOR
+    # ==============================
+
+    st.divider()
+
+    st.markdown(
+        '<div class="section-title">📊 2. Performance Monitor</div>',
+        unsafe_allow_html=True
+    )
+
+    col_period, col_type = st.columns(2)
+
+    with col_period:
+
+        selected_period = st.selectbox(
+            "Select Performance Period",
+            [
+                "Daily",
+                "Weekly",
+                "Monthly",
+                "Yearly"
+            ],
+            key="trading_performance_period"
         )
 
-        st.subheader("💵 Price Information")
+    with col_type:
 
-        st.metric(
-            "Latest Price",
-            f"{result['price']:,.2f}"
+        performance_type = st.selectbox(
+            "Select Performance Category",
+            [
+                "Top Gainers",
+                "Top Losers"
+            ],
+            key="trading_performance_type"
         )
 
-        st.subheader("📈 Technical Indicators")
+    if performance_type == "Top Gainers":
 
-        col1, col2, col3 = st.columns(3)
-
-        col1.metric("RSI (14)", f"{result['rsi']:.2f}")
-        col2.metric("MA20", f"{result['ma20']:,.2f}")
-        col3.metric("MA50", f"{result['ma50']:,.2f}")
-
-        st.subheader("🎯 Support & Resistance")
-
-        col1, col2, col3 = st.columns(3)
-
-        col1.metric(
-            "Resistance 20D",
-            f"{result['resistance']:,.2f}"
-        )
-
-        col2.metric(
-            "Support 20D",
-            f"{result['support']:,.2f}"
-        )
-
-        col3.metric(
-            "Distance to Resistance",
-            (
-                f"{result['distance']:.2f}%"
-                if not np.isnan(result["distance"])
-                else "N/A"
+        performance = (
+            data.sort_values(
+                selected_period,
+                ascending=False
             )
+            .head(20)
+            .copy()
         )
+
+    else:
+
+        performance = (
+            data.sort_values(
+                selected_period,
+                ascending=True
+            )
+            .head(20)
+            .copy()
+        )
+
+    performance_display = pd.DataFrame({
+
+        "Ticker": performance["Ticker"],
+        "Price": performance["Price"].map(format_price),
+        f"{selected_period} Change": performance[selected_period].map(format_percent),
+        "Volume": performance["Volume"].map(format_volume)
+
+    })
+
+    st.dataframe(
+        performance_display,
+        use_container_width=True,
+        hide_index=True
+    )
+
+
+    # ==============================
+    # 3. MARKET FORECAST
+    # ==============================
+
+    st.divider()
+
+    st.markdown(
+        '<div class="section-title">🔮 3. Market Forecast</div>',
+        unsafe_allow_html=True
+    )
+
+    st.caption(
+        "Top 20 tickers ranked by historical momentum and technical trend score."
+    )
+
+    forecast_data = (
+        data[data["Forecast"] == "BULLISH"]
+        .sort_values(
+            "Forecast Score",
+            ascending=False
+        )
+        .head(20)
+        .copy()
+    )
+
+    if forecast_data.empty:
+
+        st.warning(
+            "No bullish opportunities were identified in this scan."
+        )
+
+    else:
+
+        forecast_display = pd.DataFrame({
+
+            "Ticker": forecast_data["Ticker"],
+            "Price": forecast_data["Price"].map(format_price),
+            "Forecast": forecast_data["Forecast"],
+            "Confidence": forecast_data["Confidence"].map(
+                lambda x: f"{x:.0f}%"
+            ),
+            "Forecast Score": forecast_data["Forecast Score"].map(
+                lambda x: f"{x:.2f}"
+            ),
+            "Monthly Return": forecast_data["Monthly"].map(format_percent),
+            "Yearly Return": forecast_data["Yearly"].map(format_percent),
+            "RSI": forecast_data["RSI"].map(
+                lambda x: f"{x:.2f}"
+            )
+
+        })
+
+        st.dataframe(
+            forecast_display,
+            use_container_width=True,
+            hide_index=True
+        )
+
+    st.caption(
+        "Forecast is a model-based technical estimate, not a guaranteed prediction. "
+        "Confidence represents the number of bullish conditions met."
+    )
 
 
 # ==============================
-# NEXT DEVELOPMENT
+# INITIAL STATE
+# ==============================
+
+elif data is None:
+
+    st.info(
+        "Select a market and click **Run Market Analysis** "
+        "to generate the three market monitoring tables."
+    )
+
+
+# ==============================
+# FOOTER
 # ==============================
 
 st.divider()
 
-st.markdown(
-    '<div class="section-title">🚀 Next Development</div>',
-    unsafe_allow_html=True
+st.caption(
+    "Beunta Market AI | Trading Explorer | "
+    "Market data powered by Yahoo Finance"
 )
-
-col1, col2 = st.columns(2)
-
-with col1:
-
-    st.info(
-        "📊 Trading Signal\n\n"
-        "BUY / SELL / WAIT"
-    )
-
-with col2:
-
-    st.info(
-        "🛡️ Risk Management\n\n"
-        "Entry Price / Stop Loss / Take Profit / Risk-Reward"
-    )
