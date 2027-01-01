@@ -809,7 +809,7 @@ def etf_market_strategy_score(info, history):
 
     close = get_close_series(history)
 
-    if close.empty or len(close) < 50:
+    if close is none or len(close) < 50:
         return None
 
     current_price = safe_float(
@@ -881,6 +881,814 @@ def etf_market_strategy_score(info, history):
 
     return score
 
+# =========================================================
+# 12.5. SCORING DETAILS
+# Penjelasan faktor tanpa mengubah rumus scoring utama
+# =========================================================
+
+def detail_row(factor, actual_value, score, explanation=""):
+
+    return {
+        "Factor": factor,
+        "Actual Value": actual_value,
+        "Score": score,
+        "Explanation": explanation
+    }
+
+
+def display_value(value, suffix=""):
+
+    value = safe_float(value)
+
+    if value is None:
+        return "N/A"
+
+    return f"{value:.2f}{suffix}"
+
+
+def detail_average(rows):
+
+    valid_scores = [
+        row["Score"]
+        for row in rows
+        if safe_float(row.get("Score")) is not None
+    ]
+
+    return average_score(valid_scores)
+
+
+# =========================================================
+# FUNDAMENTAL DETAILS
+# =========================================================
+
+def fundamental_details(info):
+
+    rows = []
+
+    factors = [
+        ("ROE", "returnOnEquity", "%"),
+        ("Profit Margin", "profitMargins", "%"),
+        ("Revenue Growth", "revenueGrowth", "%"),
+        ("Earnings Growth", "earningsGrowth", "%"),
+        ("Debt to Equity", "debtToEquity", ""),
+        ("Current Ratio", "currentRatio", "")
+    ]
+
+    for name, key, suffix in factors:
+
+        value = safe_float(info.get(key))
+        score = None
+
+        if value is not None:
+
+            if name == "ROE":
+
+                value *= 100
+
+                if value >= 20:
+                    score = 100
+                elif value >= 15:
+                    score = 80
+                elif value >= 10:
+                    score = 60
+                elif value >= 5:
+                    score = 40
+                else:
+                    score = 20
+
+            elif name == "Profit Margin":
+
+                value *= 100
+
+                if value >= 20:
+                    score = 100
+                elif value >= 10:
+                    score = 80
+                elif value >= 5:
+                    score = 60
+                elif value >= 0:
+                    score = 40
+                else:
+                    score = 20
+
+            elif name in ["Revenue Growth", "Earnings Growth"]:
+
+                value *= 100
+
+                if value >= 20:
+                    score = 100
+                elif value >= 10:
+                    score = 80
+                elif value >= 5:
+                    score = 60
+                elif value >= 0:
+                    score = 40
+                else:
+                    score = 20
+
+            elif name == "Debt to Equity":
+
+                if value <= 30:
+                    score = 100
+                elif value <= 60:
+                    score = 80
+                elif value <= 100:
+                    score = 60
+                elif value <= 150:
+                    score = 40
+                else:
+                    score = 20
+
+            elif name == "Current Ratio":
+
+                if value >= 2:
+                    score = 100
+                elif value >= 1.5:
+                    score = 80
+                elif value >= 1:
+                    score = 60
+                elif value >= 0.75:
+                    score = 40
+                else:
+                    score = 20
+
+        rows.append(
+            detail_row(
+                name,
+                display_value(
+                    value,
+                    "%" if suffix == "%" else ""
+                ),
+                score
+            )
+        )
+
+    return rows
+
+
+# =========================================================
+# VALUATION DETAILS
+# =========================================================
+
+def valuation_details(info):
+
+    rows = []
+
+    pe = safe_float(
+        info.get("forwardPE") or info.get("trailingPE")
+    )
+
+    if pe is not None and pe > 0:
+
+        if pe <= 15:
+            score = 100
+        elif pe <= 20:
+            score = 80
+        elif pe <= 25:
+            score = 60
+        elif pe <= 30:
+            score = 40
+        else:
+            score = 20
+
+    else:
+        score = None
+
+    rows.append(detail_row("P/E Ratio", display_value(pe), score))
+
+    pb = safe_float(info.get("priceToBook"))
+
+    if pb is not None and pb > 0:
+
+        if pb <= 1:
+            score = 100
+        elif pb <= 2:
+            score = 80
+        elif pb <= 3:
+            score = 60
+        elif pb <= 5:
+            score = 40
+        else:
+            score = 20
+
+    else:
+        score = None
+
+    rows.append(detail_row("Price to Book", display_value(pb), score))
+
+    ps = safe_float(
+        info.get("priceToSalesTrailing12Months")
+    )
+
+    if ps is not None and ps > 0:
+
+        if ps <= 2:
+            score = 100
+        elif ps <= 4:
+            score = 80
+        elif ps <= 6:
+            score = 60
+        elif ps <= 10:
+            score = 40
+        else:
+            score = 20
+
+    else:
+        score = None
+
+    rows.append(detail_row("Price to Sales", display_value(ps), score))
+
+    return rows
+
+
+# =========================================================
+# TECHNICAL DETAILS
+# =========================================================
+
+def technical_details(history):
+
+    rows = []
+    close = get_close_series(history)
+
+    if close is None or len(close) < 50:
+        return rows
+
+    current = safe_float(close.iloc[-1])
+    ma20 = safe_float(close.rolling(20).mean().iloc[-1])
+    ma50 = safe_float(close.rolling(50).mean().iloc[-1])
+
+    if current is not None and ma20 is not None:
+
+        score = 100 if current > ma20 else 30
+
+        rows.append(detail_row(
+            "Price vs MA20",
+            display_value(current),
+            score,
+            "Harga di atas MA20 lebih positif."
+        ))
+
+    if current is not None and ma50 is not None:
+
+        score = 100 if current > ma50 else 30
+
+        rows.append(detail_row(
+            "Price vs MA50",
+            display_value(current),
+            score,
+            "Harga di atas MA50 lebih positif."
+        ))
+
+    if ma20 is not None and ma50 is not None:
+
+        score = 100 if ma20 > ma50 else 40
+
+        rows.append(detail_row(
+            "MA20 vs MA50",
+            f"MA20: {ma20:.2f} | MA50: {ma50:.2f}",
+            score,
+            "MA20 di atas MA50 menunjukkan tren lebih positif."
+        ))
+
+    delta = close.diff()
+    gain = delta.clip(lower=0).rolling(14).mean()
+    loss = -delta.clip(upper=0).rolling(14).mean()
+
+    avg_gain = gain.iloc[-1]
+    avg_loss = loss.iloc[-1]
+
+    if pd.notna(avg_gain) and pd.notna(avg_loss):
+
+        if avg_loss == 0:
+            rsi = 50 if avg_gain == 0 else 100
+        else:
+            rs = avg_gain / avg_loss
+            rsi = 100 - (100 / (1 + rs))
+
+        if rsi < 30:
+            score = 50
+        elif rsi <= 50:
+            score = 85
+        elif rsi <= 65:
+            score = 100
+        elif rsi <= 70:
+            score = 75
+        else:
+            score = 30
+
+        rows.append(detail_row(
+            "RSI (14)",
+            display_value(rsi),
+            score
+        ))
+
+    return rows
+
+
+# =========================================================
+# ANALYST SENTIMENT DETAILS
+# =========================================================
+
+def analyst_details(info):
+
+    recommendation_mean = safe_float(
+        info.get("recommendationMean")
+    )
+
+    if recommendation_mean is not None:
+
+        if recommendation_mean <= 1.5:
+            score = 100
+        elif recommendation_mean <= 2.0:
+            score = 80
+        elif recommendation_mean <= 3.0:
+            score = 60
+        elif recommendation_mean <= 4.0:
+            score = 40
+        else:
+            score = 20
+
+        return [
+            detail_row(
+                "Analyst Recommendation Mean",
+                display_value(recommendation_mean),
+                score,
+                "1 = Strong Buy, 5 = Strong Sell."
+            )
+        ]
+
+    recommendation = str(
+        info.get("recommendationKey", "")
+    ).lower().replace(" ", "_")
+
+    labels = {
+        "strong_buy": 100,
+        "buy": 80,
+        "hold": 60,
+        "underperform": 40,
+        "sell": 20,
+        "strong_sell": 0
+    }
+
+    score = labels.get(recommendation)
+
+    return [
+        detail_row(
+            "Analyst Recommendation",
+            recommendation or "N/A",
+            score
+        )
+    ]
+
+
+# =========================================================
+# RISK ASSESSMENT DETAILS
+# =========================================================
+
+def risk_assessment_details(info, history):
+
+    rows = []
+    close = get_close_series(history)
+
+    if close is None or len(close) < 30:
+        return rows
+
+    current_price = safe_float(close.iloc[-1])
+
+    if current_price is None or current_price <= 0:
+        return rows
+
+    # 1. YTD RETURN
+
+    try:
+
+        current_year = close.index[-1].year
+
+        ytd_data = close[
+            close.index.year == current_year
+        ]
+
+        previous_year_data = close[
+            close.index.year < current_year
+        ]
+
+        if not ytd_data.empty:
+
+            if not previous_year_data.empty:
+                reference_price = safe_float(
+                    previous_year_data.iloc[-1]
+                )
+            else:
+                reference_price = safe_float(
+                    ytd_data.iloc[0]
+                )
+
+            if reference_price is not None and reference_price > 0:
+
+                ytd_return = (
+                    (current_price / reference_price) - 1
+                ) * 100
+
+                if ytd_return <= -30:
+                    score = 20
+                elif ytd_return <= -15:
+                    score = 40
+                elif ytd_return < 0:
+                    score = 60
+                elif ytd_return <= 20:
+                    score = 100
+                elif ytd_return <= 40:
+                    score = 80
+                elif ytd_return <= 70:
+                    score = 60
+                elif ytd_return <= 100:
+                    score = 40
+                else:
+                    score = 20
+
+                rows.append(detail_row(
+                    "YTD Return",
+                    display_value(ytd_return, "%"),
+                    score
+                ))
+
+    except (AttributeError, TypeError, IndexError):
+        pass
+
+    # 2. ATH DRAWDOWN
+
+    ath = safe_float(info.get("allTimeHigh"))
+    observed_high = safe_float(close.max())
+
+    possible_highs = [
+        value for value in [ath, observed_high]
+        if value is not None and value > 0
+    ]
+
+    if possible_highs:
+
+        highest_price = max(possible_highs)
+
+        drawdown = (
+            (current_price / highest_price) - 1
+        ) * 100
+
+        if drawdown >= -10:
+            score = 85
+        elif drawdown >= -20:
+            score = 80
+        elif drawdown >= -35:
+            score = 60
+        elif drawdown >= -50:
+            score = 40
+        else:
+            score = 20
+
+        rows.append(detail_row(
+            "ATH Drawdown",
+            display_value(drawdown, "%"),
+            score
+        ))
+
+    # 3. RSI
+
+    delta = close.diff()
+    gain = delta.clip(lower=0).rolling(14).mean()
+    loss = -delta.clip(upper=0).rolling(14).mean()
+
+    avg_gain = gain.iloc[-1]
+    avg_loss = loss.iloc[-1]
+
+    if pd.notna(avg_gain) and pd.notna(avg_loss):
+
+        if avg_loss == 0:
+            rsi = 50 if avg_gain == 0 else 100
+        else:
+            rs = avg_gain / avg_loss
+            rsi = 100 - (100 / (1 + rs))
+
+        if rsi < 25:
+            score = 25
+        elif rsi < 30:
+            score = 40
+        elif rsi <= 65:
+            score = 100
+        elif rsi <= 70:
+            score = 75
+        elif rsi <= 80:
+            score = 40
+        else:
+            score = 20
+
+        rows.append(detail_row(
+            "RSI (14)",
+            display_value(rsi),
+            score
+        ))
+
+    # 4. ANNUALIZED VOLATILITY
+
+    daily_returns = close.pct_change().dropna()
+
+    if len(daily_returns) >= 20:
+
+        volatility = (
+            daily_returns.tail(60).std()
+            * np.sqrt(252)
+            * 100
+        )
+
+        volatility = safe_float(volatility)
+
+        if volatility is not None:
+
+            if volatility <= 20:
+                score = 100
+            elif volatility <= 30:
+                score = 85
+            elif volatility <= 45:
+                score = 65
+            elif volatility <= 60:
+                score = 45
+            else:
+                score = 25
+
+            rows.append(detail_row(
+                "Annualized Volatility (60D)",
+                display_value(volatility, "%"),
+                score
+            ))
+
+    return rows
+
+
+# =========================================================
+# ETF QUALITY DETAILS
+# =========================================================
+
+def etf_quality_details(etf_data):
+
+    rows = []
+
+    expense = safe_float(etf_data.get("expenseRatio"))
+
+    if expense is not None and expense >= 0:
+
+        if expense <= 0.05:
+            score = 100
+        elif expense <= 0.20:
+            score = 80
+        elif expense <= 0.50:
+            score = 60
+        elif expense <= 1.00:
+            score = 40
+        else:
+            score = 20
+
+    else:
+        score = None
+
+    rows.append(detail_row(
+        "Expense Ratio",
+        display_value(expense, "%"),
+        score
+    ))
+
+    aum = safe_float(etf_data.get("totalAssets"))
+
+    if aum is not None and aum >= 0:
+
+        if aum >= 10_000_000_000:
+            score = 100
+        elif aum >= 1_000_000_000:
+            score = 80
+        elif aum >= 100_000_000:
+            score = 60
+        elif aum >= 10_000_000:
+            score = 40
+        else:
+            score = 20
+
+    else:
+        score = None
+
+    rows.append(detail_row(
+        "Assets Under Management",
+        f"${aum:,.0f}" if aum is not None else "N/A",
+        score
+    ))
+
+    return rows
+
+
+# =========================================================
+# ETF PERFORMANCE DETAILS
+# =========================================================
+
+def etf_performance_details(etf_data):
+
+    rows = []
+
+    for key, label in [
+        ("threeYearReturn", "3-Year Return"),
+        ("fiveYearReturn", "5-Year Return")
+    ]:
+
+        value = safe_float(etf_data.get(key))
+
+        if value is not None:
+
+            if value >= 0.15:
+                score = 100
+            elif value >= 0.10:
+                score = 80
+            elif value >= 0.05:
+                score = 60
+            elif value >= 0:
+                score = 40
+            else:
+                score = 20
+
+            actual = display_value(value * 100, "%")
+
+        else:
+            score = None
+            actual = "N/A"
+
+        rows.append(detail_row(label, actual, score))
+
+    beta = safe_float(etf_data.get("beta"))
+
+    if beta is not None and beta >= 0:
+
+        if beta <= 0.8:
+            score = 100
+        elif beta <= 1.0:
+            score = 80
+        elif beta <= 1.2:
+            score = 60
+        elif beta <= 1.5:
+            score = 40
+        else:
+            score = 20
+
+    else:
+        score = None
+
+    rows.append(detail_row(
+        "Beta",
+        display_value(beta),
+        score
+    ))
+
+    return rows
+
+
+# =========================================================
+# ETF PERSONAL MARKET STRATEGY DETAILS
+# =========================================================
+
+def etf_market_strategy_details(info, history):
+
+    rows = []
+    close = get_close_series(history)
+
+    if close is None or len(close) < 50:
+        return rows
+
+    current_price = safe_float(close.iloc[-1])
+    ath = safe_float(info.get("allTimeHigh"))
+
+    if current_price is None or ath is None or ath <= 0:
+        return rows
+
+    last_date = close.index[-1]
+    current_year = last_date.year
+
+    ytd_data = close[
+        close.index.year == current_year
+    ]
+
+    if ytd_data.empty:
+        return rows
+
+    year_start_price = safe_float(ytd_data.iloc[0])
+
+    if year_start_price is None or year_start_price <= 0:
+        return rows
+
+    ytd_return = (
+        (current_price / year_start_price) - 1
+    ) * 100
+
+    drawdown = (
+        (current_price / ath) - 1
+    ) * 100
+
+    if drawdown <= -20:
+        base_score = 100
+        base_explanation = "Harga turun 20% atau lebih dari ATH."
+    elif drawdown <= -10:
+        base_score = 80
+        base_explanation = "Harga turun 10%–20% dari ATH."
+    else:
+
+        ma20 = close.tail(20).mean()
+        ma50 = close.tail(50).mean()
+
+        if current_price > ma20 and current_price > ma50:
+            base_score = 70
+            base_explanation = "Harga berada di atas MA20 dan MA50."
+        else:
+            base_score = 45
+            base_explanation = "Harga tidak berada di atas kedua moving average."
+
+    if ytd_return > 30:
+        final_score = min(base_score, 40)
+        cap = 40
+    elif ytd_return > 20:
+        final_score = min(base_score, 60)
+        cap = 60
+    elif ytd_return > 10:
+        final_score = min(base_score, 80)
+        cap = 80
+    else:
+        final_score = base_score
+        cap = None
+
+    rows.append(detail_row(
+        "ATH Drawdown",
+        display_value(drawdown, "%"),
+        None,
+        base_explanation
+    ))
+
+    rows.append(detail_row(
+        "Base Strategy Score",
+        display_value(base_score),
+        base_score,
+        "Skor awal dari ATH Drawdown atau MA20/MA50."
+    ))
+
+    rows.append(detail_row(
+        "YTD Return",
+        display_value(ytd_return, "%"),
+        None,
+        "Kenaikan harga sejak data awal tahun berjalan."
+    ))
+
+    rows.append(detail_row(
+        "YTD Maximum Score",
+        f"Maksimal {cap}" if cap is not None else "Tidak dibatasi",
+        cap,
+        "Batas skor berdasarkan kenaikan YTD."
+    ))
+
+    rows.append(detail_row(
+        "Final Personal Market Strategy",
+        display_value(final_score),
+        final_score
+    ))
+
+    return rows
+
+
+# =========================================================
+# BUILD ALL COMPONENT DETAILS
+# =========================================================
+
+def build_analysis_details(
+    market,
+    info,
+    history,
+    etf_data=None
+):
+
+    if not isinstance(info, dict):
+        info = {}
+
+    if not isinstance(etf_data, dict):
+        etf_data = {}
+
+    if market == "US ETFs":
+
+        return {
+            "ETF Quality": etf_quality_details(etf_data),
+            "ETF Valuation": valuation_details(info),
+            "ETF Performance": etf_performance_details(etf_data),
+            "Personal Market Strategy": etf_market_strategy_details(
+                info,
+                history
+            )
+        }
+
+    return {
+        "Fundamental": fundamental_details(info),
+        "Valuation": valuation_details(info),
+        "Technical": technical_details(history),
+        "Analyst Sentiment": analyst_details(info),
+        "Risk Assessment": risk_assessment_details(info, history)
+    }
 
 # =========================================================
 # 13. MAIN ANALYSIS ENGINE
@@ -902,24 +1710,19 @@ def generate_analysis(
     if not isinstance(etf_data, dict):
         etf_data = {}
 
-    # -----------------------------------------------------
-    # SGOV SPECIAL CLASSIFICATION — ORIGINAL
-    # -----------------------------------------------------
-
+    # SGOV SPECIAL CLASSIFICATION
     if ticker == "SGOV":
 
         return {
             "scores": {},
+            "details": {},
             "overall_score": None,
             "recommendation": "HOLD",
             "confidence": "Special Classification",
             "reason": "SGOV diklasifikasikan sebagai cash equivalent."
         }
 
-    # -----------------------------------------------------
-    # ETF ANALYSIS — ORIGINAL, UNCHANGED
-    # -----------------------------------------------------
-
+    # ETF ANALYSIS
     if market == "US ETFs":
 
         scores = {
@@ -937,10 +1740,7 @@ def generate_analysis(
 
         weights = ETF_WEIGHTS
 
-    # -----------------------------------------------------
-    # STOCK ANALYSIS — US STOCKS + INDONESIA STOCKS
-    # -----------------------------------------------------
-
+    # STOCK ANALYSIS
     else:
 
         scores = {
@@ -960,20 +1760,21 @@ def generate_analysis(
 
         weights = STOCK_WEIGHTS
 
-    # -----------------------------------------------------
-    # CALCULATE FINAL SCORE
-    # -----------------------------------------------------
+    # BUILD FACTOR DETAILS
+    details = build_analysis_details(
+        market=market,
+        info=info,
+        history=history,
+        etf_data=etf_data
+    )
 
+    # CALCULATE FINAL SCORE
     overall, recommendation, confidence = score_result(
         scores,
         weights
     )
 
-    # -----------------------------------------------------
     # STOCK RISK GATE
-    # ETF RECOMMENDATION IS NOT MODIFIED
-    # -----------------------------------------------------
-
     if market != "US ETFs":
 
         risk_score = safe_float(
@@ -990,10 +1791,7 @@ def generate_analysis(
             if recommendation == "STRONG BUY":
                 recommendation = "BUY"
 
-    # -----------------------------------------------------
     # ANALYSIS REASON
-    # -----------------------------------------------------
-
     available_components = sum(
         value is not None
         for value in scores.values()
@@ -1012,7 +1810,6 @@ def generate_analysis(
             "Data belum cukup untuk menghitung rekomendasi."
         )
 
-    # Risk explanation for stocks only
     if market != "US ETFs":
 
         risk_score = safe_float(
@@ -1021,9 +1818,7 @@ def generate_analysis(
 
         if risk_score is None:
 
-            reason += (
-                " Risk Assessment belum tersedia."
-            )
+            reason += " Risk Assessment belum tersedia."
 
         elif risk_score < 50:
 
@@ -1044,14 +1839,13 @@ def generate_analysis(
                 f" Risk Assessment cukup baik ({risk_score:.1f})."
             )
 
-    # -----------------------------------------------------
-    # FINAL OUTPUT
-    # -----------------------------------------------------
-
     return {
         "scores": scores,
+        "details": details,
         "overall_score": overall,
         "recommendation": recommendation,
         "confidence": confidence,
         "reason": reason
     }
+
+
