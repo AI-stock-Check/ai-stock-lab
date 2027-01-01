@@ -35,28 +35,30 @@ def load_us_stocks():
 
     url = "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt"
 
-    response = requests.get(url, timeout=30)
-    response.raise_for_status()
+    try:
+        response = requests.get(url, timeout=30)
+        response.raise_for_status()
 
-    df = pd.read_csv(
-        StringIO(response.text),
-        sep="|"
-    )
+        df = pd.read_csv(
+            StringIO(response.text),
+            sep="|"
+        )
 
-    st.write("NASDAQ columns:", df.columns.tolist())
-    st.write("NASDAQ rows:", len(df))
+        st.write("NASDAQ columns:", df.columns.tolist())
+        st.write("NASDAQ rows:", len(df))
 
-    df = df[
-        (df["ETF"].astype(str).str.strip() == "N") &
-        (df["Test Issue"].astype(str).str.strip() == "N") &
-        (df["Listing Exchange"].astype(str).str.strip().isin(["Q", "N", "A"]))
-    ]
+        df = df[
+            (df["ETF"].astype(str).str.strip() == "N") &
+            (df["Test Issue"].astype(str).str.strip() == "N") &
+            (df["Listing Exchange"].astype(str).str.strip().isin(["Q", "N", "A"]))
+        ]
 
-    df = df.dropna(subset=["Symbol"])
+        df = df.dropna(subset=["Symbol"])
 
-    return sorted(
-        df["Symbol"].astype(str).unique().tolist()
-    )
+        return sorted(
+            df["Symbol"].astype(str).unique().tolist()
+        )
+
     except Exception as e:
         st.error(f"Gagal mengambil database saham US: {e}")
         return []
@@ -114,6 +116,42 @@ def load_indonesia_stocks():
 
     except Exception as e:
         st.error(f"Gagal mengambil database saham Indonesia: {e}")
+        return []
+
+
+@st.cache_data(ttl=86400)
+def load_us_etfs():
+
+    url = "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt"
+
+    try:
+        response = requests.get(url, timeout=30)
+        response.raise_for_status()
+
+        df = pd.read_csv(StringIO(response.text), sep="|")
+
+        df = df[
+            (df["ETF"].astype(str).str.strip() == "Y") &
+            (df["Test Issue"].astype(str).str.strip() == "N")
+        ]
+
+        df = df.dropna(subset=["Symbol"])
+
+        tickers = (
+            df["Symbol"]
+            .astype(str)
+            .str.strip()
+            .str.upper()
+        )
+
+        tickers = tickers[
+            tickers.str.match(r"^[A-Z0-9.-]+$")
+        ]
+
+        return sorted(tickers.unique().tolist())
+
+    except Exception as e:
+        st.error(f"Gagal mengambil database US ETF: {e}")
         return []
 
 
