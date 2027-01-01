@@ -1072,6 +1072,7 @@ if (
 
         if analyst["Bullish"]:
 
+            
             analyst_rows.append({
 
                 "Ticker": row["Ticker"],
@@ -1079,16 +1080,6 @@ if (
                 "Wall Street View": analyst["Recommendation"],
 
                 "Analysts": analyst["Analyst Count"],
-
-                "Strong Buy": analyst["Strong Buy"],
-
-                "Buy": analyst["Buy"],
-
-                "Hold": analyst["Hold"],
-
-                "Sell": analyst["Sell"],
-
-                "Strong Sell": analyst["Strong Sell"],
 
                 "Current Price": format_price(
                     row["Price"]
@@ -1117,6 +1108,7 @@ if (
                 "_upside_sort": analyst["Target Upside"]
 
             })
+
 
         progress.progress(
             (i + 1) / len(yahoo_candidates)
