@@ -2052,9 +2052,8 @@ if st.button("⬅ Back to Beunta Market AI"):
 
 st.divider()
 
-
 # =========================================================
-# LEARNING PROGRESS
+# COMPACT LEARNING PROGRESS
 # =========================================================
 
 if "completed_lessons" not in st.session_state:
@@ -2065,22 +2064,74 @@ completed_count = len(st.session_state.completed_lessons)
 
 progress = completed_count / total_lessons if total_lessons else 0
 
-st.subheader("🎯 Your Learning Progress")
+st.markdown("""
+<style>
+.progress-header {
+    font-size: 18px;
+    font-weight: 750;
+    margin: 0 0 8px 0;
+}
+
+div[data-testid="stMetric"] {
+    padding: 5px 10px;
+}
+
+div[data-testid="stMetricLabel"] {
+    font-size: 12px;
+}
+
+div[data-testid="stMetricValue"] {
+    font-size: 22px;
+}
+
+div[data-testid="stProgressBar"] {
+    margin-top: -8px;
+    margin-bottom: 8px;
+}
+
+.academy-section-title {
+    font-size: 20px;
+    font-weight: 800;
+    margin-top: 12px;
+    margin-bottom: 2px;
+}
+
+.academy-section-subtitle {
+    font-size: 12px;
+    opacity: 0.65;
+    margin-bottom: 8px;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+st.markdown(
+    '<div class="progress-header">🎯 Your Learning Progress</div>',
+    unsafe_allow_html=True
+)
 
 col1, col2, col3 = st.columns(3)
 
 with col1:
-    st.metric("Total Modules", len(COURSES))
+    st.metric("Modules", len(COURSES))
 
 with col2:
-    st.metric("Completed Lessons", f"{completed_count}/{total_lessons}")
+    st.metric("Completed", f"{completed_count}/{total_lessons}")
 
 with col3:
     st.metric("Completion", f"{progress * 100:.0f}%")
 
 st.progress(progress)
 
-st.divider()
+st.markdown(
+    '<div class="academy-section-title">🎓 Choose Your Learning Module</div>',
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    '<div class="academy-section-subtitle">Choose any topic and learn at your own pace.</div>',
+    unsafe_allow_html=True
+)
 
 # =========================================================
 # MODULE SELECTION & LEARNING CENTER
