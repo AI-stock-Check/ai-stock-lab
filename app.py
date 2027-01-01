@@ -176,15 +176,14 @@ def load_price_history(ticker):
 
 
 # ==============================
-# COMPACT HEADER STYLE
+# HEADER STYLE
 # ==============================
 
 st.markdown("""
 <style>
 
-/* MOVE MAIN CONTENT DOWN */
 .block-container {
-    padding-top: 10rem !important;
+    padding-top: 1rem !important;
 }
 
 .beunta-header {
@@ -275,6 +274,10 @@ st.session_state["us_etfs_database"] = us_etfs
 st.session_state["indo_stocks_database"] = indo_stocks
 
 
+# ==============================
+# DATABASE INFORMATION
+# ==============================
+
 st.divider()
 
 col1, col2, col3 = st.columns(3)
@@ -287,12 +290,18 @@ database_card = """
     padding: 25px 15px;
     text-align: center;
     background-image:
-        linear-gradient(rgba(5,15,30,0.48), rgba(5,15,30,0.65)),
+        linear-gradient(rgba(5,15,30,0.38), rgba(5,15,30,0.50)),
         url('{flag_url}');
     background-size: cover;
     background-position: center;
     border: 1px solid rgba(255,255,255,0.2);
+    min-height: 125px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
 ">
+
     <div style="
         font-size: 15px;
         font-weight: 700;
@@ -308,34 +317,45 @@ database_card = """
         margin-top: 10px;
         padding: 5px 16px;
         border-radius: 8px;
-        background: rgba(0,0,0,0.65);
+        background: rgba(0,0,0,0.75);
         text-shadow: 1px 2px 4px #000000;
-        border: 1px solid rgba(255,255,255,0.35);
+        border: 1px solid rgba(255,255,255,0.45);
     ">{total:,}</div>
+
 </div>
 """
 
 with col1:
-    st.markdown(database_card.format(
-        flag_url="https://flagcdn.com/w640/us.png",
-        title="Total Saham US",
-        total=len(us_stocks)
-    ), unsafe_allow_html=True)
+    st.markdown(
+        database_card.format(
+            flag_url="https://flagcdn.com/w640/us.png",
+            title="Total Saham US",
+            total=len(us_stocks)
+        ),
+        unsafe_allow_html=True
+    )
 
 with col2:
-    st.markdown(database_card.format(
-        flag_url="https://flagcdn.com/w640/id.png",
-        title="Total Saham Indonesia",
-        total=len(indo_stocks)
-    ), unsafe_allow_html=True)
+    st.markdown(
+        database_card.format(
+            flag_url="https://flagcdn.com/w640/id.png",
+            title="Total Saham Indonesia",
+            total=len(indo_stocks)
+        ),
+        unsafe_allow_html=True
+    )
 
 with col3:
-    st.markdown(database_card.format(
-        flag_url="https://flagcdn.com/w640/us.png",
-        title="Total US ETF",
-        total=len(us_etfs)
-    ), unsafe_allow_html=True)
-    
+    st.markdown(
+        database_card.format(
+            flag_url="https://flagcdn.com/w640/us.png",
+            title="Total US ETF",
+            total=len(us_etfs)
+        ),
+        unsafe_allow_html=True
+    )
+
+
 # ==============================
 # SPACING BEFORE MARKET SELECTION
 # ==============================
@@ -344,6 +364,7 @@ st.markdown(
     "<div style='height: 55px;'></div>",
     unsafe_allow_html=True
 )
+
 
 # ==============================
 # MARKET, TICKER & ANALYZE - ONE ROW
@@ -389,7 +410,10 @@ ticker_input = ticker_input.upper().strip()
 
 with col_analyze:
 
-    st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
+    st.markdown(
+        "<div style='height: 28px;'></div>",
+        unsafe_allow_html=True
+    )
 
     analyze_button = st.button(
         "🔍 Analyze Investment",
@@ -424,42 +448,40 @@ if analyze_button:
 
 
 # ==============================
-# RUN ANALYSIS
-# ==============================
-
-if analyze_button:
-
-    if ticker_input not in available_tickers:
-
-        st.error(
-            "Ticker tidak ditemukan dalam database market ini."
-        )
-
-    else:
-
-        st.session_state["selected_ticker"] = ticker_input
-        st.session_state["selected_market"] = market
-
-        st.switch_page("pages/2_Analysis.py")
-
-
-# ==============================
 # EXPLORER NAVIGATION BUTTONS
 # ==============================
 
 col_btn1, col_btn2, col_btn3 = st.columns(3)
 
 with col_btn1:
-    if st.button("📊 Open Stock Explorer", use_container_width=True):
+
+    if st.button(
+        "📊 Open Stock Explorer",
+        use_container_width=True,
+        key="main_stock_explorer_button"
+    ):
         st.session_state["show_stock_explorer"] = True
 
+
 with col_btn2:
-    if st.button("💰 Open Dividend Screener", use_container_width=True):
+
+    if st.button(
+        "💰 Open Dividend Screener",
+        use_container_width=True,
+        key="main_dividend_button"
+    ):
         st.switch_page("pages/4_Dividend_Screener.py")
 
+
 with col_btn3:
-    if st.button("⚡ Open Trading Explorer", use_container_width=True):
+
+    if st.button(
+        "⚡ Open Trading Explorer",
+        use_container_width=True,
+        key="main_trading_button"
+    ):
         st.switch_page("pages/5_Trading_Explorer.py")
+
 
 # ==============================
 # FOOTER
