@@ -67,10 +67,21 @@ def safe_float(value):
 # NO MANUAL TICKER DATABASE
 # ==========================================
 
+
 @st.cache_data(ttl=CACHE_TTL)
 def get_dividend_candidates(market):
 
     try:
+
+        # ==================================
+        # US STOCK EXCHANGE FILTER
+        # NYSE + NASDAQ
+        # ==================================
+
+        us_exchange_filter = EquityQuery(
+            "is-in",
+            ["exchange", "NYQ", "NMS", "NGM", "NCM"]
+        )
 
         # ==================================
         # US LARGE CAP STOCKS
@@ -82,6 +93,7 @@ def get_dividend_candidates(market):
                 "and",
                 [
                     EquityQuery("eq", ["region", "us"]),
+                    us_exchange_filter,
                     EquityQuery("gte", ["intradaymarketcap", 2000000000]),
                     EquityQuery("gte", ["intradayprice", 5])
                 ]
@@ -99,6 +111,7 @@ def get_dividend_candidates(market):
                 "and",
                 [
                     EquityQuery("eq", ["region", "us"]),
+                    us_exchange_filter,
                     EquityQuery("gte", ["forward_dividend_yield", 0.03]),
                     EquityQuery("gte", ["intradaymarketcap", 100000000]),
                     EquityQuery("gte", ["intradayprice", 5])
@@ -108,7 +121,7 @@ def get_dividend_candidates(market):
             sort_field = "forward_dividend_yield"
 
         # ==================================
-        # US ETFs
+        # US ETFs - SEPARATE DATABASE
         # ==================================
 
         elif market == "US ETFs":
@@ -166,7 +179,7 @@ def get_dividend_candidates(market):
             )
 
         # ==================================
-        # REMOVE DUPLICATES
+        # REMOVE DUPLICATE TICKERS
         # ==================================
 
         unique_candidates = []
@@ -203,6 +216,7 @@ def get_dividend_candidates(market):
         raise Exception(
             f"Yahoo Dynamic Screener gagal untuk {market}: {str(e)}"
         )
+
 
 
 # ==========================================
