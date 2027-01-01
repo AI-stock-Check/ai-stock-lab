@@ -29,6 +29,7 @@ CACHE_TTL = 3600
 # ==========================================
 
 
+
 @st.cache_data(ttl=CACHE_TTL)
 def get_dividend_candidates(market):
 
@@ -46,6 +47,10 @@ def get_dividend_candidates(market):
                     EquityQuery(
                         "eq",
                         ["region", "us"]
+                    ),
+                    EquityQuery(
+                        "is-in",
+                        ["exchange", "NMS", "NYQ", "ASE"]
                     )
                 ]
             )
@@ -82,13 +87,8 @@ def get_dividend_candidates(market):
         elif market == "Indonesia Stocks":
 
             query = EquityQuery(
-                "and",
-                [
-                    EquityQuery(
-                        "eq",
-                        ["region", "id"]
-                    )
-                ]
+                "eq",
+                ["region", "id"]
             )
 
             response = yf.screen(
@@ -102,9 +102,6 @@ def get_dividend_candidates(market):
             return []
 
         candidates = response.get("quotes", [])
-
-        if not candidates:
-            return []
 
         unique_candidates = []
         seen = set()
@@ -124,7 +121,6 @@ def get_dividend_candidates(market):
             seen.add(ticker)
 
             item["symbol"] = ticker
-
             unique_candidates.append(item)
 
         return unique_candidates[:MAX_CANDIDATES]
