@@ -17,15 +17,78 @@ st.set_page_config(
 
 
 # ==============================
+# CUSTOM DESIGN
+# ==============================
+
+st.markdown("""
+<style>
+
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+}
+
+.main-header {
+    text-align: center;
+    padding: 15px 0 25px;
+}
+
+.main-title {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.main-subtitle {
+    font-size: 14px;
+    opacity: 0.65;
+}
+
+.section-title {
+    font-size: 21px;
+    font-weight: 750;
+    margin: 15px 0;
+}
+
+.scanner-card {
+    border: 1px solid rgba(128,128,128,0.25);
+    border-radius: 12px;
+    padding: 18px;
+    min-height: 125px;
+    margin-bottom: 10px;
+}
+
+.scanner-card h3 {
+    margin: 0 0 8px 0;
+    font-size: 17px;
+}
+
+.scanner-card p {
+    margin: 0;
+    font-size: 13px;
+    opacity: 0.65;
+}
+
+.card-icon {
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+
+# ==============================
 # HEADER
 # ==============================
 
 st.markdown("""
-<div style="text-align:center; padding:20px 10px 25px;">
-    <div style="font-size:36px; font-weight:800;">
-        ⚡ Trading Explorer
+<div class="main-header">
+    <div class="main-title">⚡ Trading Explorer</div>
+    <div style="font-size:17px;font-weight:600;margin-top:7px;">
+        Intelligent Trading Analysis
     </div>
-    <div style="font-size:14px; opacity:0.7; margin-top:6px;">
+    <div class="main-subtitle">
         AI-Powered Trading Analysis & Market Monitoring
     </div>
 </div>
@@ -38,10 +101,13 @@ st.divider()
 # MARKET SELECTION
 # ==============================
 
-st.subheader("🌎 Select Trading Market")
+st.markdown(
+    '<div class="section-title">🌎 Market Selection</div>',
+    unsafe_allow_html=True
+)
 
 market = st.selectbox(
-    "Pilih Market",
+    "Select Trading Market",
     [
         "US Stocks",
         "US ETFs",
@@ -50,10 +116,6 @@ market = st.selectbox(
     key="trading_market"
 )
 
-
-# ==============================
-# TICKER DATABASE
-# ==============================
 
 if market == "US Stocks":
 
@@ -75,23 +137,87 @@ else:
 
 
 st.caption(
-    f"Total ticker tersedia: {len(available_tickers):,}"
+    f"Available instruments: {len(available_tickers):,} tickers"
 )
 
-st.caption(f"Market: {market}")
-
 
 # ==============================
-# TICKER SELECTION
+# INSTRUMENT SEARCH
 # ==============================
+
+st.markdown(
+    '<div class="section-title">🔎 Instrument Search</div>',
+    unsafe_allow_html=True
+)
 
 ticker = st.selectbox(
-    "Cari atau pilih ticker",
+    "Search or select instrument",
     options=[""] + available_tickers,
     index=0,
-    placeholder="Contoh NVDA, VOO, BBCA.JK",
+    placeholder="Search ticker: NVDA, VOO, BBCA.JK",
     key="trading_ticker"
 )
+
+
+if ticker:
+
+    st.session_state["trading_selected_ticker"] = ticker
+    st.session_state["trading_selected_market"] = market
+
+    st.success(
+        f"Selected: {ticker} | {market}"
+    )
+
+
+st.divider()
+
+
+# ==============================
+# MARKET SCANNER CARDS
+# ==============================
+
+st.markdown(
+    '<div class="section-title">📊 Market Scanner</div>',
+    unsafe_allow_html=True
+)
+
+col1, col2 = st.columns(2)
+
+with col1:
+
+    st.markdown("""
+    <div class="scanner-card">
+        <div class="card-icon">🟢</div>
+        <h3>Bullish Momentum</h3>
+        <p>Find instruments with positive price momentum and strong uptrends.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown("""
+    <div class="scanner-card">
+        <div class="card-icon">🔵</div>
+        <h3>Near Breakout</h3>
+        <p>Find instruments approaching important resistance levels.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+with col2:
+
+    st.markdown("""
+    <div class="scanner-card">
+        <div class="card-icon">🔴</div>
+        <h3>Bearish Momentum</h3>
+        <p>Find instruments showing negative momentum and downtrends.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown("""
+    <div class="scanner-card">
+        <div class="card-icon">🟠</div>
+        <h3>Oversold</h3>
+        <p>Find instruments with potentially oversold technical conditions.</p>
+    </div>
+    """, unsafe_allow_html=True)
 
 
 # ==============================
@@ -134,11 +260,9 @@ def calculate_indicators(data):
 
     close = df["Close"]
 
-    # Moving Average
     df["MA20"] = close.rolling(20).mean()
     df["MA50"] = close.rolling(50).mean()
 
-    # RSI 14
     delta = close.diff()
 
     gain = delta.clip(lower=0)
@@ -170,23 +294,27 @@ def calculate_indicators(data):
         "RSI"
     ] = 50
 
-    # 20-day resistance (exclude current candle)
     df["Resistance20"] = (
         close.shift(1).rolling(20).max()
     )
 
-    # 20-day support (exclude current candle)
     df["Support20"] = (
         close.shift(1).rolling(20).min()
     )
 
     return df.dropna(
-        subset=["MA20", "MA50", "RSI", "Resistance20", "Support20"]
+        subset=[
+            "MA20",
+            "MA50",
+            "RSI",
+            "Resistance20",
+            "Support20"
+        ]
     )
 
 
 # ==============================
-# TRADING SCANNER ENGINE
+# TRADING SIGNAL CLASSIFICATION
 # ==============================
 
 def classify_market_signal(row):
@@ -202,7 +330,6 @@ def classify_market_signal(row):
         if resistance > 0 else np.nan
     )
 
-    # Oversold
     if rsi < 30:
 
         return (
@@ -211,7 +338,6 @@ def classify_market_signal(row):
             distance
         )
 
-    # Near Breakout
     if (
         price <= resistance
         and distance <= 3
@@ -224,7 +350,6 @@ def classify_market_signal(row):
             distance
         )
 
-    # Bullish Momentum
     if (
         price > ma20
         and ma20 > ma50
@@ -237,7 +362,6 @@ def classify_market_signal(row):
             distance
         )
 
-    # Bearish Momentum
     if (
         price < ma20
         and ma20 < ma50
@@ -258,37 +382,32 @@ def classify_market_signal(row):
 
 
 # ==============================
-# TRADING SCANNER
+# RUN ANALYSIS
 # ==============================
 
 st.divider()
 
-st.subheader("🔎 Trading Scanner")
-
-st.caption(
-    "Analisis momentum, breakout, dan kondisi oversold berdasarkan indikator teknikal."
+st.markdown(
+    '<div class="section-title">📈 Technical Analysis</div>',
+    unsafe_allow_html=True
 )
 
 if ticker:
 
-    st.info(f"Instrumen terpilih: {ticker} | Market: {market}")
-
     if st.button(
-        "🚀 Run Trading Scanner",
+        "🚀 Run Technical Analysis",
         type="primary",
         use_container_width=True
     ):
 
-        with st.spinner(
-            f"Menganalisis {ticker}..."
-        ):
+        with st.spinner(f"Analyzing {ticker}..."):
 
             raw_data = load_trading_data(ticker)
 
             if raw_data is None:
 
                 st.error(
-                    "Data harga tidak tersedia atau jumlah data belum mencukupi."
+                    "Price data unavailable or insufficient."
                 )
 
             else:
@@ -298,7 +417,7 @@ if ticker:
                 if analysis.empty:
 
                     st.error(
-                        "Data teknikal belum mencukupi untuk analisis."
+                        "Insufficient data for technical analysis."
                     )
 
                 else:
@@ -326,7 +445,7 @@ if ticker:
 
 
 # ==============================
-# SCANNER RESULTS
+# ANALYSIS RESULTS
 # ==============================
 
 result = st.session_state.get(
@@ -335,11 +454,14 @@ result = st.session_state.get(
 
 if result:
 
-    if result["ticker"] == ticker and result["market"] == market:
+    if (
+        result["ticker"] == ticker
+        and result["market"] == market
+    ):
 
         st.divider()
 
-        st.subheader("📊 Scanner Results")
+        st.subheader("📊 Analysis Results")
 
         signal = result["signal"]
 
@@ -363,10 +485,9 @@ if result:
         st.caption(
             f"Ticker: {result['ticker']} | "
             f"Market: {result['market']} | "
-            f"Data terakhir: {result['date']}"
+            f"Last update: {result['date']}"
         )
 
-        # Price
         st.subheader("💵 Price Information")
 
         st.metric(
@@ -374,27 +495,14 @@ if result:
             f"{result['price']:,.2f}"
         )
 
-        # Technical indicators
         st.subheader("📈 Technical Indicators")
 
         col1, col2, col3 = st.columns(3)
 
-        col1.metric(
-            "RSI (14)",
-            f"{result['rsi']:.2f}"
-        )
+        col1.metric("RSI (14)", f"{result['rsi']:.2f}")
+        col2.metric("MA20", f"{result['ma20']:,.2f}")
+        col3.metric("MA50", f"{result['ma50']:,.2f}")
 
-        col2.metric(
-            "MA20",
-            f"{result['ma20']:,.2f}"
-        )
-
-        col3.metric(
-            "MA50",
-            f"{result['ma50']:,.2f}"
-        )
-
-        # Support and Resistance
         st.subheader("🎯 Support & Resistance")
 
         col1, col2, col3 = st.columns(3)
@@ -420,16 +528,28 @@ if result:
 
 
 # ==============================
-# FUTURE DEVELOPMENT
+# NEXT DEVELOPMENT
 # ==============================
 
 st.divider()
 
-st.subheader("📌 Next Development")
-
-st.info(
-    "Trading Signal (BUY / SELL / WAIT) dan "
-    "Risk Management (Entry Price, Stop Loss, "
-    "Take Profit, Risk/Reward Ratio) "
-    "akan ditambahkan pada tahap berikutnya."
+st.markdown(
+    '<div class="section-title">🚀 Next Development</div>',
+    unsafe_allow_html=True
 )
+
+col1, col2 = st.columns(2)
+
+with col1:
+
+    st.info(
+        "📊 Trading Signal\n\n"
+        "BUY / SELL / WAIT"
+    )
+
+with col2:
+
+    st.info(
+        "🛡️ Risk Management\n\n"
+        "Entry Price / Stop Loss / Take Profit / Risk-Reward"
+    )
