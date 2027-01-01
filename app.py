@@ -1,3 +1,4 @@
+
 import streamlit as st
 import yfinance as yf
 import pandas as pd
@@ -5,15 +6,25 @@ import numpy as np
 import requests
 import matplotlib.pyplot as plt
 import concurrent.futures
-from datetime import datetime, timezone
 
+from datetime import datetime, timezone
 from sklearn.model_selection import TimeSeriesSplit
 from sklearn.metrics import accuracy_score
 from lightgbm import LGBMClassifier
-
-
 from io import StringIO
 from zoneinfo import ZoneInfo
+
+
+# ==============================
+# APP CONFIGURATION
+# ==============================
+
+st.set_page_config(
+    page_title="Beunta Market AI",
+    page_icon="📈",
+    layout="wide"
+)
+
 
 # ==============================
 # STOCK DATABASE
@@ -21,11 +32,13 @@ from zoneinfo import ZoneInfo
 
 @st.cache_data(ttl=86400)
 def load_us_stocks():
+
     url = "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt"
 
     try:
         response = requests.get(url, timeout=30)
         response.raise_for_status()
+
         df = pd.read_csv(StringIO(response.text), sep="|")
 
         df = df[
@@ -35,9 +48,13 @@ def load_us_stocks():
         ]
 
         df = df.dropna(subset=["Symbol"])
-        df = df[~df["Symbol"].str.contains(r"[\$^]", na=False)]
+        df = df[
+            ~df["Symbol"].str.contains(r"[\$^]", na=False)
+        ]
 
-        return sorted(df["Symbol"].astype(str).unique().tolist())
+        return sorted(
+            df["Symbol"].astype(str).unique().tolist()
+        )
 
     except Exception as e:
         st.error(f"Gagal mengambil database saham US: {e}")
@@ -46,6 +63,7 @@ def load_us_stocks():
 
 @st.cache_data(ttl=86400)
 def load_indonesia_stocks():
+
     url = (
         "https://raw.githubusercontent.com/"
         "wildangunawan/Dataset-Saham-IDX/master/"
@@ -55,6 +73,7 @@ def load_indonesia_stocks():
     try:
         response = requests.get(url, timeout=30)
         response.raise_for_status()
+
         df = pd.read_csv(StringIO(response.text))
 
         possible_columns = [
@@ -68,7 +87,11 @@ def load_indonesia_stocks():
         }
 
         ticker_column = next(
-            (columns[col] for col in possible_columns if col in columns),
+            (
+                columns[col]
+                for col in possible_columns
+                if col in columns
+            ),
             df.columns[0]
         )
 
@@ -84,7 +107,9 @@ def load_indonesia_stocks():
             tickers.str.match(r"^[A-Z0-9]+$")
         ]
 
-        return sorted(set(tickers + ".JK"))
+        return sorted(
+            set((tickers + ".JK").tolist())
+        )
 
     except Exception as e:
         st.error(f"Gagal mengambil database saham Indonesia: {e}")
@@ -93,6 +118,7 @@ def load_indonesia_stocks():
 
 @st.cache_data(ttl=86400)
 def load_us_etfs():
+
     url = "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt"
 
     try:
@@ -126,13 +152,13 @@ def load_us_etfs():
         return []
 
 
-
 # ==============================
 # PRICE HISTORY
 # ==============================
 
 @st.cache_data(ttl=900)
 def load_price_history(ticker):
+
     try:
         stock = yf.Ticker(ticker)
 
@@ -157,29 +183,18 @@ def load_price_history(ticker):
 
 
 # ==============================
-# APP CONFIGURATION
-# ==============================
-
-
-
-st.set_page_config(
-    page_title="Beunta Market AI",
-    page_icon="📈",
-    layout="wide"
-)
-
-
-# ==============================
 # BEUNTA MARKET AI HEADER
 # ==============================
 
 st.markdown("""
 <style>
+
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 .beunta-header {
+    width: 100%;
     text-align: center;
-    padding: 25px 10px 15px;
+    padding: 30px 10px 25px;
     font-family: 'Inter', sans-serif;
 }
 
@@ -188,14 +203,15 @@ st.markdown("""
     font-size: 42px;
     font-weight: 800;
     letter-spacing: -1.5px;
-    margin-bottom: 10px;
+    line-height: 1.3;
+    margin-bottom: 12px;
 }
 
 .beunta-subtitle {
     font-family: 'Inter', sans-serif;
     font-size: 19px;
     font-weight: 600;
-    margin-bottom: 7px;
+    margin-bottom: 8px;
 }
 
 .beunta-description {
@@ -217,17 +233,34 @@ st.markdown("""
 }
 
 @keyframes blink {
-    0%, 45%, 48%, 100% { transform: scaleY(1); }
-    46%, 47% { transform: scaleY(0.08); }
+    0%, 45%, 48%, 100% {
+        transform: scaleY(1);
+    }
+    46%, 47% {
+        transform: scaleY(0.08);
+    }
 }
 
 @keyframes marketMove {
-    from { transform: translateY(5px); }
-    to { transform: translateY(-5px); }
+    from {
+        transform: translateY(5px);
+    }
+    to {
+        transform: translateY(-5px);
+    }
 }
 
 @media (max-width: 768px) {
+
+    .beunta-header {
+        padding: 20px 5px;
+    }
+
     .beunta-title {
+        font-size: 30px;
+    }
+
+    .chart-line {
         font-size: 30px;
     }
 
@@ -239,9 +272,11 @@ st.markdown("""
         font-size: 12px;
     }
 }
+
 </style>
 
 <div class="beunta-header">
+
     <div class="beunta-title">
         <span class="chart-line">📈</span>
         Beunta Market AI
@@ -255,6 +290,7 @@ st.markdown("""
     <div class="beunta-description">
         AI-Powered Stock & ETF Investment Analysis
     </div>
+
 </div>
 """, unsafe_allow_html=True)
 
@@ -269,14 +305,19 @@ us_stocks = load_us_stocks()
 us_etfs = load_us_etfs()
 indo_stocks = load_indonesia_stocks()
 
+
+# ==============================
+# DATABASE INFORMATION
+# ==============================
+
 st.caption(f"Total saham US: {len(us_stocks):,}")
 st.caption(f"Total saham Indonesia: {len(indo_stocks):,}")
 st.caption(f"Total US ETF: {len(us_etfs):,}")
 
+
 # ==============================
 # MARKET SELECTION
 # ==============================
-
 
 market = st.selectbox(
     "Pilih Market",
@@ -287,16 +328,23 @@ market = st.selectbox(
     ]
 )
 
-# Pilih database sesuai market
+
+# ==============================
+# SELECT DATABASE
+# ==============================
 
 if market == "US Stocks":
+
     available_tickers = us_stocks
 
 elif market == "US ETFs":
+
     available_tickers = us_etfs
 
 else:
+
     available_tickers = indo_stocks
+
 
 st.caption(
     f"Total instrumen tersedia: {len(available_tickers):,}"
@@ -306,7 +354,6 @@ st.caption(
 # ==============================
 # ASSET INPUT
 # ==============================
-
 
 ticker_input = st.selectbox(
     "Cari atau pilih kode saham / ETF",
@@ -322,7 +369,6 @@ ticker_input = ticker_input.upper().strip()
 # ANALYSIS BUTTON
 # ==============================
 
-
 analyze_button = st.button(
     "🔍 Analyze Investment",
     type="primary",
@@ -334,15 +380,29 @@ analyze_button = st.button(
 st.divider()
 
 
+# ==============================
+# RUN ANALYSIS
+# ==============================
 
 if analyze_button:
+
     if ticker_input not in available_tickers:
-        st.error("Ticker tidak ditemukan dalam database market ini.")
+
+        st.error(
+            "Ticker tidak ditemukan dalam database market ini."
+        )
+
     else:
+
         st.session_state["selected_ticker"] = ticker_input
         st.session_state["selected_market"] = market
+
         st.switch_page("pages/2_Analysis.py")
 
+
+# ==============================
+# DIVIDEND SCREENER
+# ==============================
 
 st.divider()
 
@@ -352,8 +412,13 @@ if st.button(
     "💰 Open Dividend Screener",
     use_container_width=True
 ):
+
     st.switch_page("pages/4_Dividend_Screener.py")
 
+
+# ==============================
+# FOOTER
+# ==============================
 
 st.caption(
     f"Market: {market} | "
