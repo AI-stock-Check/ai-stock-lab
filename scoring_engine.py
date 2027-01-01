@@ -1344,11 +1344,12 @@ def risk_assessment_details(info, history):
         else:
             score = 20
 
-        rows.append(detail_row(
-            "ATH Drawdown",
-            display_value(drawdown, "%"),
-            score
-        ))
+            rows.append(detail_row(
+        "ATH Drawdown",
+        display_value(drawdown, "%"),
+        None,
+        f"Drawdown dari ATH sebesar {abs(drawdown):.2f}%."
+    ))
 
     # 3. RSI
 
@@ -1687,11 +1688,11 @@ def etf_market_strategy_details(info, history):
         None
     ))
 
-    rows.append(detail_row(
+        rows.append(detail_row(
         "Base Strategy Score",
         display_value(base_score),
         base_score,
-        "Skor awal dari ATH Drawdown atau MA20/MA50."
+        base_explanation
     ))
 
     rows.append(detail_row(
