@@ -1544,6 +1544,7 @@ def etf_performance_details(etf_data):
     return rows
 
 
+
 # =========================================================
 # ETF PERSONAL MARKET STRATEGY DETAILS
 # =========================================================
@@ -1585,42 +1586,109 @@ def etf_market_strategy_details(info, history):
         (current_price / ath) - 1
     ) * 100
 
+    # ==========================================
+    # MOVING AVERAGES
+    # ==========================================
+
+    ma20 = safe_float(close.tail(20).mean())
+    ma50 = safe_float(close.tail(50).mean())
+
+    # ==========================================
+    # BASE STRATEGY SCORE
+    # ==========================================
+
     if drawdown <= -20:
         base_score = 100
         base_explanation = "Harga turun 20% atau lebih dari ATH."
+
     elif drawdown <= -10:
         base_score = 80
         base_explanation = "Harga turun 10%–20% dari ATH."
+
     else:
 
-        ma20 = close.tail(20).mean()
-        ma50 = close.tail(50).mean()
-
-        if current_price > ma20 and current_price > ma50:
+        if (
+            ma20 is not None
+            and ma50 is not None
+            and current_price > ma20
+            and current_price > ma50
+        ):
             base_score = 70
             base_explanation = "Harga berada di atas MA20 dan MA50."
+
         else:
             base_score = 45
             base_explanation = "Harga tidak berada di atas kedua moving average."
 
+    # ==========================================
+    # YTD SCORE CAP
+    # ==========================================
+
     if ytd_return > 30:
         final_score = min(base_score, 40)
         cap = 40
+
     elif ytd_return > 20:
         final_score = min(base_score, 60)
         cap = 60
+
     elif ytd_return > 10:
         final_score = min(base_score, 80)
         cap = 80
+
     else:
         final_score = base_score
         cap = None
+
+    # ==========================================
+    # DETAIL TABLE
+    # ==========================================
+
+    rows.append(detail_row(
+        "Current Price",
+        display_value(current_price),
+        None,
+        "Harga ETF terakhir."
+    ))
+
+    rows.append(detail_row(
+        "All-Time High",
+        display_value(ath),
+        None,
+        "Harga tertinggi sepanjang masa."
+    ))
 
     rows.append(detail_row(
         "ATH Drawdown",
         display_value(drawdown, "%"),
         None,
         base_explanation
+    ))
+
+    rows.append(detail_row(
+        "MA20",
+        display_value(ma20),
+        None,
+        "Rata-rata harga penutupan 20 hari perdagangan."
+    ))
+
+    rows.append(detail_row(
+        "MA50",
+        display_value(ma50),
+        None,
+        "Rata-rata harga penutupan 50 hari perdagangan."
+    ))
+
+    rows.append(detail_row(
+        "Price vs MA20",
+        "Above MA20" if ma20 is not None and current_price > ma20 else "Below / Equal MA20",
+        None
+    ))
+
+    rows.append(detail_row(
+        "Price vs MA50",
+        "Above MA50" if ma50 is not None and current_price > ma50 else "Below / Equal MA50",
+        None
     ))
 
     rows.append(detail_row(
@@ -1647,7 +1715,8 @@ def etf_market_strategy_details(info, history):
     rows.append(detail_row(
         "Final Personal Market Strategy",
         display_value(final_score),
-        final_score
+        final_score,
+        "Skor akhir setelah penerapan batas YTD."
     ))
 
     return rows
