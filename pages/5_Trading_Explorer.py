@@ -146,7 +146,7 @@ with col_market:
 with col_instrument:
 
     st.markdown(
-        '<div class="section-title">🔎 Instrument Search</div>',
+        '<div class="section-title">🔎 Ticker Search</div>',
         unsafe_allow_html=True
     )
 
