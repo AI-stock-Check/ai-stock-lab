@@ -172,52 +172,6 @@ if ticker:
 st.divider()
 
 
-# ==============================
-# MARKET SCANNER CARDS
-# ==============================
-
-st.markdown(
-    '<div class="section-title">📊 Market Scanner</div>',
-    unsafe_allow_html=True
-)
-
-col1, col2 = st.columns(2)
-
-with col1:
-
-    st.markdown("""
-    <div class="scanner-card">
-        <div class="card-icon">🟢</div>
-        <h3>Bullish Momentum</h3>
-        <p>Find instruments with positive price momentum and strong uptrends.</p>
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.markdown("""
-    <div class="scanner-card">
-        <div class="card-icon">🔵</div>
-        <h3>Near Breakout</h3>
-        <p>Find instruments approaching important resistance levels.</p>
-    </div>
-    """, unsafe_allow_html=True)
-
-with col2:
-
-    st.markdown("""
-    <div class="scanner-card">
-        <div class="card-icon">🔴</div>
-        <h3>Bearish Momentum</h3>
-        <p>Find instruments showing negative momentum and downtrends.</p>
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.markdown("""
-    <div class="scanner-card">
-        <div class="card-icon">🟠</div>
-        <h3>Oversold</h3>
-        <p>Find instruments with potentially oversold technical conditions.</p>
-    </div>
-    """, unsafe_allow_html=True)
 
 
 # ==============================
