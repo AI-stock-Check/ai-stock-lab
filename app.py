@@ -182,6 +182,11 @@ def load_price_history(ticker):
 st.markdown("""
 <style>
 
+/* MOVE MAIN CONTENT DOWN */
+.block-container {
+    padding-top: 2.5rem !important;
+}
+
 .beunta-header {
     text-align: center;
     padding: 10px 10px 8px;
