@@ -105,12 +105,13 @@ def get_dividend_candidates(market):
                 sortAsc=False
             )
 
+        
         # US ETFs / FUNDS
         elif market == "US ETFs":
 
             query = FundQuery(
-                "eq",
-                ["exchange", "PCX"]
+                "is-in",
+                ["exchange", "NAS", "NYQ", "ASE"]
             )
 
             response = yf.screen(
@@ -119,6 +120,7 @@ def get_dividend_candidates(market):
                 sortField="totalAssets",
                 sortAsc=False
             )
+
 
         # INDONESIA STOCKS
         elif market == "Indonesia Stocks":
