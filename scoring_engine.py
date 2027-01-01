@@ -1,3 +1,13 @@
+def average_score(scores):
+    valid_scores = [
+        score for score in scores
+        if score is not None and np.isfinite(score)
+    ]
+
+    if not valid_scores:
+        return None
+
+    return float(np.mean(valid_scores))
 def etf_quality_score(etf_data):
     scores = []
 
