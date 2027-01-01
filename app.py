@@ -308,14 +308,13 @@ st.divider()
 if analyze_button:
     if ticker_input not in available_tickers:
         st.error("Ticker tidak ditemukan dalam database market ini.")
-
     else:
         st.session_state["selected_ticker"] = ticker_input
         st.session_state["selected_market"] = market
-
         st.switch_page("pages/2_Analysis.py")
 
-     st.divider()
+
+st.divider()
 
 st.subheader("💰 Dividend Investment")
 
@@ -325,8 +324,8 @@ if st.button(
 ):
     st.switch_page("pages/4_Dividend_Screener.py")
 
+
 st.caption(
     f"Market: {market} | "
     f"Updated: {datetime.now(ZoneInfo('America/New_York')).strftime('%Y-%m-%d %H:%M %Z')}"
 )
-
