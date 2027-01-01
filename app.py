@@ -35,27 +35,28 @@ def load_us_stocks():
 
     url = "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt"
 
-    try:
-        response = requests.get(url, timeout=30)
-        response.raise_for_status()
+    response = requests.get(url, timeout=30)
+    response.raise_for_status()
 
-        df = pd.read_csv(StringIO(response.text), sep="|")
+    df = pd.read_csv(
+        StringIO(response.text),
+        sep="|"
+    )
 
-        df = df[
-            (df["ETF"] == "N") &
-            (df["Test Issue"] == "N") &
-            (df["Listing Exchange"].isin(["Q", "N", "A"]))
-        ]
+    st.write("NASDAQ columns:", df.columns.tolist())
+    st.write("NASDAQ rows:", len(df))
 
-        df = df.dropna(subset=["Symbol"])
-        df = df[
-            ~df["Symbol"].str.contains(r"[\$^]", na=False)
-        ]
+    df = df[
+        (df["ETF"].astype(str).str.strip() == "N") &
+        (df["Test Issue"].astype(str).str.strip() == "N") &
+        (df["Listing Exchange"].astype(str).str.strip().isin(["Q", "N", "A"]))
+    ]
 
-        return sorted(
-            df["Symbol"].astype(str).unique().tolist()
-        )
+    df = df.dropna(subset=["Symbol"])
 
+    return sorted(
+        df["Symbol"].astype(str).unique().tolist()
+    )
     except Exception as e:
         st.error(f"Gagal mengambil database saham US: {e}")
         return []
