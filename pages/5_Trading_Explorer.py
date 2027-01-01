@@ -98,65 +98,65 @@ st.divider()
 
 
 # ==============================
-# MARKET SELECTION
+# MARKET & INSTRUMENT SELECTION
 # ==============================
 
-st.markdown(
-    '<div class="section-title">🌎 Market Selection</div>',
-    unsafe_allow_html=True
-)
+col_market, col_instrument = st.columns([1, 1])
 
-market = st.selectbox(
-    "Select Trading Market",
-    [
-        "US Stocks",
-        "US ETFs",
-        "Indonesia Stocks"
-    ],
-    key="trading_market"
-)
+with col_market:
 
-
-if market == "US Stocks":
-
-    available_tickers = st.session_state.get(
-        "us_stocks_database", []
+    st.markdown(
+        '<div class="section-title">🌎 Market Selection</div>',
+        unsafe_allow_html=True
     )
 
-elif market == "US ETFs":
-
-    available_tickers = st.session_state.get(
-        "us_etfs_database", []
+    market = st.selectbox(
+        "Select Trading Market",
+        [
+            "US Stocks",
+            "US ETFs",
+            "Indonesia Stocks"
+        ],
+        key="trading_market"
     )
 
-else:
+    if market == "US Stocks":
 
-    available_tickers = st.session_state.get(
-        "indo_stocks_database", []
+        available_tickers = st.session_state.get(
+            "us_stocks_database", []
+        )
+
+    elif market == "US ETFs":
+
+        available_tickers = st.session_state.get(
+            "us_etfs_database", []
+        )
+
+    else:
+
+        available_tickers = st.session_state.get(
+            "indo_stocks_database", []
+        )
+
+    st.caption(
+        f"Available instruments: {len(available_tickers):,} tickers"
     )
 
 
-st.caption(
-    f"Available instruments: {len(available_tickers):,} tickers"
-)
+with col_instrument:
 
+    st.markdown(
+        '<div class="section-title">🔎 Instrument Search</div>',
+        unsafe_allow_html=True
+    )
 
-# ==============================
-# INSTRUMENT SEARCH
-# ==============================
-
-st.markdown(
-    '<div class="section-title">🔎 Instrument Search</div>',
-    unsafe_allow_html=True
-)
-
-ticker = st.selectbox(
-    "Search or select instrument",
-    options=[""] + available_tickers,
-    index=0,
-    placeholder="Search ticker: NVDA, VOO, BBCA.JK",
-    key="trading_ticker"
-)
+    ticker = st.selectbox(
+        "Search or select instrument",
+        options=[""] + available_tickers,
+        index=0,
+        placeholder="Search ticker: NVDA, VOO, BBCA.JK",
+        key="trading_ticker"
+    )
 
 
 if ticker:
