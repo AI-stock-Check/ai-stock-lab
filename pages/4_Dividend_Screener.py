@@ -28,6 +28,7 @@ CACHE_TTL = 3600
 # GET CANDIDATES FROM YAHOO FINANCE
 # ==========================================
 
+
 @st.cache_data(ttl=CACHE_TTL)
 def get_dividend_candidates(market):
 
@@ -45,10 +46,6 @@ def get_dividend_candidates(market):
                     EquityQuery(
                         "eq",
                         ["region", "us"]
-                    ),
-                    EquityQuery(
-                        "gt",
-                        ["dividendYield", 0]
                     )
                 ]
             )
@@ -56,7 +53,7 @@ def get_dividend_candidates(market):
             response = yf.screen(
                 query,
                 size=MAX_CANDIDATES,
-                sortField="dividendYield",
+                sortField="intradaymarketcap",
                 sortAsc=False
             )
 
@@ -90,10 +87,6 @@ def get_dividend_candidates(market):
                     EquityQuery(
                         "eq",
                         ["region", "id"]
-                    ),
-                    EquityQuery(
-                        "gt",
-                        ["dividendYield", 0]
                     )
                 ]
             )
@@ -101,7 +94,7 @@ def get_dividend_candidates(market):
             response = yf.screen(
                 query,
                 size=MAX_CANDIDATES,
-                sortField="dividendYield",
+                sortField="intradaymarketcap",
                 sortAsc=False
             )
 
@@ -113,7 +106,6 @@ def get_dividend_candidates(market):
         if not candidates:
             return []
 
-        # Remove duplicate tickers
         unique_candidates = []
         seen = set()
 
