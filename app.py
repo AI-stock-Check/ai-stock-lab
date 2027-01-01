@@ -218,8 +218,8 @@ st.markdown("""
 <div class="beunta-header">
     <div>
         <div class="beunta-title">
-            📈 Beunta Market AI <span class="eyes">👀</span>
-        </div>
+             <span class="chart-line">📈</span> Beunta Market AI <span class="eyes">👀</span>
+    </div>
         <div class="beunta-subtitle">
             Intelligent Investment Analysis
         </div>
