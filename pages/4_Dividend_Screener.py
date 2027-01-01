@@ -19,21 +19,17 @@ def get_dividend_candidates(market):
 
     if market == "US Stocks":
         region = "us"
-        quote_type = "EQUITY"
 
     elif market == "US ETFs":
         region = "us"
-        quote_type = "ETF"
 
     else:
         region = "id"
-        quote_type = "EQUITY"
 
     query = yf.EquityQuery(
         "and",
         [
             yf.EquityQuery("eq", ["region", region]),
-            yf.EquityQuery("eq", ["quoteType", quote_type]),
             yf.EquityQuery("gt", ["forward_dividend_yield", 0])
         ]
     )
@@ -45,8 +41,21 @@ def get_dividend_candidates(market):
         sortAsc=False
     )
 
-    return response.get("quotes", [])
+    quotes = response.get("quotes", [])
 
+    if market == "US ETFs":
+        quotes = [
+            stock for stock in quotes
+            if stock.get("quoteType") == "ETF"
+        ]
+
+    elif market == "US Stocks":
+        quotes = [
+            stock for stock in quotes
+            if stock.get("quoteType") == "EQUITY"
+        ]
+
+    return quotes
 
 # ==============================
 # STOCK DETAILS
