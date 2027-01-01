@@ -315,6 +315,15 @@ if analyze_button:
 
         st.switch_page("pages/2_Analysis.py")
 
+     st.divider()
+
+st.subheader("💰 Dividend Investment")
+
+if st.button(
+    "💰 Open Dividend Screener",
+    use_container_width=True
+):
+    st.switch_page("pages/4_Dividend_Screener.py")
 
 st.caption(
     f"Market: {market} | "
