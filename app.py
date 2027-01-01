@@ -269,6 +269,10 @@ us_stocks = load_us_stocks()
 us_etfs = load_us_etfs()
 indo_stocks = load_indonesia_stocks()
 
+st.write("US Stocks sample:", us_stocks[:5])
+st.write("US ETFs sample:", us_etfs[:5])
+st.write("Indonesia Stocks sample:", indo_stocks[:5])
+
 
 # ==============================
 # SHARE DATABASE WITH TRADING EXPLORER
