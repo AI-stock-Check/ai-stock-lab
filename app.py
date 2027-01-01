@@ -161,7 +161,7 @@ def load_price_history(ticker):
 # ==============================
 
 st.set_page_config(
-    page_title="Supercuan AI Stock Analyst",
+    page_title="Beunta Market AI",
     page_icon="📈",
     layout="wide"
 )
@@ -170,7 +170,7 @@ st.set_page_config(
 # HEADER
 # ==============================
 
-st.title("📈 Supercuan AI Stock Analyst")
+st.title("📈 Beunta Market AI")
 
 st.caption(
     "AI-Powered Stock & ETF Investment Analysis"
