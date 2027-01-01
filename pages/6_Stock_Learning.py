@@ -2082,7 +2082,6 @@ st.progress(progress)
 
 st.divider()
 
-
 # =========================================================
 # MODULE SELECTION & LEARNING CENTER
 # =========================================================
@@ -2093,6 +2092,64 @@ if "academy_selected_module" not in st.session_state:
 if "academy_selected_lesson" not in st.session_state:
     st.session_state.academy_selected_lesson = {}
 
+if "completed_lessons" not in st.session_state:
+    st.session_state.completed_lessons = []
+
+
+# =========================================================
+# MINIMAL CIRCLE DESIGN
+# =========================================================
+
+st.markdown("""
+<style>
+
+.module-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 22px 12px;
+    max-width: 900px;
+    margin: 25px auto;
+}
+
+.module-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: #172554;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 12px;
+    box-sizing: border-box;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.35;
+    margin: auto;
+    border: 1px solid rgba(255,255,255,0.15);
+}
+
+.module-info {
+    text-align: center;
+    font-size: 12px;
+    opacity: 0.7;
+    margin-top: 7px;
+}
+
+div[data-testid="stHorizontalBlock"] {
+    gap: 12px;
+}
+
+@media (max-width: 700px) {
+    .module-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+</style>
+""", unsafe_allow_html=True)
+
 
 # =========================================================
 # MODULE HOME PAGE
@@ -2100,67 +2157,71 @@ if "academy_selected_lesson" not in st.session_state:
 
 if st.session_state.academy_selected_module is None:
 
-    st.title("🎓 Choose Your Learning Module")
+    st.markdown(
+        "<h3 style='text-align:center;'>🎓 Choose Your Learning Module</h3>",
+        unsafe_allow_html=True
+    )
 
-    st.write(
-        "Select any module below and learn at your own pace. "
-        "You do not need to follow a specific order."
+    st.markdown(
+        "<p style='text-align:center; opacity:0.7;'>Choose any topic and learn at your own pace.</p>",
+        unsafe_allow_html=True
     )
 
     st.divider()
 
-    for i in range(0, len(COURSES), 2):
+    # Five columns, equal-sized circles
+    for start in range(0, len(COURSES), 5):
 
-        col1, col2 = st.columns(2)
+        cols = st.columns(5)
 
-        for col, module_index in zip(
-            [col1, col2],
-            [i, i + 1]
-        ):
+        for col_index, col in enumerate(cols):
+
+            module_index = start + col_index
 
             if module_index >= len(COURSES):
                 continue
 
             course = COURSES[module_index]
 
-            total_module_lessons = len(course["lessons"])
+            total_lessons = len(course["lessons"])
 
-            completed_module_lessons = sum(
-                1
-                for lesson_index in range(total_module_lessons)
+            completed_lessons = sum(
+                1 for lesson_index in range(total_lessons)
                 if f"{module_index}_{lesson_index}"
                 in st.session_state.completed_lessons
             )
 
-            module_progress = (
-                completed_module_lessons / total_module_lessons
-                if total_module_lessons else 0
+            progress = (
+                completed_lessons / total_lessons
+                if total_lessons else 0
             )
+
+            # Remove module emoji and numbering for cleaner circle text
+            module_name = course["title"].split("—")[-1].strip()
 
             with col:
 
-                with st.container(border=True):
+                st.markdown(
+                    f"""
+                    <div class="module-circle">
+                        {module_name}
+                    </div>
+                    <div class="module-info">
+                        {completed_lessons}/{total_lessons} lessons<br>
+                        {progress * 100:.0f}% completed
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
 
-                    st.markdown(
-                        f"### {course['title']}"
-                    )
+                if st.button(
+                    "Open",
+                    key=f"open_module_{module_index}",
+                    use_container_width=True
+                ):
 
-                    st.write(course["description"])
-
-                    st.caption(
-                        f"{completed_module_lessons}/{total_module_lessons} lessons completed"
-                    )
-
-                    st.progress(module_progress)
-
-                    if st.button(
-                        "📖 Open Module",
-                        key=f"open_module_{module_index}",
-                        use_container_width=True
-                    ):
-
-                        st.session_state.academy_selected_module = module_index
-                        st.rerun()
+                    st.session_state.academy_selected_module = module_index
+                    st.rerun()
 
 
 # =========================================================
@@ -2172,7 +2233,7 @@ else:
     module_index = st.session_state.academy_selected_module
     course = COURSES[module_index]
 
-    if st.button("⬅ Back to All Modules"):
+    if st.button("← All Modules"):
 
         st.session_state.academy_selected_module = None
         st.rerun()
@@ -2181,17 +2242,14 @@ else:
 
     st.title(course["title"])
 
-    st.write(course["description"])
-
-    st.divider()
+    st.caption(course["description"])
 
     # MODULE PROGRESS
 
     total_module_lessons = len(course["lessons"])
 
     completed_module_lessons = sum(
-        1
-        for lesson_index in range(total_module_lessons)
+        1 for lesson_index in range(total_module_lessons)
         if f"{module_index}_{lesson_index}"
         in st.session_state.completed_lessons
     )
@@ -2201,42 +2259,38 @@ else:
         if total_module_lessons else 0
     )
 
-    st.subheader("📊 Module Learning Progress")
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-        st.metric(
-            "Completed Lessons",
-            f"{completed_module_lessons}/{total_module_lessons}"
-        )
-
-    with col2:
-        st.metric(
-            "Progress",
-            f"{module_progress * 100:.0f}%"
-        )
-
     st.progress(module_progress)
+
+    st.caption(
+        f"{completed_module_lessons}/{total_module_lessons} lessons completed"
+    )
 
     st.divider()
 
     # LESSON SELECTION
 
-    st.subheader("📚 Module Chapters")
+    st.subheader("📚 Chapters")
 
     lesson_names = [
         lesson["title"]
         for lesson in course["lessons"]
     ]
 
+    if module_index not in st.session_state.academy_selected_lesson:
+        st.session_state.academy_selected_lesson[module_index] = 0
+
+    lesson_index = st.session_state.academy_selected_lesson[module_index]
+
     selected_lesson = st.selectbox(
-        "Choose a chapter to study",
+        "Choose a chapter",
         lesson_names,
+        index=lesson_index,
         key=f"lesson_selector_{module_index}"
     )
 
     lesson_index = lesson_names.index(selected_lesson)
+
+    st.session_state.academy_selected_lesson[module_index] = lesson_index
 
     lesson = course["lessons"][lesson_index]
 
@@ -2246,15 +2300,13 @@ else:
 
     # LESSON CONTENT
 
-    st.markdown(
-        f"### {lesson['title']}"
-    )
+    st.markdown(f"### {lesson['title']}")
 
     st.markdown(lesson["content"])
 
     st.divider()
 
-    # LESSON COMPLETION
+    # COMPLETION
 
     st.subheader("✅ Lesson Completion")
 
@@ -2291,10 +2343,7 @@ else:
         key=f"quiz_{lesson_id}"
     )
 
-    if st.button(
-        "Submit Answer",
-        key=f"submit_{lesson_id}"
-    ):
+    if st.button("Submit Answer", key=f"submit_{lesson_id}"):
 
         if quiz_answer is None:
 
@@ -2305,11 +2354,8 @@ else:
             answer_index = lesson["options"].index(quiz_answer)
 
             if answer_index == lesson["answer"]:
-
                 st.success("🎉 Correct! Excellent work.")
-
             else:
-
                 st.error("Incorrect answer. Please review the lesson.")
 
             st.info(lesson["explanation"])
@@ -2324,30 +2370,18 @@ else:
 
         if lesson_index > 0:
 
-            if st.button(
-                "⬅ Previous Lesson",
-                use_container_width=True
-            ):
+            if st.button("← Previous Lesson", use_container_width=True):
 
-                st.session_state[
-                    f"lesson_selector_{module_index}"
-                ] = lesson_names[lesson_index - 1]
-
+                st.session_state.academy_selected_lesson[module_index] = lesson_index - 1
                 st.rerun()
 
     with next_col:
 
         if lesson_index < len(lesson_names) - 1:
 
-            if st.button(
-                "Next Lesson ➜",
-                use_container_width=True
-            ):
+            if st.button("Next Lesson →", use_container_width=True):
 
-                st.session_state[
-                    f"lesson_selector_{module_index}"
-                ] = lesson_names[lesson_index + 1]
-
+                st.session_state.academy_selected_lesson[module_index] = lesson_index + 1
                 st.rerun()
 
         else:
