@@ -496,10 +496,9 @@ def etf_performance_score(etf_data):
 # =========================================================
 
 def etf_market_strategy_score(info, history):
-
     close = get_close_series(history)
 
-    if close is None or len(close) < 50:
+    if close.empty or len(close) < 50:
         return None
 
     current_price = safe_float(close.iloc[-1])
@@ -508,28 +507,49 @@ def etf_market_strategy_score(info, history):
     if current_price is None or ath is None or ath <= 0:
         return None
 
-    drawdown = (current_price - ath) / ath * 100
+    # Hitung YTD berdasarkan data tahun berjalan
+    last_date = close.index[-1]
+    current_year = last_date.year
 
-    # 20% or more below ATH = STRONG BUY
-    if drawdown <= -20:
-        return 100
+    ytd_data = close[close.index.year == current_year]
 
-    # 10% or more below ATH = BUY
-    elif drawdown <= -10:
-        return 80
-
-    # Market bullish = BUY DCA
-    ma20 = safe_float(close.rolling(20).mean().iloc[-1])
-    ma50 = safe_float(close.rolling(50).mean().iloc[-1])
-
-    if ma20 is None or ma50 is None:
+    if ytd_data.empty:
         return None
 
-    if current_price > ma20 and current_price > ma50:
-        return 70
+    year_start_price = safe_float(ytd_data.iloc[0])
 
-    # Otherwise HOLD
-    return 45
+    if year_start_price is None or year_start_price <= 0:
+        return None
+
+    ytd_return = (
+        (current_price / year_start_price) - 1
+    ) * 100
+
+    # Skor berdasarkan jarak dari ATH
+    drawdown = ((current_price / ath) - 1) * 100
+
+    if drawdown <= -20:
+        score = 100
+    elif drawdown <= -10:
+        score = 80
+    else:
+        ma20 = close.tail(20).mean()
+        ma50 = close.tail(50).mean()
+
+        if current_price > ma20 and current_price > ma50:
+            score = 70
+        else:
+            score = 45
+
+    # Batasi skor berdasarkan kenaikan YTD
+    if ytd_return > 30:
+        score = min(score, 40)
+    elif ytd_return > 20:
+        score = min(score, 60)
+    elif ytd_return > 10:
+        score = min(score, 80)
+
+    return score
 
 
 # =========================================================
