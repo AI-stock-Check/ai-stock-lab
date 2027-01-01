@@ -172,13 +172,14 @@ st.set_page_config(
 # BEUNTA MARKET AI HEADER
 # ==============================
 
+
 st.markdown("""
 <style>
 .beunta-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 5px 20px 5px;
+    padding: 10px 5px 20px;
     gap: 20px;
 }
 
@@ -190,8 +191,8 @@ st.markdown("""
 
 .eyes {
     display: inline-block;
-    transform-origin: center;
     animation: blink 4s infinite;
+    transform-origin: center;
 }
 
 @keyframes blink {
@@ -208,13 +209,10 @@ st.markdown("""
 .stock-chart {
     width: 150px;
     height: 90px;
-    overflow: visible;
     flex-shrink: 0;
 }
 
 .stock-animation {
-    transform-box: fill-box;
-    transform-origin: center;
     animation: marketMove 3s ease-in-out infinite alternate;
 }
 
@@ -239,14 +237,8 @@ st.markdown("""
 }
 
 @media (max-width: 600px) {
-    .beunta-title {
-        font-size: 25px;
-    }
-
-    .stock-chart {
-        width: 95px;
-        height: 65px;
-    }
+    .beunta-title { font-size: 25px; }
+    .stock-chart { width: 95px; height: 65px; }
 }
 </style>
 
@@ -255,7 +247,6 @@ st.markdown("""
         <div class="beunta-title">
             📈 Beunta Market AI <span class="eyes">👀</span>
         </div>
-
         <div class="beunta-subtitle">
             Intelligent Investment Analysis
         </div>
@@ -274,19 +265,13 @@ st.markdown("""
                 d="M5 75 L30 60 L50 68 L75 35 L95 48 L120 20 L145 30 L175 5 L175 100 L5 100 Z"
                 fill="url(#stockGradient)"
             />
-
             <polyline
                 class="stock-line"
                 points="5,75 30,60 50,68 75,35 95,48 120,20 145,30 175,5"
             />
-
             <circle cx="175" cy="5" r="5" fill="#16c784">
-                <animate
-                    attributeName="r"
-                    values="4;7;4"
-                    dur="1.5s"
-                    repeatCount="indefinite"
-                />
+                <animate attributeName="r" values="4;7;4"
+                    dur="1.5s" repeatCount="indefinite"/>
             </circle>
         </g>
     </svg>
@@ -294,8 +279,8 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 st.caption("AI-Powered Stock & ETF Investment Analysis")
-
 st.divider()
+
 
 # ==============================
 # LOAD STOCK DATABASE
