@@ -479,7 +479,8 @@ def get_stock_details(ticker):
             "Data Warning": warning_text
         }
 
-        
+      except Exception:
+        return None  
 
 
 # ==========================================
