@@ -184,7 +184,7 @@ st.markdown("""
 
 /* MOVE MAIN CONTENT DOWN */
 .block-container {
-    padding-top: 10rem !important;
+    padding-top: 1rem !important;
 }
 
 .beunta-header {
@@ -300,7 +300,14 @@ with col3:
         f"<div style='text-align:center;'><b>Total US ETF</b><br>{len(us_etfs):,}</div>",
         unsafe_allow_html=True
     )
+# ==============================
+# SPACING BEFORE MARKET SELECTION
+# ==============================
 
+st.markdown(
+    "<div style='height: 55px;'></div>",
+    unsafe_allow_html=True
+)
 
 # ==============================
 # MARKET, TICKER & ANALYZE - ONE ROW
