@@ -61,7 +61,7 @@ else:
     available_tickers = st.session_state.get(
         "indo_stocks_database", []
     )
-
+st.caption(f"Total ticker tersedia: {len(available_tickers):,}")
 
 # ==============================
 # TICKER SELECTION
