@@ -1015,94 +1015,141 @@ if (
 
     else:
 
-        # =================================================
-        # YAHOO FINANCE / WALL STREET ANALYST
-        # =================================================
+       
+# =================================================
+# YAHOO FINANCE / WALL STREET ANALYST
+# =================================================
 
-        st.subheader(
-            "🌎 Yahoo Finance / Wall Street Analyst"
-        )
+st.subheader("🌎 Yahoo Finance / Wall Street Analyst")
 
-        st.caption(
-            "External analyst recommendations and price targets."
-        )
+st.caption(
+    "Real analyst consensus and price targets retrieved "
+    "from Yahoo Finance."
+)
 
-        analyst_rows = []
+# Independent candidates:
+# Do not use Beunta bullish forecast results here.
+yahoo_candidates = (
+    data.sort_values(
+        "Avg Dollar Volume 20D",
+        ascending=False
+    )
+    .head(100)
+    .copy()
+)
 
-        progress = st.progress(0)
+st.info(
+    f"Checking Yahoo analyst coverage for "
+    f"{len(yahoo_candidates)} liquid tickers. "
+    "This scan is independent of Beunta AI predictions."
+)
 
-        for i, (_, row) in enumerate(
-            forecast_data.iterrows()
-        ):
+analyst_rows = []
 
-            analyst = get_analyst_benchmark(
-                row["Ticker"],
-                float(row["Price"])
+progress = st.progress(0)
+
+for i, (_, row) in enumerate(yahoo_candidates.iterrows()):
+
+    analyst = get_analyst_benchmark(
+        row["Ticker"],
+        float(row["Price"])
+    )
+
+    if analyst["Covered"]:
+
+        analyst_rows.append({
+
+            "Ticker": row["Ticker"],
+
+            "Recommendation": analyst["Recommendation"],
+
+            "Analysts": analyst["Analyst Count"],
+
+            "Strong Buy": analyst["Strong Buy"],
+
+            "Buy": analyst["Buy"],
+
+            "Hold": analyst["Hold"],
+
+            "Sell": analyst["Sell"],
+
+            "Strong Sell": analyst["Strong Sell"],
+
+            "Current Price": format_price(
+                row["Price"]
+            ),
+
+            "Average Target": format_price(
+                analyst["Target Price"]
+            ),
+
+            "Target Upside": format_percent(
+                analyst["Target Upside"]
+            ),
+
+            "High Target": format_price(
+                analyst["Target High"]
+                if analyst["Target High"] is not None
+                else np.nan
+            ),
+
+            "Low Target": format_price(
+                analyst["Target Low"]
+                if analyst["Target Low"] is not None
+                else np.nan
             )
+        })
 
-            analyst_rows.append({
+    progress.progress(
+        (i + 1) / len(yahoo_candidates)
+    )
 
-                "Ticker": row["Ticker"],
+progress.empty()
 
-                "Recommendation": analyst[
-                    "Recommendation"
-                ],
+if analyst_rows:
 
-                "Analysts": (
-                    analyst["Analyst Count"]
-                    if analyst["Analyst Count"] is not None
-                    else "N/A"
-                ),
+    yahoo_df = pd.DataFrame(analyst_rows)
 
-                "Current Price": format_price(
-                    row["Price"]
-                ),
+    # Sort using actual Yahoo analyst target upside
+    yahoo_df["_upside_sort"] = [
+        get_analyst_benchmark(
+            row["Ticker"],
+            float(yahoo_candidates.loc[
+                yahoo_candidates["Ticker"] == row["Ticker"],
+                "Price"
+            ].iloc[0])
+        )["Target Upside"]
+        for _, row in yahoo_df.iterrows()
+    ]
 
-                "Average Target": format_price(
-                    analyst["Target Price"]
-                    if analyst["Target Price"] is not None
-                    else np.nan
-                ),
+    yahoo_df = yahoo_df.sort_values(
+        "_upside_sort",
+        ascending=False
+    ).head(20)
 
-                "Upside": format_percent(
-                    analyst["Analyst Upside"]
-                    if analyst["Analyst Upside"] is not None
-                    else np.nan
-                ),
+    yahoo_df = yahoo_df.drop(
+        columns=["_upside_sort"]
+    )
 
-                "High Target": format_price(
-                    analyst["Target High"]
-                    if analyst["Target High"] is not None
-                    else np.nan
-                ),
+    st.dataframe(
+        yahoo_df,
+        use_container_width=True,
+        hide_index=True
+    )
 
-                "Low Target": format_price(
-                    analyst["Target Low"]
-                    if analyst["Target Low"] is not None
-                    else np.nan
-                )
-            })
+    st.caption(
+        "Only tickers with Yahoo analyst coverage and an available "
+        "average target price are displayed. Target upside is calculated "
+        "from Yahoo's analyst target and current market price."
+    )
 
-            progress.progress(
-                (i + 1) / len(forecast_data)
-            )
+else:
 
-        progress.empty()
+    st.warning(
+        "Yahoo Finance returned no usable analyst price targets "
+        "for the scanned tickers. No analyst predictions are fabricated."
+    )
 
-        analyst_display = pd.DataFrame(
-            analyst_rows
-        )
-
-        st.dataframe(
-            analyst_display,
-            use_container_width=True,
-            hide_index=True
-        )
-
-        st.caption(
-            "Analyst targets are estimates, generally for the next 12 months. "
-            "Coverage varies by ticker. N/A means data is unavailable."
-        )
 
         # =================================================
         # BEUNTA AI MODEL
