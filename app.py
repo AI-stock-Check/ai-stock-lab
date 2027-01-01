@@ -170,7 +170,69 @@ st.set_page_config(
 # HEADER
 # ==============================
 
-st.title("📈 Beunta Market AI 👀")
+st.markdown("""
+<style>
+.beunta-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 5px 20px 5px;
+}
+
+.beunta-title {
+    font-size: 38px;
+    font-weight: 800;
+    color: var(--text-color);
+}
+
+.eyes {
+    display: inline-block;
+    animation: blink 4s infinite;
+    transform-origin: center;
+}
+
+@keyframes blink {
+    0%, 45%, 48%, 100% { transform: scaleY(1); }
+    46%, 47% { transform: scaleY(0.08); }
+}
+
+.stock-chart {
+    width: 150px;
+    height: 90px;
+}
+
+.stock-line {
+    fill: none;
+    stroke: #16c784;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 300;
+    animation: marketMove 3s ease-in-out infinite alternate;
+}
+
+@keyframes marketMove {
+    from { transform: translateY(8px); }
+    to { transform: translateY(-8px); }
+}
+</style>
+
+<div class="beunta-header">
+    <div>
+        <div class="beunta-title">
+            📈 Beunta Market AI <span class="eyes">👀</span>
+        </div>
+        <div style="opacity:0.65;">
+            Intelligent Investment Analysis
+        </div>
+    </div>
+
+    <svg class="stock-chart" viewBox="0 0 180 100">
+        <polyline class="stock-line"
+        points="5,75 30,60 50,68 75,35 95,48 120,20 145,30 175,5"/>
+    </svg>
+</div>
+""", unsafe_allow_html=True)
 
 st.caption(
     "AI-Powered Stock & ETF Investment Analysis"
