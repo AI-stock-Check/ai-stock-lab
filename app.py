@@ -174,12 +174,29 @@ st.set_page_config(
 
 
 st.markdown("""
-.stock-chart {
-    width: 150px;
-    height: 90px;
+<style>
+.beunta-header {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    justify-content: center;
+    padding: 10px 5px 20px;
+    gap: 20px;
+}
+
+.beunta-title {
+    font-size: 38px;
+    font-weight: 800;
+}
+
+.beunta-subtitle {
+    font-size: 15px;
+    opacity: 0.65;
+    margin-top: 5px;
+}
+
+.eyes {
+    display: inline-block;
+    animation: blink 4s infinite;
 }
 
 .chart-line {
@@ -187,10 +204,16 @@ st.markdown("""
     animation: marketMove 2s ease-in-out infinite alternate;
 }
 
+@keyframes blink {
+    0%, 45%, 48%, 100% { transform: scaleY(1); }
+    46%, 47% { transform: scaleY(0.08); }
+}
+
 @keyframes marketMove {
     from { transform: translateY(8px); }
     to { transform: translateY(-8px); }
 }
+</style>
 
 <div class="beunta-header">
     <div>
@@ -201,18 +224,12 @@ st.markdown("""
             Intelligent Investment Analysis
         </div>
     </div>
-
-   <div class="stock-chart">
-    <div class="chart-line">
-        📈
-    </div>
-</div> 
-
+    <div class="chart-line">📈</div>
+</div>
 """, unsafe_allow_html=True)
 
 st.caption("AI-Powered Stock & ETF Investment Analysis")
 st.divider()
-
 
 # ==============================
 # LOAD STOCK DATABASE
