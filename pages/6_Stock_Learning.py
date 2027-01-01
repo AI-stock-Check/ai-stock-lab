@@ -2435,9 +2435,9 @@ def render_lesson_visual(lesson):
     </style>
     """, unsafe_allow_html=True)
 
-    st.markdown(
-        f"""
-        <div class="visual-panel">
+    st.html(
+    f"""
+    <div class="visual-panel">
             <div class="visual-title">📊 {escape(guide['title'])}</div>
             <div class="visual-subtitle">{escape(guide['subtitle'])}</div>
         """,
