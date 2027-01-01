@@ -2121,13 +2121,7 @@ with col2:
 with col3:
     st.metric("Completion", f"{progress * 100:.0f}%")
 
-st.progress(progress)
 
-
-st.markdown(
-    '<div class="academy-section-subtitle">Choose any topic and learn at your own pace.</div>',
-    unsafe_allow_html=True
-)
 
 # =========================================================
 # MODULE SELECTION & LEARNING CENTER
