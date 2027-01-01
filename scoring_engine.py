@@ -1688,7 +1688,7 @@ def etf_market_strategy_details(info, history):
         None
     ))
 
-        rows.append(detail_row(
+    rows.append(detail_row(
         "Base Strategy Score",
         display_value(base_score),
         base_score,
@@ -1717,7 +1717,6 @@ def etf_market_strategy_details(info, history):
     ))
 
     return rows
-
 
 # =========================================================
 # BUILD ALL COMPONENT DETAILS
