@@ -1054,7 +1054,7 @@ if (
         f"Checking Yahoo analyst coverage for "
         f"{len(yahoo_candidates)} liquid tickers."
     )
-
+    
     analyst_rows = []
     covered_count = 0
 
@@ -1072,7 +1072,6 @@ if (
 
         if analyst["Bullish"]:
 
-            
             analyst_rows.append({
 
                 "Ticker": row["Ticker"],
@@ -1105,10 +1104,12 @@ if (
                     else np.nan
                 ),
 
+                # Internal data for filtering and sorting
+                "_strong_buy": analyst["Strong Buy"],
+                "_buy": analyst["Buy"],
                 "_upside_sort": analyst["Target Upside"]
 
             })
-
 
         progress.progress(
             (i + 1) / len(yahoo_candidates)
@@ -1116,30 +1117,121 @@ if (
 
     progress.empty()
 
+    # =====================================================
+    # BUY + STRONG BUY FILTER
+    # =====================================================
+
     if analyst_rows:
 
         yahoo_df = pd.DataFrame(analyst_rows)
 
-        yahoo_df = yahoo_df.sort_values(
+        st.markdown("**Filter Bullish Analyst Votes**")
+
+        analyst_filter = st.selectbox(
+            "Minimum combined BUY + STRONG BUY votes",
+            options=[
+                "All Coverage",
+                "At least 3 votes",
+                "At least 5 votes",
+                "At least 10 votes",
+                "At least 15 votes",
+                "At least 20 votes"
+            ],
+            index=2,
+            key="yahoo_analyst_filter"
+        )
+
+        minimum_buy_votes = {
+            "All Coverage": 0,
+            "At least 3 votes": 3,
+            "At least 5 votes": 5,
+            "At least 10 votes": 10,
+            "At least 15 votes": 15,
+            "At least 20 votes": 20
+        }[analyst_filter]
+
+        # Filter using actual Yahoo recommendation counts
+        filtered_df = yahoo_df[
+            (
+                yahoo_df["_strong_buy"] +
+                yahoo_df["_buy"]
+            ) >= minimum_buy_votes
+        ].copy()
+
+        # Sort by analyst target upside
+        filtered_df = filtered_df.sort_values(
             "_upside_sort",
             ascending=False
         ).head(20)
 
-        yahoo_df = yahoo_df.drop(
-            columns=["_upside_sort"]
+        # Remove internal calculation columns
+        filtered_df = filtered_df.drop(
+            columns=[
+                "_strong_buy",
+                "_buy",
+                "_upside_sort"
+            ]
         )
 
         st.success(
-            f"Found {len(analyst_rows)} Yahoo analyst-backed "
-            f"bullish candidates. "
-            f"Analyst-covered tickers checked: {covered_count}."
+            f"Found {len(filtered_df)} matching stocks | "
+            f"Analyst-covered tickers checked: {covered_count}"
         )
 
-        st.dataframe(
-            yahoo_df,
-            use_container_width=True,
-            hide_index=True
-        )
+        if filtered_df.empty:
+
+            st.warning(
+                "No stocks match the selected BUY + STRONG BUY vote threshold."
+            )
+
+        else:
+
+            # -----------------------------------------
+            # WALL STREET VIEW COLORS
+            # -----------------------------------------
+
+            def color_wallstreet(value):
+
+                if value == "STRONG BUY":
+
+                    return (
+                        "background-color: #198754;"
+                        "color: white;"
+                        "font-weight: bold;"
+                        "text-align: center;"
+                    )
+
+                elif value == "BUY":
+
+                    return (
+                        "background-color: #d1e7dd;"
+                        "color: #146c43;"
+                        "font-weight: bold;"
+                        "text-align: center;"
+                    )
+
+                return "text-align: center;"
+
+            styled_table = (
+                filtered_df.style
+                .map(
+                    color_wallstreet,
+                    subset=["Wall Street View"]
+                )
+                .set_properties(
+                    subset=["Wall Street View", "Analysts"],
+                    **{
+                        "text-align": "center",
+                        "vertical-align": "middle"
+                    }
+                )
+            )
+
+            st.dataframe(
+                styled_table,
+                use_container_width=True,
+                hide_index=True
+            )
 
     else:
 
@@ -1151,11 +1243,12 @@ if (
 
     st.caption(
         "Source: Yahoo Finance analyst data. "
-        "Bullish classification requires a Buy/Strong Buy consensus "
-        "and a positive average analyst target upside. "
-        "Target upside is calculated against the current market price."
+        "Bullish classification requires a Buy/Strong Buy recommendation "
+        "and positive analyst target upside. "
+        "Filter is based on the actual Strong Buy + Buy recommendation counts."
     )
 
+    
     # =====================================================
     # 12B. BEUNTA AI MODEL
     # =====================================================
