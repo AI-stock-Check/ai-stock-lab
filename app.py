@@ -413,6 +413,21 @@ if st.button(
 
 
 # ==============================
+# TRADING EXPLORER
+# ==============================
+
+st.divider()
+
+st.subheader("⚡ Trading Explorer")
+
+if st.button(
+    "⚡ Open Trading Explorer",
+    use_container_width=True
+):
+    st.switch_page("pages/5_Trading_Explorer.py")
+
+
+# ==============================
 # FOOTER
 # ==============================
 
