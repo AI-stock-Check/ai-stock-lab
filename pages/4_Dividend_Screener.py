@@ -19,82 +19,23 @@ MAX_CANDIDATES = 50
 MAX_RESULTS = 50
 CACHE_TTL = 3600
 
+st.cache_data.clear()
 
 # ==========================================
 # GET CANDIDATES FROM YAHOO FINANCE
 # ==========================================
 
-@st.cache_data(ttl=CACHE_TTL)
-def get_dividend_candidates(market):
-
-    if market == "US Stocks":
-
-        query = yf.EquityQuery(
-            "and",
-            [
-                yf.EquityQuery("eq", ["region", "us"]),
-                yf.EquityQuery(
-                    "is-in",
-                    ["exchange", "NMS", "NYQ", "ASE"]
-                ),
-                yf.EquityQuery("gt", ["dividendyield", 0])
-            ]
-        )
-
-        response = yf.screen(
-            query,
-            size=MAX_CANDIDATES,
-            sortField="dividendyield",
-            sortAsc=False
-        )
-
-    elif market == "Indonesia Stocks":
-
-        query = yf.EquityQuery(
-            "and",
-            [
-                yf.EquityQuery("eq", ["region", "id"]),
-                yf.EquityQuery("eq", ["exchange", "JKT"]),
-                yf.EquityQuery("gt", ["dividendyield", 0])
-            ]
-        )
-
-        response = yf.screen(
-            query,
-            size=MAX_CANDIDATES,
-            sortField="dividendyield",
-            sortAsc=False
-        )
-
-    else:
-
-        query = yf.ETFQuery(
-            "eq",
-            ["region", "us"]
-        )
-
-        response = yf.screen(
-            query,
-            size=MAX_CANDIDATES,
-            sortField="fundnetassets",
-            sortAsc=False
-        )
-
-    return response.get("quotes", [])
-
-
-# ==========================================
-# GET STOCK / ETF DIVIDEND DETAILS
-# ==========================================
 
 @st.cache_data(ttl=CACHE_TTL)
 def get_stock_details(ticker):
 
     try:
-
         stock = yf.Ticker(ticker)
 
-        # Download 3 years to inspect dividend regularity
+        # ==================================
+        # HISTORICAL DATA
+        # ==================================
+
         history = stock.history(
             period="3y",
             auto_adjust=False,
@@ -104,15 +45,9 @@ def get_stock_details(ticker):
         if history.empty:
             return None
 
-        history = history.dropna(subset=["Close"])
+        history = history.dropna(subset=["Close"]).copy()
 
-        # ==================================
-        # CURRENT STOCK PRICE
-        # ==================================
-
-        price = float(history["Close"].iloc[-1])
-
-        if not np.isfinite(price) or price <= 0:
+        if history.empty:
             return None
 
         # Normalize date index
@@ -121,119 +56,95 @@ def get_stock_details(ticker):
         if history.index.tz is not None:
             history.index = history.index.tz_localize(None)
 
+        today = date.today()
+        current_year = today.year
+
+        # ==================================
+        # CURRENT PRICE
+        # ==================================
+
+        price = float(history["Close"].iloc[-1])
+
+        if not np.isfinite(price) or price <= 0:
+            return None
+
         # ==================================
         # YTD PRICE PERFORMANCE
         # ==================================
 
-        today = date.today()
-        current_year = today.year
+        current_year_data = history[
+            history.index.year == current_year
+        ]
 
-        try:
-            ytd_history = stock.history(
-                period="ytd",
-                auto_adjust=False
+        previous_year_data = history[
+            history.index.year < current_year
+        ]
+
+        ytd_return = None
+
+        if (
+            not current_year_data.empty
+            and not previous_year_data.empty
+        ):
+
+            current_close = float(
+                current_year_data["Close"].iloc[-1]
             )
 
-            previous_history = stock.history(
-                period="1y",
-                auto_adjust=False
+            previous_close = float(
+                previous_year_data["Close"].iloc[-1]
             )
 
-            if not ytd_history.empty and not previous_history.empty:
+            if (
+                np.isfinite(current_close)
+                and np.isfinite(previous_close)
+                and previous_close > 0
+            ):
 
-                current_close = float(
-                    ytd_history["Close"].dropna().iloc[-1]
-                )
-
-                previous_year_data = previous_history[
-                    previous_history.index.year < current_year
-                ]
-
-                if not previous_year_data.empty:
-
-                    previous_close = float(
-                        previous_year_data["Close"].dropna().iloc[-1]
-                    )
-
-                    ytd_return = (
-                        (current_close / previous_close) - 1
-                    ) * 100
-
-                else:
-                    ytd_return = None
-
-            else:
-                ytd_return = None
-
-        except Exception:
-            ytd_return = None
+                ytd_return = (
+                    (current_close / previous_close) - 1
+                ) * 100
 
         # ==================================
-        # EXACT TTM DIVIDEND: LAST 365 DAYS
+        # TTM DIVIDEND - LAST 365 DAYS
         # ==================================
+
+        if "Dividends" not in history.columns:
+            return None
 
         cutoff = today - timedelta(days=365)
 
         history_dates = history.index.date
 
-        ttm_history = history.loc[
-            [
-                d >= cutoff and d <= today
-                for d in history_dates
-            ]
+        ttm_mask = [
+            cutoff <= d <= today
+            for d in history_dates
         ]
 
-        
-
-
-        # ==================================
-        # EXACT TTM DIVIDEND: LAST 365 DAYS
-        # ==================================
-
-        cutoff = today - timedelta(days=365)
-
-        ttm_history = history.loc[
-            [d >= cutoff and d <= today for d in history_dates]
-        ]
-
-        
-        # ==================================
-        # EXACT TTM DIVIDEND: LAST 365 DAYS
-        # ==================================
-
-        today = date.today()
-        cutoff = today - timedelta(days=365)
-
-        history_dates = pd.to_datetime(
-            history.index
-        ).date
-
-        ttm_history = history.loc[
-            [d >= cutoff and d <= today for d in history_dates]
-        ]
-
-        if "Dividends" not in history.columns:
-            return None
+        ttm_history = history.loc[ttm_mask]
 
         ttm_dividends = (
-            ttm_history["Dividends"]
-            .fillna(0)
+            ttm_history["Dividends"].fillna(0)
         )
 
         ttm_dividend = float(ttm_dividends.sum())
 
-        if not np.isfinite(ttm_dividend) or ttm_dividend <= 0:
+        if (
+            not np.isfinite(ttm_dividend)
+            or ttm_dividend <= 0
+        ):
             return None
 
-        ttm_yield = (ttm_dividend / price) * 100
+        ttm_yield = (
+            ttm_dividend / price
+        ) * 100
 
         # ==================================
         # DIVIDEND PAYMENT REGULARITY
         # ==================================
 
         all_dividends = (
-            history["Dividends"]
-            .fillna(0)
+            history["Dividends"].fillna(0)
         )
 
         all_dividends = all_dividends[
@@ -296,7 +207,10 @@ def get_stock_details(ticker):
         try:
 
             if forward_dividend is not None:
-                forward_dividend = float(forward_dividend)
+
+                forward_dividend = float(
+                    forward_dividend
+                )
 
                 if (
                     not np.isfinite(forward_dividend)
@@ -351,6 +265,7 @@ def get_stock_details(ticker):
                     ex_date,
                     unit="s"
                 ).date()
+
             except Exception:
                 ex_date = None
 
@@ -387,6 +302,10 @@ def get_stock_details(ticker):
             else "No Flag"
         )
 
+        # ==================================
+        # RETURN DATA
+        # ==================================
+
         return {
             "Price": price,
             "YTD Return (%)": ytd_return,
@@ -402,8 +321,9 @@ def get_stock_details(ticker):
             "Data Warning": warning_text
         }
 
-    except Exception:
+    except Exception as e:
         return None
+
 
 
 # ==========================================
