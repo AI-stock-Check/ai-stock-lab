@@ -184,7 +184,7 @@ st.markdown("""
 
 /* MOVE MAIN CONTENT DOWN */
 .block-container {
-    padding-top: 25rem !important;
+    padding-top: 10rem !important;
 }
 
 .beunta-header {
