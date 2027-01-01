@@ -15,25 +15,11 @@ st.set_page_config(
 # YAHOO FINANCE DIVIDEND SCREENER
 # ==============================
 
-@st.cache_data(ttl=3600)
-def get_dividend_candidates(region):
-
-    query = yf.EquityQuery(
-        "and",
-        [
-            yf.EquityQuery("eq", ["region", region]),
-            yf.EquityQuery("gt", ["forward_dividend_yield", 0])
-        ]
-    )
-
-    response = yf.screen(
-        query,
-        size=50,
-        sortField="forward_dividend_yield",
-        sortAsc=False
-    )
-
-    return response.get("quotes", [])
+market = st.radio(
+    "Select Market",
+    ["US Stocks", "US ETFs", "Indonesia Stocks"],
+    horizontal=True
+)
 
 
 # ==============================
@@ -122,14 +108,23 @@ if st.button(
     use_container_width=True
 ):
 
-    region = "us" if market == "US Stocks" else "id"
+    if market == "US Stocks":
+        region = "us"
+        quote_type = "EQUITY"
 
-    progress = st.progress(0)
+    elif market == "US ETFs":
+        region = "us"
+        quote_type = "ETF"
+
+    else:
+        region = "id"
+        quote_type = "EQUITY"
+
+progress = st.progress(0)
     status = st.empty()
 
     try:
-        candidates = get_dividend_candidates(region)
-
+        candidates = get_dividend_candidates(region, quote_type)
         if not candidates:
             st.warning(
                 "Yahoo Finance tidak menemukan kandidat saham dividen."
