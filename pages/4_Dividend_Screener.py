@@ -451,16 +451,16 @@ def get_stock_details(ticker):
         # ==================================
         # RETURN DATA
         # ==================================
-
+        
         return {
 
             "Price": price,
 
-            "YTD Return (%)": ytd_return,
-
             "TTM Dividend": ttm_dividend,
 
             "TTM Yield (%)": ttm_yield,
+
+            "YTD Return (%)": ytd_return,
 
             "Forward Dividend": forward_dividend,
 
@@ -479,8 +479,7 @@ def get_stock_details(ticker):
             "Data Warning": warning_text
         }
 
-    except Exception:
-        return None
+        
 
 
 # ==========================================
