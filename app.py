@@ -174,73 +174,23 @@ st.set_page_config(
 
 
 st.markdown("""
-<style>
-.beunta-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 5px 20px;
-    gap: 20px;
-}
-
-.beunta-title {
-    font-size: 38px;
-    font-weight: 800;
-    color: var(--text-color);
-}
-
-.eyes {
-    display: inline-block;
-    animation: blink 4s infinite;
-    transform-origin: center;
-}
-
-@keyframes blink {
-    0%, 45%, 48%, 100% { transform: scaleY(1); }
-    46%, 47% { transform: scaleY(0.08); }
-}
-
-.beunta-subtitle {
-    opacity: 0.65;
-    font-size: 15px;
-    margin-top: 5px;
-}
-
 .stock-chart {
     width: 150px;
     height: 90px;
-    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.stock-animation {
-    animation: marketMove 3s ease-in-out infinite alternate;
-}
-
-.stock-line {
-    fill: none;
-    stroke: #16c784;
-    stroke-width: 4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 300;
-    animation: drawLine 3s ease-in-out infinite alternate;
+.chart-line {
+    font-size: 65px;
+    animation: marketMove 2s ease-in-out infinite alternate;
 }
 
 @keyframes marketMove {
-    from { transform: translateY(7px); }
-    to { transform: translateY(-7px); }
+    from { transform: translateY(8px); }
+    to { transform: translateY(-8px); }
 }
-
-@keyframes drawLine {
-    from { stroke-dashoffset: 300; }
-    to { stroke-dashoffset: 0; }
-}
-
-@media (max-width: 600px) {
-    .beunta-title { font-size: 25px; }
-    .stock-chart { width: 95px; height: 65px; }
-}
-</style>
 
 <div class="beunta-header">
     <div>
@@ -252,30 +202,12 @@ st.markdown("""
         </div>
     </div>
 
-    <svg class="stock-chart" viewBox="0 0 180 100">
-        <defs>
-            <linearGradient id="stockGradient" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0%" stop-color="#16c784" stop-opacity="0.05"/>
-                <stop offset="100%" stop-color="#16c784" stop-opacity="0.4"/>
-            </linearGradient>
-        </defs>
+   <div class="stock-chart">
+    <div class="chart-line">
+        📈
+    </div>
+</div> 
 
-        <g class="stock-animation">
-            <path
-                d="M5 75 L30 60 L50 68 L75 35 L95 48 L120 20 L145 30 L175 5 L175 100 L5 100 Z"
-                fill="url(#stockGradient)"
-            />
-            <polyline
-                class="stock-line"
-                points="5,75 30,60 50,68 75,35 95,48 120,20 145,30 175,5"
-            />
-            <circle cx="175" cy="5" r="5" fill="#16c784">
-                <animate attributeName="r" values="4;7;4"
-                    dur="1.5s" repeatCount="indefinite"/>
-            </circle>
-        </g>
-    </svg>
-</div>
 """, unsafe_allow_html=True)
 
 st.caption("AI-Powered Stock & ETF Investment Analysis")
