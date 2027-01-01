@@ -277,6 +277,9 @@ st.session_state["us_stocks_database"] = us_stocks
 st.session_state["us_etfs_database"] = us_etfs
 st.session_state["indo_stocks_database"] = indo_stocks
 
+st.write("US Stocks:", len(us_stocks))
+st.write("US ETFs:", len(us_etfs))
+st.write("Indonesia Stocks:", len(indo_stocks))
 
 # ==============================
 # DATABASE INFORMATION
