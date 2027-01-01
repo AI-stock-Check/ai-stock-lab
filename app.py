@@ -308,10 +308,6 @@ us_stocks = load_us_stocks()
 us_etfs = load_us_etfs()
 indo_stocks = load_indonesia_stocks()
 
-st.write("US Stocks sample:", us_stocks[:5])
-st.write("US ETFs sample:", us_etfs[:5])
-st.write("Indonesia Stocks sample:", indo_stocks[:5])
-
 
 # ==============================
 # SHARE DATABASE WITH TRADING EXPLORER
@@ -320,9 +316,6 @@ st.session_state["us_stocks_database"] = us_stocks
 st.session_state["us_etfs_database"] = us_etfs
 st.session_state["indo_stocks_database"] = indo_stocks
 
-st.write("US Stocks:", len(us_stocks))
-st.write("US ETFs:", len(us_etfs))
-st.write("Indonesia Stocks:", len(indo_stocks))
 
 # ==============================
 # DATABASE INFORMATION
