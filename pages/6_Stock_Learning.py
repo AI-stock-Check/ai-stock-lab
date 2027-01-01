@@ -2084,159 +2084,276 @@ st.divider()
 
 
 # =========================================================
-# COURSE NAVIGATION
+# MODULE SELECTION & LEARNING CENTER
 # =========================================================
 
-st.sidebar.title("📚 Academy Navigation")
-st.sidebar.caption("Choose your learning module")
+if "academy_selected_module" not in st.session_state:
+    st.session_state.academy_selected_module = None
 
-module_names = [course["title"] for course in COURSES]
-
-selected_module = st.sidebar.selectbox(
-    "Select Module",
-    module_names,
-    key="academy_module"
-)
-
-module_index = module_names.index(selected_module)
-course = COURSES[module_index]
-
-st.sidebar.markdown("---")
-st.sidebar.markdown("### Module Information")
-st.sidebar.write(course["description"])
-
-lesson_names = [lesson["title"] for lesson in course["lessons"]]
-
-selected_lesson = st.sidebar.selectbox(
-    "Select Lesson",
-    lesson_names,
-    key=f"academy_lesson_{module_index}"
-)
-
-lesson_index = lesson_names.index(selected_lesson)
-lesson = course["lessons"][lesson_index]
-
-lesson_id = f"{module_index}_{lesson_index}"
+if "academy_selected_lesson" not in st.session_state:
+    st.session_state.academy_selected_lesson = {}
 
 
 # =========================================================
-# LESSON DISPLAY
+# MODULE HOME PAGE
 # =========================================================
 
-st.markdown(f"### {course['title']}")
-st.caption(course["description"])
+if st.session_state.academy_selected_module is None:
 
-st.markdown("---")
+    st.title("🎓 Choose Your Learning Module")
 
-st.markdown(
-    f"<div class='lesson-number'>LESSON {lesson_index + 1} OF {len(course['lessons'])}</div>",
-    unsafe_allow_html=True
-)
+    st.write(
+        "Select any module below and learn at your own pace. "
+        "You do not need to follow a specific order."
+    )
 
-st.markdown(
-    f"<div class='lesson-heading'>{lesson['title']}</div>",
-    unsafe_allow_html=True
-)
+    st.divider()
 
-st.markdown(lesson["content"])
+    for i in range(0, len(COURSES), 2):
+
+        col1, col2 = st.columns(2)
+
+        for col, module_index in zip(
+            [col1, col2],
+            [i, i + 1]
+        ):
+
+            if module_index >= len(COURSES):
+                continue
+
+            course = COURSES[module_index]
+
+            total_module_lessons = len(course["lessons"])
+
+            completed_module_lessons = sum(
+                1
+                for lesson_index in range(total_module_lessons)
+                if f"{module_index}_{lesson_index}"
+                in st.session_state.completed_lessons
+            )
+
+            module_progress = (
+                completed_module_lessons / total_module_lessons
+                if total_module_lessons else 0
+            )
+
+            with col:
+
+                with st.container(border=True):
+
+                    st.markdown(
+                        f"### {course['title']}"
+                    )
+
+                    st.write(course["description"])
+
+                    st.caption(
+                        f"{completed_module_lessons}/{total_module_lessons} lessons completed"
+                    )
+
+                    st.progress(module_progress)
+
+                    if st.button(
+                        "📖 Open Module",
+                        key=f"open_module_{module_index}",
+                        use_container_width=True
+                    ):
+
+                        st.session_state.academy_selected_module = module_index
+                        st.rerun()
 
 
 # =========================================================
-# LESSON COMPLETION
+# MODULE DETAIL PAGE
 # =========================================================
 
-st.divider()
+else:
 
-is_completed = lesson_id in st.session_state.completed_lessons
+    module_index = st.session_state.academy_selected_module
+    course = COURSES[module_index]
 
-completed_checkbox = st.checkbox(
-    "Mark this lesson as completed",
-    value=is_completed,
-    key=f"complete_{lesson_id}"
-)
+    if st.button("⬅ Back to All Modules"):
 
-if completed_checkbox and not is_completed:
-    st.session_state.completed_lessons.append(lesson_id)
-    st.rerun()
+        st.session_state.academy_selected_module = None
+        st.rerun()
 
-elif not completed_checkbox and is_completed:
-    st.session_state.completed_lessons.remove(lesson_id)
-    st.rerun()
+    st.divider()
 
+    st.title(course["title"])
 
-# =========================================================
-# QUIZ
-# =========================================================
+    st.write(course["description"])
 
-st.divider()
+    st.divider()
 
-st.subheader("🧠 Knowledge Check")
+    # MODULE PROGRESS
 
-st.write(lesson["quiz"])
+    total_module_lessons = len(course["lessons"])
 
-quiz_answer = st.radio(
-    "Choose your answer:",
-    lesson["options"],
-    index=None,
-    key=f"quiz_{lesson_id}"
-)
+    completed_module_lessons = sum(
+        1
+        for lesson_index in range(total_module_lessons)
+        if f"{module_index}_{lesson_index}"
+        in st.session_state.completed_lessons
+    )
 
-if st.button("Submit Answer", key=f"submit_{lesson_id}"):
+    module_progress = (
+        completed_module_lessons / total_module_lessons
+        if total_module_lessons else 0
+    )
 
-    if quiz_answer is None:
-        st.warning("Please select an answer first.")
+    st.subheader("📊 Module Learning Progress")
 
-    else:
-        answer_index = lesson["options"].index(quiz_answer)
+    col1, col2 = st.columns(2)
 
-        if answer_index == lesson["answer"]:
-            st.success("🎉 Correct! Excellent work.")
+    with col1:
+        st.metric(
+            "Completed Lessons",
+            f"{completed_module_lessons}/{total_module_lessons}"
+        )
+
+    with col2:
+        st.metric(
+            "Progress",
+            f"{module_progress * 100:.0f}%"
+        )
+
+    st.progress(module_progress)
+
+    st.divider()
+
+    # LESSON SELECTION
+
+    st.subheader("📚 Module Chapters")
+
+    lesson_names = [
+        lesson["title"]
+        for lesson in course["lessons"]
+    ]
+
+    selected_lesson = st.selectbox(
+        "Choose a chapter to study",
+        lesson_names,
+        key=f"lesson_selector_{module_index}"
+    )
+
+    lesson_index = lesson_names.index(selected_lesson)
+
+    lesson = course["lessons"][lesson_index]
+
+    lesson_id = f"{module_index}_{lesson_index}"
+
+    st.divider()
+
+    # LESSON CONTENT
+
+    st.markdown(
+        f"### {lesson['title']}"
+    )
+
+    st.markdown(lesson["content"])
+
+    st.divider()
+
+    # LESSON COMPLETION
+
+    st.subheader("✅ Lesson Completion")
+
+    is_completed = lesson_id in st.session_state.completed_lessons
+
+    completed_checkbox = st.checkbox(
+        "Mark this lesson as completed",
+        value=is_completed,
+        key=f"complete_{lesson_id}"
+    )
+
+    if completed_checkbox and not is_completed:
+
+        st.session_state.completed_lessons.append(lesson_id)
+        st.rerun()
+
+    elif not completed_checkbox and is_completed:
+
+        st.session_state.completed_lessons.remove(lesson_id)
+        st.rerun()
+
+    st.divider()
+
+    # QUIZ
+
+    st.subheader("🧠 Knowledge Check")
+
+    st.write(lesson["quiz"])
+
+    quiz_answer = st.radio(
+        "Choose your answer:",
+        lesson["options"],
+        index=None,
+        key=f"quiz_{lesson_id}"
+    )
+
+    if st.button(
+        "Submit Answer",
+        key=f"submit_{lesson_id}"
+    ):
+
+        if quiz_answer is None:
+
+            st.warning("Please select an answer first.")
+
         else:
-            st.error("Not quite. Review the explanation below.")
 
-        st.info(lesson["explanation"])
+            answer_index = lesson["options"].index(quiz_answer)
 
+            if answer_index == lesson["answer"]:
 
-# =========================================================
-# LESSON NAVIGATION
-# =========================================================
+                st.success("🎉 Correct! Excellent work.")
 
-st.divider()
+            else:
 
-previous_col, next_col = st.columns(2)
+                st.error("Incorrect answer. Please review the lesson.")
 
-with previous_col:
+            st.info(lesson["explanation"])
 
-    if lesson_index > 0:
+    st.divider()
 
-        if st.button("⬅ Previous Lesson", use_container_width=True):
+    # CHAPTER NAVIGATION
 
-            st.session_state[f"academy_lesson_{module_index}"] = lesson_names[lesson_index - 1]
-            st.rerun()
+    previous_col, next_col = st.columns(2)
 
-    elif module_index > 0:
+    with previous_col:
 
-        if st.button("⬅ Previous Module", use_container_width=True):
+        if lesson_index > 0:
 
-            st.session_state["academy_module"] = module_names[module_index - 1]
-            st.rerun()
+            if st.button(
+                "⬅ Previous Lesson",
+                use_container_width=True
+            ):
 
+                st.session_state[
+                    f"lesson_selector_{module_index}"
+                ] = lesson_names[lesson_index - 1]
 
-with next_col:
+                st.rerun()
 
-    if lesson_index < len(lesson_names) - 1:
+    with next_col:
 
-        if st.button("Next Lesson ➜", use_container_width=True):
+        if lesson_index < len(lesson_names) - 1:
 
-            st.session_state[f"academy_lesson_{module_index}"] = lesson_names[lesson_index + 1]
-            st.rerun()
+            if st.button(
+                "Next Lesson ➜",
+                use_container_width=True
+            ):
 
-    elif module_index < len(COURSES) - 1:
+                st.session_state[
+                    f"lesson_selector_{module_index}"
+                ] = lesson_names[lesson_index + 1]
 
-        if st.button("Next Module ➜", use_container_width=True):
+                st.rerun()
 
-            st.session_state["academy_module"] = module_names[module_index + 1]
-            st.rerun()
+        else:
+
+            st.success("🎉 You have reached the final lesson of this module!")
+
 
 
 # =========================================================
