@@ -182,8 +182,6 @@ def load_price_history(ticker):
         return None
 
 
-
-
 # ==============================
 # BEUNTA MARKET AI HEADER
 # ==============================
@@ -294,6 +292,9 @@ with col3:
     )
 
 
+st.divider()
+
+
 # ==============================
 # STOCK EXPLORER HEADER
 # ==============================
@@ -308,16 +309,6 @@ st.markdown("""
     </div>
 </div>
 """, unsafe_allow_html=True)
-
-
-# ==============================
-# MARKET SELECTION
-# ==============================
-
-market = st.selectbox(
-    "Pilih Market",
-    # lanjutkan kode lama di sini
-)
 
 
 # ==============================
