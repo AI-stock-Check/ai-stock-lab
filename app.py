@@ -275,6 +275,7 @@ st.session_state["indo_stocks_database"] = indo_stocks
 
 
 
+
 # ==============================
 # DATABASE INFORMATION
 # ==============================
@@ -283,39 +284,25 @@ st.divider()
 
 col1, col2, col3 = st.columns(3)
 
-def database_card(title, total, flag_url):
-
-    return f"""
+with col1:
+    st.markdown(f"""
     <div style="
-        position: relative;
-        overflow: hidden;
-        border-radius: 12px;
-        padding: 25px 15px;
-        min-height: 125px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        text-align: center;
         background-image:
-            linear-gradient(
-                rgba(5,15,30,0.38),
-                rgba(5,15,30,0.50)
-            ),
-            url('{flag_url}');
+            linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.45)),
+            url('https://flagcdn.com/w640/us.png');
         background-size: cover;
         background-position: center;
+        border-radius: 12px;
+        padding: 25px 15px;
+        text-align: center;
         border: 1px solid rgba(255,255,255,0.2);
     ">
-
         <div style="
             font-size: 15px;
             font-weight: 700;
             color: white;
             text-shadow: 1px 1px 4px black;
-        ">
-            {title}
-        </div>
+        ">Total Saham US</div>
 
         <div style="
             display: inline-block;
@@ -328,43 +315,81 @@ def database_card(title, total, flag_url):
             background: rgba(0,0,0,0.75);
             text-shadow: 1px 2px 4px #000000;
             border: 1px solid rgba(255,255,255,0.45);
-        ">
-            {total:,}
-        </div>
-
+        ">{len(us_stocks):,}</div>
     </div>
-    """
+    """, unsafe_allow_html=True)
 
-
-with col1:
-    st.markdown(
-        database_card(
-            "Total Saham US",
-            len(us_stocks),
-            "https://flagcdn.com/w640/us.png"
-        ),
-        unsafe_allow_html=True
-    )
 
 with col2:
-    st.markdown(
-        database_card(
-            "Total Saham Indonesia",
-            len(indo_stocks),
-            "https://flagcdn.com/w640/id.png"
-        ),
-        unsafe_allow_html=True
-    )
+    st.markdown(f"""
+    <div style="
+        background-image:
+            linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.45)),
+            url('https://flagcdn.com/w640/id.png');
+        background-size: cover;
+        background-position: center;
+        border-radius: 12px;
+        padding: 25px 15px;
+        text-align: center;
+        border: 1px solid rgba(255,255,255,0.2);
+    ">
+        <div style="
+            font-size: 15px;
+            font-weight: 700;
+            color: white;
+            text-shadow: 1px 1px 4px black;
+        ">Total Saham Indonesia</div>
+
+        <div style="
+            display: inline-block;
+            font-size: 32px;
+            font-weight: 900;
+            color: #ffffff;
+            margin-top: 10px;
+            padding: 5px 16px;
+            border-radius: 8px;
+            background: rgba(0,0,0,0.75);
+            text-shadow: 1px 2px 4px #000000;
+            border: 1px solid rgba(255,255,255,0.45);
+        ">{len(indo_stocks):,}</div>
+    </div>
+    """, unsafe_allow_html=True)
+
 
 with col3:
-    st.markdown(
-        database_card(
-            "Total US ETF",
-            len(us_etfs),
-            "https://flagcdn.com/w640/us.png"
-        ),
-        unsafe_allow_html=True
-    )
+    st.markdown(f"""
+    <div style="
+        background-image:
+            linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.45)),
+            url('https://flagcdn.com/w640/us.png');
+        background-size: cover;
+        background-position: center;
+        border-radius: 12px;
+        padding: 25px 15px;
+        text-align: center;
+        border: 1px solid rgba(255,255,255,0.2);
+    ">
+        <div style="
+            font-size: 15px;
+            font-weight: 700;
+            color: white;
+            text-shadow: 1px 1px 4px black;
+        ">Total US ETF</div>
+
+        <div style="
+            display: inline-block;
+            font-size: 32px;
+            font-weight: 900;
+            color: #ffffff;
+            margin-top: 10px;
+            padding: 5px 16px;
+            border-radius: 8px;
+            background: rgba(0,0,0,0.75);
+            text-shadow: 1px 2px 4px #000000;
+            border: 1px solid rgba(255,255,255,0.45);
+        ">{len(us_etfs):,}</div>
+    </div>
+    """, unsafe_allow_html=True)
 
 
 # ==============================
