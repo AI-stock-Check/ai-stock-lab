@@ -275,31 +275,66 @@ st.session_state["us_etfs_database"] = us_etfs
 st.session_state["indo_stocks_database"] = indo_stocks
 
 
-# ==============================
-# DATABASE INFORMATION
-# ==============================
-
 st.divider()
 
 col1, col2, col3 = st.columns(3)
 
+database_card = """
+<div style="
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    padding: 22px 15px;
+    text-align: center;
+    background: linear-gradient(135deg, #172b46, #263e5c);
+    border: 1px solid rgba(255,255,255,0.15);
+">
+    <div style="
+        position: absolute;
+        right: 8px;
+        top: -15px;
+        font-size: 75px;
+        opacity: 0.18;
+    ">{flag}</div>
+    <div style="position: relative; z-index: 1;">
+        <div style="font-size: 15px; font-weight: 700;">{title}</div>
+        <div style="font-size: 30px; font-weight: 800; margin-top: 8px;">
+            {total:,}
+        </div>
+    </div>
+</div>
+"""
+
 with col1:
     st.markdown(
-        f"<div style='text-align:center;'><b>Total saham US</b><br>{len(us_stocks):,}</div>",
+        database_card.format(
+            flag="🇺🇸",
+            title="Total Saham US",
+            total=len(us_stocks)
+        ),
         unsafe_allow_html=True
     )
 
 with col2:
     st.markdown(
-        f"<div style='text-align:center;'><b>Total saham Indonesia</b><br>{len(indo_stocks):,}</div>",
+        database_card.format(
+            flag="🇮🇩",
+            title="Total Saham Indonesia",
+            total=len(indo_stocks)
+        ),
         unsafe_allow_html=True
     )
 
 with col3:
     st.markdown(
-        f"<div style='text-align:center;'><b>Total US ETF</b><br>{len(us_etfs):,}</div>",
+        database_card.format(
+            flag="🇺🇸",
+            title="Total US ETF",
+            total=len(us_etfs)
+        ),
         unsafe_allow_html=True
     )
+    
 # ==============================
 # SPACING BEFORE MARKET SELECTION
 # ==============================
