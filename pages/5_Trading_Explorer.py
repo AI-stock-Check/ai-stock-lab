@@ -602,61 +602,159 @@ def download_market_data_v3(tickers):
 # 7. YAHOO FINANCE ANALYST DATA
 # =========================================================
 
-@st.cache_data(ttl=86400, show_spinner=False)
+
+@st.cache_data(ttl=21600, show_spinner=False)
 def get_analyst_benchmark(symbol, current_price):
 
+    result = {
+        "Covered": False,
+        "Recommendation": "NO COVERAGE",
+        "Analyst Count": 0,
+        "Strong Buy": 0,
+        "Buy": 0,
+        "Hold": 0,
+        "Sell": 0,
+        "Strong Sell": 0,
+        "Target Price": None,
+        "Target Upside": None,
+        "Target High": None,
+        "Target Low": None,
+        "Median Target": None
+    }
+
     try:
+        ticker = yf.Ticker(symbol)
 
-        info = yf.Ticker(symbol).info
+        # -----------------------------------------
+        # 1. YAHOO ANALYST PRICE TARGETS
+        # -----------------------------------------
 
-        target = info.get("targetMeanPrice")
+        try:
+            targets = ticker.get_analyst_price_targets()
 
-        upside = None
+            if isinstance(targets, dict):
 
-        if target is not None and current_price > 0:
+                result["Target Price"] = targets.get("mean")
+                result["Target High"] = targets.get("high")
+                result["Target Low"] = targets.get("low")
+                result["Median Target"] = targets.get("median")
 
-            upside = (
+        except Exception:
+            pass
+
+        # -----------------------------------------
+        # 2. YAHOO RECOMMENDATION SUMMARY
+        # -----------------------------------------
+
+        try:
+            recommendations = ticker.get_recommendations_summary()
+
+            if recommendations is not None and not recommendations.empty:
+
+                row = recommendations.iloc[0]
+
+                result["Strong Buy"] = int(
+                    row.get("strongBuy", 0) or 0
+                )
+
+                result["Buy"] = int(
+                    row.get("buy", 0) or 0
+                )
+
+                result["Hold"] = int(
+                    row.get("hold", 0) or 0
+                )
+
+                result["Sell"] = int(
+                    row.get("sell", 0) or 0
+                )
+
+                result["Strong Sell"] = int(
+                    row.get("strongSell", 0) or 0
+                )
+
+                result["Analyst Count"] = sum([
+                    result["Strong Buy"],
+                    result["Buy"],
+                    result["Hold"],
+                    result["Sell"],
+                    result["Strong Sell"]
+                ])
+
+        except Exception:
+            pass
+
+        # -----------------------------------------
+        # 3. YAHOO INFO CONSENSUS
+        # -----------------------------------------
+
+        try:
+            info = ticker.info
+
+            yahoo_recommendation = info.get(
+                "recommendationKey"
+            )
+
+            yahoo_analyst_count = info.get(
+                "numberOfAnalystOpinions"
+            )
+
+            if yahoo_analyst_count:
+                result["Analyst Count"] = max(
+                    result["Analyst Count"],
+                    int(yahoo_analyst_count)
+                )
+
+            if yahoo_recommendation:
+                result["Recommendation"] = str(
+                    yahoo_recommendation
+                ).replace("_", " ").upper()
+
+            # Fallback only to Yahoo's own target field
+            if result["Target Price"] is None:
+                result["Target Price"] = info.get(
+                    "targetMeanPrice"
+                )
+
+            if result["Target High"] is None:
+                result["Target High"] = info.get(
+                    "targetHighPrice"
+                )
+
+            if result["Target Low"] is None:
+                result["Target Low"] = info.get(
+                    "targetLowPrice"
+                )
+
+        except Exception:
+            pass
+
+        # -----------------------------------------
+        # 4. VALIDATE ANALYST COVERAGE
+        # -----------------------------------------
+
+        target = result["Target Price"]
+
+        if (
+            target is not None
+            and current_price > 0
+            and result["Analyst Count"] > 0
+        ):
+
+            target = float(target)
+
+            result["Target Price"] = target
+
+            result["Target Upside"] = (
                 (target / current_price) - 1
             ) * 100
 
-        recommendation = info.get(
-            "recommendationKey",
-            "Not Covered"
-        )
+            result["Covered"] = True
 
-        return {
-
-            "Recommendation": str(
-                recommendation
-            ).upper(),
-
-            "Analyst Count": info.get(
-                "numberOfAnalystOpinions"
-            ),
-
-            "Target Price": target,
-            "Analyst Upside": upside,
-
-            "Target High": info.get(
-                "targetHighPrice"
-            ),
-
-            "Target Low": info.get(
-                "targetLowPrice"
-            )
-        }
+        return result
 
     except Exception:
-
-        return {
-
-            "Recommendation": "NOT AVAILABLE",
-            "Analyst Count": None,
-            "Target Price": None,
-            "Analyst Upside": None,
-            "Target High": None,
-            "Target Low": None
-        }
+        return result
 
 
 # =========================================================
