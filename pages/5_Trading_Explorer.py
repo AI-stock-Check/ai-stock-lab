@@ -67,8 +67,6 @@ st.divider()
 
 # =========================================================
 # 3. MARKET DATABASE
-#    Page 5 loads its own database.
-#    Does not depend on app.py session_state variables.
 # =========================================================
 
 @st.cache_data(ttl=86400, show_spinner=False)
@@ -92,6 +90,7 @@ def load_us_stocks():
         ]
 
         df = df.dropna(subset=["Symbol"])
+
         df = df[
             ~df["Symbol"].astype(str).str.contains(
                 r"[\$^]", na=False
@@ -128,6 +127,7 @@ def load_us_etfs():
         ]
 
         df = df.dropna(subset=["Symbol"])
+
         df = df[
             ~df["Symbol"].astype(str).str.contains(
                 r"[\$^]", na=False
@@ -193,16 +193,13 @@ def load_indonesia_stocks():
             tickers.str.match(r"^[A-Z0-9]+$")
         ]
 
-        return sorted(
-            set(tickers + ".JK")
-        )
+        return sorted(set(tickers + ".JK"))
 
     except Exception as e:
         st.error(f"Failed to load Indonesia Stocks database: {e}")
         return []
 
 
-# Load all three databases independently
 with st.spinner("Loading market databases..."):
 
     us_stocks = load_us_stocks()
@@ -235,14 +232,17 @@ with col_market:
 
 
 if market == "US Stocks":
+
     available_tickers = us_stocks
     currency_symbol = "$"
 
 elif market == "US ETFs":
+
     available_tickers = us_etfs
     currency_symbol = "$"
 
 else:
+
     available_tickers = indo_stocks
     currency_symbol = "Rp"
 
@@ -269,7 +269,7 @@ st.divider()
 
 def format_price(value):
 
-    if pd.isna(value):
+    if value is None or pd.isna(value):
         return "N/A"
 
     return f"{currency_symbol}{value:,.2f}"
@@ -277,7 +277,7 @@ def format_price(value):
 
 def format_volume(value):
 
-    if pd.isna(value):
+    if value is None or pd.isna(value):
         return "N/A"
 
     return f"{value:,.0f}"
@@ -285,7 +285,7 @@ def format_volume(value):
 
 def format_money(value):
 
-    if pd.isna(value):
+    if value is None or pd.isna(value):
         return "N/A"
 
     return f"{currency_symbol}{value:,.0f}"
@@ -293,7 +293,7 @@ def format_money(value):
 
 def format_percent(value):
 
-    if pd.isna(value):
+    if value is None or pd.isna(value):
         return "N/A"
 
     return f"{value:+.2f}%"
@@ -337,9 +337,11 @@ def download_market_data_v3(tickers):
                     if isinstance(raw.columns, pd.MultiIndex):
 
                         if symbol in raw.columns.get_level_values(0):
+
                             df = raw[symbol].copy()
 
                         elif symbol in raw.columns.get_level_values(1):
+
                             df = raw.xs(
                                 symbol,
                                 axis=1,
@@ -390,9 +392,7 @@ def download_market_data_v3(tickers):
                         dollar_volume.iloc[-1]
                     )
 
-                    # -------------------------------------
                     # PERIOD RETURNS
-                    # -------------------------------------
 
                     def period_return(days):
 
@@ -417,9 +417,7 @@ def download_market_data_v3(tickers):
                     ret_6m = period_return(126)
                     yearly = period_return(252)
 
-                    # -------------------------------------
                     # MOVING AVERAGES
-                    # -------------------------------------
 
                     ma20 = float(close.tail(20).mean())
 
@@ -435,9 +433,7 @@ def download_market_data_v3(tickers):
                         else np.nan
                     )
 
-                    # -------------------------------------
                     # RSI 14
-                    # -------------------------------------
 
                     delta = close.diff()
 
@@ -475,9 +471,7 @@ def download_market_data_v3(tickers):
                     if not np.isfinite(rsi):
                         rsi = 50.0
 
-                    # -------------------------------------
                     # MOMENTUM FALLBACK
-                    # -------------------------------------
 
                     if pd.isna(monthly):
                         continue
@@ -488,9 +482,7 @@ def download_market_data_v3(tickers):
                     if pd.isna(ret_6m):
                         ret_6m = ret_3m
 
-                    # -------------------------------------
                     # BEUNTA FORECAST SCORE
-                    # -------------------------------------
 
                     forecast_score = (
                         monthly * 0.40
@@ -510,9 +502,7 @@ def download_market_data_v3(tickers):
                     if 45 <= rsi <= 70:
                         forecast_score += 5
 
-                    # -------------------------------------
                     # MOMENTUM PROJECTION
-                    # -------------------------------------
 
                     daily_momentum = (
                         np.log1p(monthly / 100) / 21 * 0.40
@@ -532,9 +522,7 @@ def download_market_data_v3(tickers):
                         np.exp(daily_momentum * 126) - 1
                     ) * 100
 
-                    # -------------------------------------
                     # MARKET DIRECTION
-                    # -------------------------------------
 
                     bullish_conditions = sum([
                         price > ma20,
@@ -554,10 +542,6 @@ def download_market_data_v3(tickers):
 
                     else:
                         forecast = "BEARISH"
-
-                    # -------------------------------------
-                    # SAVE RESULT
-                    # -------------------------------------
 
                     results.append({
 
@@ -602,7 +586,6 @@ def download_market_data_v3(tickers):
 # 7. YAHOO FINANCE ANALYST DATA
 # =========================================================
 
-
 @st.cache_data(ttl=21600, show_spinner=False)
 def get_analyst_benchmark(symbol, current_price):
 
@@ -619,17 +602,20 @@ def get_analyst_benchmark(symbol, current_price):
         "Target Upside": None,
         "Target High": None,
         "Target Low": None,
-        "Median Target": None
+        "Median Target": None,
+        "Bullish": False
     }
 
     try:
+
         ticker = yf.Ticker(symbol)
 
         # -----------------------------------------
-        # 1. YAHOO ANALYST PRICE TARGETS
+        # 1. ANALYST PRICE TARGETS
         # -----------------------------------------
 
         try:
+
             targets = ticker.get_analyst_price_targets()
 
             if isinstance(targets, dict):
@@ -643,35 +629,51 @@ def get_analyst_benchmark(symbol, current_price):
             pass
 
         # -----------------------------------------
-        # 2. YAHOO RECOMMENDATION SUMMARY
+        # 2. RECOMMENDATION SUMMARY
         # -----------------------------------------
 
         try:
+
             recommendations = ticker.get_recommendations_summary()
 
-            if recommendations is not None and not recommendations.empty:
+            if (
+                recommendations is not None
+                and not recommendations.empty
+            ):
 
-                row = recommendations.iloc[0]
+                current_row = recommendations.iloc[0]
 
-                result["Strong Buy"] = int(
-                    row.get("strongBuy", 0) or 0
-                )
+                if "period" in recommendations.columns:
 
-                result["Buy"] = int(
-                    row.get("buy", 0) or 0
-                )
+                    current_period = recommendations[
+                        recommendations["period"] == "0m"
+                    ]
 
-                result["Hold"] = int(
-                    row.get("hold", 0) or 0
-                )
+                    if not current_period.empty:
+                        current_row = current_period.iloc[0]
 
-                result["Sell"] = int(
-                    row.get("sell", 0) or 0
-                )
+                for key in [
+                    "strongBuy",
+                    "buy",
+                    "hold",
+                    "sell",
+                    "strongSell"
+                ]:
 
-                result["Strong Sell"] = int(
-                    row.get("strongSell", 0) or 0
-                )
+                    value = current_row.get(key, 0)
+
+                    if pd.isna(value):
+                        value = 0
+
+                    result[
+                        {
+                            "strongBuy": "Strong Buy",
+                            "buy": "Buy",
+                            "hold": "Hold",
+                            "sell": "Sell",
+                            "strongSell": "Strong Sell"
+                        }[key]
+                    ] = int(value)
 
                 result["Analyst Count"] = sum([
                     result["Strong Buy"],
@@ -685,10 +687,11 @@ def get_analyst_benchmark(symbol, current_price):
             pass
 
         # -----------------------------------------
-        # 3. YAHOO INFO CONSENSUS
+        # 3. YAHOO INFO
         # -----------------------------------------
 
         try:
+
             info = ticker.info
 
             yahoo_recommendation = info.get(
@@ -699,29 +702,33 @@ def get_analyst_benchmark(symbol, current_price):
                 "numberOfAnalystOpinions"
             )
 
-            if yahoo_analyst_count:
+            if yahoo_analyst_count is not None:
+
                 result["Analyst Count"] = max(
                     result["Analyst Count"],
                     int(yahoo_analyst_count)
                 )
 
             if yahoo_recommendation:
+
                 result["Recommendation"] = str(
                     yahoo_recommendation
                 ).replace("_", " ").upper()
 
-            # Fallback only to Yahoo's own target field
             if result["Target Price"] is None:
+
                 result["Target Price"] = info.get(
                     "targetMeanPrice"
                 )
 
             if result["Target High"] is None:
+
                 result["Target High"] = info.get(
                     "targetHighPrice"
                 )
 
             if result["Target Low"] is None:
+
                 result["Target Low"] = info.get(
                     "targetLowPrice"
                 )
@@ -730,7 +737,7 @@ def get_analyst_benchmark(symbol, current_price):
             pass
 
         # -----------------------------------------
-        # 4. VALIDATE ANALYST COVERAGE
+        # 4. VALIDATE DATA
         # -----------------------------------------
 
         target = result["Target Price"]
@@ -743,13 +750,51 @@ def get_analyst_benchmark(symbol, current_price):
 
             target = float(target)
 
-            result["Target Price"] = target
+            if np.isfinite(target) and target > 0:
 
-            result["Target Upside"] = (
-                (target / current_price) - 1
-            ) * 100
+                result["Target Price"] = target
 
-            result["Covered"] = True
+                result["Target Upside"] = (
+                    (target / current_price) - 1
+                ) * 100
+
+                result["Covered"] = True
+
+        # -----------------------------------------
+        # 5. DETERMINE YAHOO ANALYST BULLISH VIEW
+        # -----------------------------------------
+
+        recommendation = result["Recommendation"]
+
+        bullish_recommendations = [
+            "STRONG BUY",
+            "BUY"
+        ]
+
+        if recommendation in bullish_recommendations:
+
+            result["Bullish"] = (
+                result["Covered"]
+                and result["Target Upside"] > 0
+            )
+
+        elif recommendation == "NO COVERAGE":
+
+            positive_votes = (
+                result["Strong Buy"] + result["Buy"]
+            )
+
+            negative_votes = (
+                result["Hold"]
+                + result["Sell"]
+                + result["Strong Sell"]
+            )
+
+            result["Bullish"] = (
+                result["Covered"]
+                and positive_votes > negative_votes
+                and result["Target Upside"] > 0
+            )
 
         return result
 
@@ -864,21 +909,13 @@ if (
 
         "Ticker": liquidity["Ticker"],
 
-        "Price": liquidity["Price"].map(
-            format_price
-        ),
+        "Price": liquidity["Price"].map(format_price),
 
-        "Latest Volume": liquidity["Volume"].map(
-            format_volume
-        ),
+        "Latest Volume": liquidity["Volume"].map(format_volume),
 
-        "Dollar Volume": liquidity["Dollar Volume"].map(
-            format_money
-        ),
+        "Dollar Volume": liquidity["Dollar Volume"].map(format_money),
 
-        "Avg Volume 20D": liquidity["Avg Volume 20D"].map(
-            format_volume
-        ),
+        "Avg Volume 20D": liquidity["Avg Volume 20D"].map(format_volume),
 
         "Avg Dollar Volume 20D": liquidity[
             "Avg Dollar Volume 20D"
@@ -959,17 +996,13 @@ if (
 
         "Ticker": performance["Ticker"],
 
-        "Price": performance["Price"].map(
-            format_price
-        ),
+        "Price": performance["Price"].map(format_price),
 
         f"{selected_period} Change": performance[
             selected_period
         ].map(format_percent),
 
-        "Volume": performance["Volume"].map(
-            format_volume
-        )
+        "Volume": performance["Volume"].map(format_volume)
 
     })
 
@@ -991,8 +1024,159 @@ if (
     )
 
     st.caption(
-        "Comparison between Yahoo Finance analyst consensus "
-        "and the Beunta internal momentum model."
+        "Independent comparison between Yahoo Finance analyst "
+        "consensus and the Beunta internal momentum model."
+    )
+
+    # =====================================================
+    # 12A. YAHOO FINANCE / WALL STREET ANALYST
+    # =====================================================
+
+    st.subheader(
+        "🌎 Yahoo Finance / Wall Street Bullish Forecast"
+    )
+
+    st.caption(
+        "Only actual Yahoo Finance analyst recommendations "
+        "and analyst price targets are used."
+    )
+
+    yahoo_candidates = (
+        data.sort_values(
+            "Avg Dollar Volume 20D",
+            ascending=False
+        )
+        .head(100)
+        .copy()
+    )
+
+    st.info(
+        f"Checking Yahoo analyst coverage for "
+        f"{len(yahoo_candidates)} liquid tickers."
+    )
+
+    analyst_rows = []
+    covered_count = 0
+
+    progress = st.progress(0)
+
+    for i, (_, row) in enumerate(yahoo_candidates.iterrows()):
+
+        analyst = get_analyst_benchmark(
+            row["Ticker"],
+            float(row["Price"])
+        )
+
+        if analyst["Covered"]:
+            covered_count += 1
+
+        if analyst["Bullish"]:
+
+            analyst_rows.append({
+
+                "Ticker": row["Ticker"],
+
+                "Wall Street View": analyst["Recommendation"],
+
+                "Analysts": analyst["Analyst Count"],
+
+                "Strong Buy": analyst["Strong Buy"],
+
+                "Buy": analyst["Buy"],
+
+                "Hold": analyst["Hold"],
+
+                "Sell": analyst["Sell"],
+
+                "Strong Sell": analyst["Strong Sell"],
+
+                "Current Price": format_price(
+                    row["Price"]
+                ),
+
+                "Average Target": format_price(
+                    analyst["Target Price"]
+                ),
+
+                "Target Upside": format_percent(
+                    analyst["Target Upside"]
+                ),
+
+                "High Target": format_price(
+                    analyst["Target High"]
+                    if analyst["Target High"] is not None
+                    else np.nan
+                ),
+
+                "Low Target": format_price(
+                    analyst["Target Low"]
+                    if analyst["Target Low"] is not None
+                    else np.nan
+                ),
+
+                "_upside_sort": analyst["Target Upside"]
+
+            })
+
+        progress.progress(
+            (i + 1) / len(yahoo_candidates)
+        )
+
+    progress.empty()
+
+    if analyst_rows:
+
+        yahoo_df = pd.DataFrame(analyst_rows)
+
+        yahoo_df = yahoo_df.sort_values(
+            "_upside_sort",
+            ascending=False
+        ).head(20)
+
+        yahoo_df = yahoo_df.drop(
+            columns=["_upside_sort"]
+        )
+
+        st.success(
+            f"Found {len(analyst_rows)} Yahoo analyst-backed "
+            f"bullish candidates. "
+            f"Analyst-covered tickers checked: {covered_count}."
+        )
+
+        st.dataframe(
+            yahoo_df,
+            use_container_width=True,
+            hide_index=True
+        )
+
+    else:
+
+        st.warning(
+            f"No Yahoo analyst-backed bullish candidates found. "
+            f"Analyst-covered tickers found: {covered_count}. "
+            "No analyst predictions have been fabricated."
+        )
+
+    st.caption(
+        "Source: Yahoo Finance analyst data. "
+        "Bullish classification requires a Buy/Strong Buy consensus "
+        "and a positive average analyst target upside. "
+        "Target upside is calculated against the current market price."
+    )
+
+    # =====================================================
+    # 12B. BEUNTA AI MODEL
+    # =====================================================
+
+    st.divider()
+
+    st.subheader(
+        "🤖 Beunta AI Prediction Model"
+    )
+
+    st.caption(
+        "Internal projections based on historical momentum "
+        "and technical indicators."
     )
 
     forecast_data = (
@@ -1010,161 +1194,11 @@ if (
     if forecast_data.empty:
 
         st.warning(
-            "No bullish opportunities were identified in this scan."
+            "No bullish opportunities were identified "
+            "by the Beunta model."
         )
 
     else:
-
-       
-# =================================================
-# YAHOO FINANCE / WALL STREET ANALYST
-# =================================================
-
-st.subheader("🌎 Yahoo Finance / Wall Street Analyst")
-
-st.caption(
-    "Real analyst consensus and price targets retrieved "
-    "from Yahoo Finance."
-)
-
-# Independent candidates:
-# Do not use Beunta bullish forecast results here.
-yahoo_candidates = (
-    data.sort_values(
-        "Avg Dollar Volume 20D",
-        ascending=False
-    )
-    .head(100)
-    .copy()
-)
-
-st.info(
-    f"Checking Yahoo analyst coverage for "
-    f"{len(yahoo_candidates)} liquid tickers. "
-    "This scan is independent of Beunta AI predictions."
-)
-
-analyst_rows = []
-
-progress = st.progress(0)
-
-for i, (_, row) in enumerate(yahoo_candidates.iterrows()):
-
-    analyst = get_analyst_benchmark(
-        row["Ticker"],
-        float(row["Price"])
-    )
-
-    if analyst["Covered"]:
-
-        analyst_rows.append({
-
-            "Ticker": row["Ticker"],
-
-            "Recommendation": analyst["Recommendation"],
-
-            "Analysts": analyst["Analyst Count"],
-
-            "Strong Buy": analyst["Strong Buy"],
-
-            "Buy": analyst["Buy"],
-
-            "Hold": analyst["Hold"],
-
-            "Sell": analyst["Sell"],
-
-            "Strong Sell": analyst["Strong Sell"],
-
-            "Current Price": format_price(
-                row["Price"]
-            ),
-
-            "Average Target": format_price(
-                analyst["Target Price"]
-            ),
-
-            "Target Upside": format_percent(
-                analyst["Target Upside"]
-            ),
-
-            "High Target": format_price(
-                analyst["Target High"]
-                if analyst["Target High"] is not None
-                else np.nan
-            ),
-
-            "Low Target": format_price(
-                analyst["Target Low"]
-                if analyst["Target Low"] is not None
-                else np.nan
-            )
-        })
-
-    progress.progress(
-        (i + 1) / len(yahoo_candidates)
-    )
-
-progress.empty()
-
-if analyst_rows:
-
-    yahoo_df = pd.DataFrame(analyst_rows)
-
-    # Sort using actual Yahoo analyst target upside
-    yahoo_df["_upside_sort"] = [
-        get_analyst_benchmark(
-            row["Ticker"],
-            float(yahoo_candidates.loc[
-                yahoo_candidates["Ticker"] == row["Ticker"],
-                "Price"
-            ].iloc[0])
-        )["Target Upside"]
-        for _, row in yahoo_df.iterrows()
-    ]
-
-    yahoo_df = yahoo_df.sort_values(
-        "_upside_sort",
-        ascending=False
-    ).head(20)
-
-    yahoo_df = yahoo_df.drop(
-        columns=["_upside_sort"]
-    )
-
-    st.dataframe(
-        yahoo_df,
-        use_container_width=True,
-        hide_index=True
-    )
-
-    st.caption(
-        "Only tickers with Yahoo analyst coverage and an available "
-        "average target price are displayed. Target upside is calculated "
-        "from Yahoo's analyst target and current market price."
-    )
-
-else:
-
-    st.warning(
-        "Yahoo Finance returned no usable analyst price targets "
-        "for the scanned tickers. No analyst predictions are fabricated."
-    )
-
-
-        # =================================================
-        # BEUNTA AI MODEL
-        # =================================================
-
-        st.divider()
-
-        st.subheader(
-            "🤖 Beunta AI Prediction Model"
-        )
-
-        st.caption(
-            "Internal projections based on historical momentum "
-            "and technical indicators."
-        )
 
         model_display = pd.DataFrame({
 
@@ -1172,9 +1206,7 @@ else:
 
             "Direction": forecast_data["Forecast"],
 
-            "Current Price": forecast_data["Price"].map(
-                format_price
-            ),
+            "Current Price": forecast_data["Price"].map(format_price),
 
             "1M Estimated Return": forecast_data[
                 "Forecast 1M"
@@ -1190,19 +1222,16 @@ else:
 
             "Model Score": forecast_data[
                 "Forecast Score"
-            ].map(
-                lambda x: f"{x:.2f}"
-            ),
+            ].map(lambda x: f"{x:.2f}"),
 
             "Confidence": forecast_data[
                 "Confidence"
-            ].map(
-                lambda x: f"{x:.0f}%"
-            ),
+            ].map(lambda x: f"{x:.0f}%"),
 
             "RSI": forecast_data["RSI"].map(
                 lambda x: f"{x:.2f}"
             )
+
         })
 
         st.dataframe(
@@ -1211,18 +1240,18 @@ else:
             hide_index=True
         )
 
-        st.caption(
-            "Important: Beunta projections are historical momentum "
-            "extrapolations, not trained AI predictions or guaranteed "
-            "future returns. Confidence is a technical-condition score, "
-            "not a statistically calibrated probability."
-        )
+    st.caption(
+        "Important: Beunta projections are historical momentum "
+        "extrapolations, not guaranteed future returns. "
+        "Confidence is a technical-condition score, "
+        "not a statistically calibrated probability."
+    )
 
 
 elif data is None:
 
     st.info(
-        "Select a market and click **Run Market Analysis** "
+        "Select a market and click Run Market Analysis "
         "to generate the three market monitoring tables."
     )
 
@@ -1231,7 +1260,7 @@ elif scanned_market != market:
 
     st.info(
         f"You selected {market}. "
-        "Click **Run Market Analysis** to scan this market."
+        "Click Run Market Analysis to scan this market."
     )
 
 
