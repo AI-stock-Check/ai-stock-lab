@@ -117,47 +117,58 @@ def get_stock_details(ticker):
         if not np.isfinite(price) or price <= 0:
             return None
 
+       
         # ==================================
         # YTD PRICE PERFORMANCE
         # ==================================
 
         today = date.today()
         current_year = today.year
-        year_start = date(current_year, 1, 1)
+        year_start = pd.Timestamp(
+            year=current_year,
+            month=1,
+            day=1
+        )
 
-        history_dates = pd.to_datetime(
-            history.index
-        ).date
+        # Normalize Yahoo Finance date index
+        ytd_data = history.copy()
 
-        ytd_history = history.loc[
-            [
-                d >= year_start and d <= today
-                for d in history_dates
-            ]
+        if ytd_data.index.tz is not None:
+            ytd_data.index = ytd_data.index.tz_localize(None)
+
+        # Price data in current year
+        current_year_data = ytd_data[
+            ytd_data.index >= year_start
         ]
 
-        previous_year_history = history.loc[
-            [
-                d < year_start
-                for d in history_dates
-            ]
+        # Last available closing price before current year
+        previous_year_data = ytd_data[
+            ytd_data.index < year_start
         ]
 
-        if not ytd_history.empty and not previous_year_history.empty:
+        if (
+            not current_year_data.empty
+            and not previous_year_data.empty
+        ):
 
             previous_close = float(
-                previous_year_history["Close"].iloc[-1]
+                previous_year_data["Close"].iloc[-1]
+            )
+
+            current_close = float(
+                current_year_data["Close"].iloc[-1]
             )
 
             if previous_close > 0:
                 ytd_return = (
-                    (price / previous_close) - 1
+                    (current_close / previous_close) - 1
                 ) * 100
             else:
                 ytd_return = None
 
         else:
             ytd_return = None
+
 
         # ==================================
         # EXACT TTM DIVIDEND: LAST 365 DAYS
