@@ -298,32 +298,7 @@ with col3:
 
 
 
-# ==============================
-# MAIN NAVIGATION - ONE ROW
-# ==============================
 
-col_stock, col_dividend, col_trading = st.columns(3)
-
-with col_stock:
-    st.markdown(
-        "<div style='text-align:left; font-size:23px; font-weight:800;'>📊 Stock Explorer</div>",
-        unsafe_allow_html=True
-    )
-    st.caption("Explore & Analyze Stocks")
-
-with col_dividend:
-    st.markdown(
-        "<div style='text-align:center; font-size:23px; font-weight:800;'>💰 Dividend Investment</div>",
-        unsafe_allow_html=True
-    )
-    st.caption("Explore Dividend Opportunities")
-
-with col_trading:
-    st.markdown(
-        "<div style='text-align:right; font-size:23px; font-weight:800;'>⚡ Trading Explorer</div>",
-        unsafe_allow_html=True
-    )
-    st.caption("Explore Trading Opportunities")
 
 
 # ==============================
