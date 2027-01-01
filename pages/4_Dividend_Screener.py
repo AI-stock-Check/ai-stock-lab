@@ -3,13 +3,17 @@ import streamlit as st
 import yfinance as yf
 import pandas as pd
 import numpy as np
+
+from yfinance import EquityQuery, FundQuery
 from datetime import date, timedelta
+
 
 st.set_page_config(
     page_title="Dividend Screener | Beunta Market AI",
     page_icon="💰",
     layout="wide"
 )
+
 
 # ==========================================
 # CONFIGURATION
@@ -19,17 +23,136 @@ MAX_CANDIDATES = 50
 MAX_RESULTS = 50
 CACHE_TTL = 3600
 
-st.cache_data.clear()
 
 # ==========================================
 # GET CANDIDATES FROM YAHOO FINANCE
 # ==========================================
 
+@st.cache_data(ttl=CACHE_TTL)
+def get_dividend_candidates(market):
+
+    try:
+
+        # ==================================
+        # US STOCKS
+        # ==================================
+
+        if market == "US Stocks":
+
+            query = EquityQuery(
+                "and",
+                [
+                    EquityQuery(
+                        "eq",
+                        ["region", "us"]
+                    ),
+                    EquityQuery(
+                        "gt",
+                        ["dividendYield", 0]
+                    )
+                ]
+            )
+
+            response = yf.screen(
+                query,
+                size=MAX_CANDIDATES,
+                sortField="dividendYield",
+                sortAsc=False
+            )
+
+        # ==================================
+        # US ETFs
+        # ==================================
+
+        elif market == "US ETFs":
+
+            query = FundQuery(
+                "eq",
+                ["region", "us"]
+            )
+
+            response = yf.screen(
+                query,
+                size=MAX_CANDIDATES,
+                sortField="totalAssets",
+                sortAsc=False
+            )
+
+        # ==================================
+        # INDONESIA STOCKS
+        # ==================================
+
+        elif market == "Indonesia Stocks":
+
+            query = EquityQuery(
+                "and",
+                [
+                    EquityQuery(
+                        "eq",
+                        ["region", "id"]
+                    ),
+                    EquityQuery(
+                        "gt",
+                        ["dividendYield", 0]
+                    )
+                ]
+            )
+
+            response = yf.screen(
+                query,
+                size=MAX_CANDIDATES,
+                sortField="dividendYield",
+                sortAsc=False
+            )
+
+        else:
+            return []
+
+        candidates = response.get("quotes", [])
+
+        if not candidates:
+            return []
+
+        # Remove duplicate tickers
+        unique_candidates = []
+        seen = set()
+
+        for item in candidates:
+
+            ticker = item.get("symbol")
+
+            if not ticker:
+                continue
+
+            ticker = str(ticker).strip().upper()
+
+            if ticker in seen:
+                continue
+
+            seen.add(ticker)
+
+            item["symbol"] = ticker
+
+            unique_candidates.append(item)
+
+        return unique_candidates[:MAX_CANDIDATES]
+
+    except Exception as e:
+
+        raise Exception(
+            f"Candidate search failed: {str(e)}"
+        )
+
+
+# ==========================================
+# GET STOCK / ETF DIVIDEND DETAILS
+# ==========================================
 
 @st.cache_data(ttl=CACHE_TTL)
 def get_stock_details(ticker):
 
     try:
+
         stock = yf.Ticker(ticker)
 
         # ==================================
@@ -45,16 +168,24 @@ def get_stock_details(ticker):
         if history.empty:
             return None
 
-        history = history.dropna(subset=["Close"]).copy()
+        history = history.dropna(
+            subset=["Close"]
+        ).copy()
 
         if history.empty:
             return None
 
         # Normalize date index
-        history.index = pd.to_datetime(history.index)
+        history.index = pd.to_datetime(
+            history.index
+        )
 
         if history.index.tz is not None:
-            history.index = history.index.tz_localize(None)
+            history.index = history.index.tz_localize(
+                None
+            )
+
+        history = history.sort_index()
 
         today = date.today()
         current_year = today.year
@@ -63,9 +194,14 @@ def get_stock_details(ticker):
         # CURRENT PRICE
         # ==================================
 
-        price = float(history["Close"].iloc[-1])
+        price = float(
+            history["Close"].iloc[-1]
+        )
 
-        if not np.isfinite(price) or price <= 0:
+        if (
+            not np.isfinite(price)
+            or price <= 0
+        ):
             return None
 
         # ==================================
@@ -102,7 +238,7 @@ def get_stock_details(ticker):
             ):
 
                 ytd_return = (
-                    (current_close / previous_close) - 1
+                    current_close / previous_close - 1
                 ) * 100
 
         # ==================================
@@ -127,7 +263,9 @@ def get_stock_details(ticker):
             ttm_history["Dividends"].fillna(0)
         )
 
-        ttm_dividend = float(ttm_dividends.sum())
+        ttm_dividend = float(
+            ttm_dividends.sum()
+        )
 
         if (
             not np.isfinite(ttm_dividend)
@@ -178,13 +316,19 @@ def get_stock_details(ticker):
                 and largest_payment >= median_payment * 3
                 and largest_share >= 0.35
             ):
-                dividend_type = "Possible Special / Irregular"
+
+                dividend_type = (
+                    "Possible Special / Irregular"
+                )
+
             else:
                 dividend_type = "Regular-looking"
 
         elif payment_count == 1:
 
-            dividend_type = "Single Payment / Review"
+            dividend_type = (
+                "Single Payment / Review"
+            )
 
         # ==================================
         # YAHOO FINANCE INFORMATION
@@ -192,6 +336,7 @@ def get_stock_details(ticker):
 
         try:
             info = stock.info or {}
+
         except Exception:
             info = {}
 
@@ -239,13 +384,16 @@ def get_stock_details(ticker):
 
             if payout_ratio is not None:
 
-                payout_ratio = float(payout_ratio)
+                payout_ratio = float(
+                    payout_ratio
+                )
 
                 if (
                     not np.isfinite(payout_ratio)
                     or payout_ratio < 0
                 ):
                     payout_ratio = None
+
                 else:
                     payout_ratio *= 100
 
@@ -261,6 +409,7 @@ def get_stock_details(ticker):
         if ex_date:
 
             try:
+
                 ex_date = pd.to_datetime(
                     ex_date,
                     unit="s"
@@ -321,9 +470,8 @@ def get_stock_details(ticker):
             "Data Warning": warning_text
         }
 
-    except Exception as e:
+    except Exception:
         return None
-
 
 
 # ==========================================
@@ -333,7 +481,8 @@ def get_stock_details(ticker):
 st.title("💰 Dividend Screener")
 
 st.caption(
-    "Dividend Analysis | TTM Yield | Forward / Indicated Yield"
+    "Dividend Analysis | TTM Yield | "
+    "Forward / Indicated Yield | YTD Performance"
 )
 
 st.divider()
@@ -351,7 +500,8 @@ market = st.radio(
 st.info(
     "Maksimal 50 kandidat per pencarian. "
     "TTM dihitung dari dividen aktual 365 hari terakhir. "
-    "Forward Yield menggunakan annual dividend estimate dari Yahoo Finance."
+    "Forward Yield menggunakan annual dividend estimate "
+    "dari Yahoo Finance."
 )
 
 
@@ -373,9 +523,11 @@ if st.button(
         candidates = get_dividend_candidates(market)
 
         if not candidates:
+
             st.warning(
                 "Yahoo Finance tidak menemukan kandidat."
             )
+
             st.stop()
 
         results = []
@@ -389,6 +541,8 @@ if st.button(
             if not ticker:
                 continue
 
+            ticker = ticker.strip().upper()
+
             # Normalize Indonesia ticker
             if market == "Indonesia Stocks":
 
@@ -398,7 +552,7 @@ if st.button(
             # Exclude preferred shares
             if market == "US Stocks":
 
-                if "-P" in ticker.upper():
+                if "-P" in ticker:
                     continue
 
             status.write(
@@ -419,7 +573,9 @@ if st.button(
                     **details
                 })
 
-            progress.progress((i + 1) / total)
+            progress.progress(
+                (i + 1) / total
+            )
 
         status.success("Analysis completed.")
 
@@ -489,8 +645,7 @@ if st.button(
             st.subheader("Dividend Pattern Summary")
 
             type_counts = (
-                df["Dividend Type"]
-                .value_counts()
+                df["Dividend Type"].value_counts()
             )
 
             summary_cols = st.columns(3)
@@ -514,10 +669,8 @@ if st.button(
 
             st.subheader("📊 Dividend Ranking")
 
-            display_df = df.copy()
-
             st.dataframe(
-                display_df.style.format(
+                df.style.format(
                     {
                         "Price": "{:,.2f}",
                         "YTD Return (%)": "{:+.2f}%",
@@ -539,7 +692,9 @@ if st.button(
 
             st.download_button(
                 "⬇️ Download CSV",
-                df.to_csv(index=False).encode("utf-8"),
+                df.to_csv(
+                    index=False
+                ).encode("utf-8"),
                 file_name="beunta_dividend_screener.csv",
                 mime="text/csv",
                 use_container_width=True
@@ -570,7 +725,8 @@ st.divider()
 
 st.caption(
     "Data source: Yahoo Finance. "
-    "TTM Yield adalah dividen aktual 365 hari terakhir dibagi harga terakhir. "
+    "TTM Yield adalah dividen aktual 365 hari terakhir "
+    "dibagi harga terakhir. "
     "Forward Yield adalah indikasi annual dividend Yahoo Finance, "
     "bukan jaminan pembayaran dividen mendatang. "
     "Pola pembayaran hanya alat screening dan perlu diverifikasi."
