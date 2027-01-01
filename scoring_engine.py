@@ -1759,6 +1759,16 @@ def etf_quality_details(etf_data):
 
 
 # =========================================================
+# ETF PERFORMANCE SCORE — ORIGINAL FORMULA RESTORED
+# =========================================================
+
+def etf_performance_score(etf_data):
+
+    rows = etf_performance_details(etf_data)
+
+    return detail_average(rows)
+
+# =========================================================
 # ETF PERFORMANCE DETAILS
 # =========================================================
 
