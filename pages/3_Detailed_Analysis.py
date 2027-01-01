@@ -237,7 +237,15 @@ if is_etf:
 # =========================================================
 
 else:
+    # Same scoring engine as Page 2
+    analysis_result = generate_analysis(
+        ticker=ticker,
+        market=market,
+        info=info,
+        history=history
+    )
 
+    scores = analysis_result["scores"]
     st.divider()
     st.header("1. Fundamental Analysis")
 
