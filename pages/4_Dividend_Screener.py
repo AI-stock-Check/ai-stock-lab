@@ -53,13 +53,14 @@ def safe_float(value):
 # GET CANDIDATES FROM YAHOO FINANCE
 # ==========================================
 
+
 @st.cache_data(ttl=CACHE_TTL)
 def get_dividend_candidates(market):
 
     try:
 
-        # US STOCKS
-        if market == "US Stocks":
+        # US STOCKS - LARGE MARKET CAP
+        if market == "US Stocks - Large Cap":
 
             query = EquityQuery(
                 "and",
@@ -76,6 +77,31 @@ def get_dividend_candidates(market):
                 query,
                 size=MAX_CANDIDATES,
                 sortField="intradaymarketcap",
+                sortAsc=False
+            )
+
+        # US STOCKS - HIGH DIVIDEND
+        elif market == "US Stocks - High Dividend":
+
+            query = EquityQuery(
+                "and",
+                [
+                    EquityQuery("eq", ["region", "us"]),
+                    EquityQuery(
+                        "is-in",
+                        ["exchange", "NMS", "NYQ", "ASE"]
+                    ),
+                    EquityQuery(
+                        "gt",
+                        ["forward_dividend_yield", 0]
+                    )
+                ]
+            )
+
+            response = yf.screen(
+                query,
+                size=MAX_CANDIDATES,
+                sortField="forward_dividend_yield",
                 sortAsc=False
             )
 
@@ -496,22 +522,18 @@ st.caption(
 
 st.divider()
 
+
 market = st.radio(
     "Select Market",
     [
-        "US Stocks",
+        "US Stocks - Large Cap",
+        "US Stocks - High Dividend",
         "US ETFs",
         "Indonesia Stocks"
     ],
     horizontal=True
 )
 
-st.info(
-    "Maksimal 50 kandidat per pencarian. "
-    "TTM dihitung dari dividen aktual 365 hari terakhir. "
-    "Forward Yield menggunakan estimasi annual dividend "
-    "dari Yahoo Finance."
-)
 
 
 # ==========================================
@@ -560,7 +582,7 @@ if st.button(
                     ticker += ".JK"
 
             # Exclude preferred shares
-            if market == "US Stocks":
+            if market.startswith("US Stocks"):
 
                 if "-P" in ticker:
                     continue
