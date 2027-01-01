@@ -481,18 +481,13 @@ def get_stock_details(ticker):
                 )
 
                 forward_source = "Estimated from Last Payment"
+        # ==================================
+        # FORWARD SOURCE STATUS
+        # ==================================
 
-        # 3. Historical annualized estimate
-        if (
-            forward_dividend is None
-            and ttm_dividend is not None
-            and ttm_dividend > 0
-            and payment_count >= 2
-        ):
-
-            forward_dividend = ttm_dividend
-
-            forward_source = "Estimated from TTM"
+        if forward_dividend is None:
+            forward_source = "Unavailable"
+        
 
         # 4. Calculate forward yield
         if (
