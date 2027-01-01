@@ -137,7 +137,7 @@ st.divider()
 # ==============================
 
 @st.cache_data(ttl=3600, show_spinner=False)
-def download_market_data(tickers):
+def download_market_data_v2(tickers):
 
     all_data = []
 
@@ -586,7 +586,7 @@ else:
             f"Scanning {len(available_tickers):,} tickers in {market}..."
         ):
 
-            market_data = download_market_data(
+            market_data = download_market_data_v2(
                 tuple(available_tickers)
             )
 
