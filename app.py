@@ -293,6 +293,33 @@ with col3:
         unsafe_allow_html=True
     )
 
+
+# ==============================
+# STOCK EXPLORER HEADER
+# ==============================
+
+st.markdown("""
+<div style="text-align:center; padding:10px 0 20px 0;">
+    <div style="font-size:32px; font-weight:800;">
+        📊 Stock Explorer
+    </div>
+    <div style="font-size:14px; opacity:0.7; margin-top:6px;">
+        Explore, Analyze & Discover Investment Opportunities
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+
+# ==============================
+# MARKET SELECTION
+# ==============================
+
+market = st.selectbox(
+    "Pilih Market",
+    # lanjutkan kode lama di sini
+)
+
+
 # ==============================
 # MARKET SELECTION
 # ==============================
