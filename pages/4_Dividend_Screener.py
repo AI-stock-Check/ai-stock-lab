@@ -4,6 +4,7 @@ import yfinance as yf
 import pandas as pd
 import numpy as np
 
+from yfinance import EquityQuery, ETFQuery
 
 from datetime import timedelta
 
@@ -23,7 +24,7 @@ st.set_page_config(
 # CONFIGURATION
 # ==========================================
 
-MAX_CANDIDATES = 50
+MAX_CANDIDATES = 250
 MAX_RESULTS = 50
 CACHE_TTL = 3600
 
@@ -60,136 +61,109 @@ def safe_float(value):
 # NO CUSTOM EQUITYQUERY / FUNDQUERY
 # ==========================================
 
+
+# ==========================================
+# GET DYNAMIC CANDIDATES FROM YAHOO FINANCE
+# NO MANUAL TICKER DATABASE
+# ==========================================
+
 @st.cache_data(ttl=CACHE_TTL)
 def get_dividend_candidates(market):
 
-    # ======================================
-    # CURATED US HIGH DIVIDEND STOCKS
-    # ======================================
-
-    high_dividend_stocks = [
-        "MO", "VZ", "T", "XOM", "CVX",
-        "O", "EPD", "ENB", "BTI", "PM",
-        "PFE", "BMY", "ABBV", "JNJ", "MRK",
-        "KO", "PEP", "KHC", "GIS", "KMB",
-        "UPS", "MMM", "IBM", "BEN", "TROW",
-        "PRU", "MET", "USB", "KEY", "CFG",
-        "WBA", "F", "VICI", "WPC", "SPG",
-        "MAIN", "ARCC", "OBDC", "BXSL", "HTGC",
-        "DOW", "LYB", "D", "DUK", "SO",
-        "AEP", "BCE", "NLY", "AGNC", "EPR"
-    ]
-
-    # ======================================
-    # CURATED US ETF UNIVERSE
-    # ======================================
-
-    us_etfs = [
-        "SCHD", "VYM", "DVY", "HDV", "SPYD",
-        "DGRO", "VIG", "JEPI", "JEPQ", "DIVO",
-        "SPY", "VOO", "IVV", "SPLG", "SPYM",
-        "QQQ", "QQQM", "DIA", "IWM", "VTI",
-        "VXUS", "VNQ", "VNQI", "SGOV", "BIL",
-        "SHV", "SHY", "IEF", "TLT", "LQD",
-        "HYG", "JNK", "USFR", "TFLO", "BND",
-        "AGG", "TIP", "VCSH", "VCIT", "VCLT",
-        "SPHY", "USHY", "PFF", "PGX", "SDY",
-        "NOBL", "FDVV", "SPHD", "QYLD"
-    ]
-
-    # ======================================
-    # CURATED INDONESIA STOCKS
-    # ======================================
-
-    indonesia_stocks = [
-        "BBCA.JK", "BBRI.JK", "BMRI.JK", "BBNI.JK",
-        "BRIS.JK", "ARTO.JK", "BTPS.JK", "BNGA.JK",
-        "BDMN.JK", "MEGA.JK", "BTPN.JK", "NISP.JK",
-        "TLKM.JK", "ISAT.JK", "EXCL.JK", "TOWR.JK",
-        "MTEL.JK", "TBIG.JK", "ASII.JK", "UNTR.JK",
-        "AUTO.JK", "INDF.JK", "ICBP.JK", "MYOR.JK",
-        "KLBF.JK", "SIDO.JK", "GGRM.JK", "HMSP.JK",
-        "UNVR.JK", "AMRT.JK", "ACES.JK", "MAPI.JK",
-        "ANTM.JK", "INCO.JK", "MDKA.JK", "PTBA.JK",
-        "ITMG.JK", "AADI.JK", "ADMR.JK", "HRUM.JK",
-        "MEDC.JK", "PGAS.JK", "AKRA.JK", "CTRA.JK",
-        "BSDE.JK", "SMGR.JK", "INTP.JK", "JSMR.JK",
-        "SMRA.JK", "PWON.JK"
-    ]
-
-    # ======================================
-    # US LARGE CAP FALLBACK
-    # ======================================
-
-    large_cap_fallback = [
-        "AAPL", "MSFT", "NVDA", "AMZN", "GOOGL",
-        "META", "BRK-B", "LLY", "AVGO", "JPM",
-        "WMT", "V", "MA", "XOM", "COST",
-        "ORCL", "NFLX", "JNJ", "ABBV", "BAC",
-        "HD", "PG", "CVX", "KO", "MRK",
-        "CRM", "AMD", "PEP", "CSCO", "IBM"
-    ]
-
-    # ======================================
-    # SELECT CANDIDATES
-    # ======================================
-
     try:
+
+        # ==================================
+        # US LARGE CAP STOCKS
+        # ==================================
 
         if market == "US Stocks - Large Cap":
 
-            try:
-
-                # Predefined Yahoo screener
-                response = yf.screen(
-                    "most_actives",
-                    count=250
-                )
-
-                candidates = response.get("quotes", [])
-
-                # Sort by market capitalization
-                candidates = sorted(
-                    candidates,
-                    key=lambda x: x.get(
-                        "intradaymarketcap", 0
-                    ) or 0,
-                    reverse=True
-                )
-
-                if not candidates:
-                    raise Exception("Empty Yahoo response")
-
-            except Exception:
-
-                candidates = [
-                    {"symbol": ticker}
-                    for ticker in large_cap_fallback
+            query = EquityQuery(
+                "and",
+                [
+                    EquityQuery("eq", ["region", "us"]),
+                    EquityQuery("gte", ["intradaymarketcap", 2000000000]),
+                    EquityQuery("gte", ["intradayprice", 5])
                 ]
+            )
+
+            sort_field = "intradaymarketcap"
+
+        # ==================================
+        # US HIGH DIVIDEND STOCKS
+        # ==================================
 
         elif market == "US Stocks - High Dividend":
 
-            candidates = [
-                {"symbol": ticker}
-                for ticker in high_dividend_stocks
-            ]
+            query = EquityQuery(
+                "and",
+                [
+                    EquityQuery("eq", ["region", "us"]),
+                    EquityQuery("gte", ["forward_dividend_yield", 0.03]),
+                    EquityQuery("gte", ["intradaymarketcap", 100000000]),
+                    EquityQuery("gte", ["intradayprice", 5])
+                ]
+            )
+
+            sort_field = "forward_dividend_yield"
+
+        # ==================================
+        # US ETFs
+        # ==================================
 
         elif market == "US ETFs":
 
-            candidates = [
-                {"symbol": ticker}
-                for ticker in us_etfs
-            ]
+            query = ETFQuery(
+                "and",
+                [
+                    ETFQuery("eq", ["region", "us"]),
+                    ETFQuery("gte", ["intradayprice", 5])
+                ]
+            )
+
+            sort_field = "fundnetassets"
+
+        # ==================================
+        # INDONESIA STOCKS
+        # ==================================
 
         elif market == "Indonesia Stocks":
 
-            candidates = [
-                {"symbol": ticker}
-                for ticker in indonesia_stocks
-            ]
+            query = EquityQuery(
+                "and",
+                [
+                    EquityQuery("eq", ["region", "id"]),
+                    EquityQuery("eq", ["exchange", "JKT"])
+                ]
+            )
+
+            sort_field = "intradaymarketcap"
 
         else:
-            return []
+
+            raise ValueError(
+                f"Market tidak dikenal: {market}"
+            )
+
+        # ==================================
+        # RUN YAHOO DYNAMIC SCREENER
+        # ==================================
+
+        response = yf.screen(
+            query,
+            offset=0,
+            size=MAX_CANDIDATES,
+            sortField=sort_field,
+            sortAsc=False
+        )
+
+        candidates = response.get("quotes", [])
+
+        if not candidates:
+
+            raise Exception(
+                "Yahoo Finance tidak mengembalikan kandidat."
+            )
 
         # ==================================
         # REMOVE DUPLICATES
@@ -213,14 +187,21 @@ def get_dividend_candidates(market):
             seen.add(ticker)
 
             item["symbol"] = ticker
+
             unique_candidates.append(item)
+
+        if not unique_candidates:
+
+            raise Exception(
+                "Tidak ada ticker valid dari Yahoo Finance."
+            )
 
         return unique_candidates[:MAX_CANDIDATES]
 
     except Exception as e:
 
         raise Exception(
-            f"Candidate search failed: {str(e)}"
+            f"Yahoo Dynamic Screener gagal untuk {market}: {str(e)}"
         )
 
 
