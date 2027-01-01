@@ -274,122 +274,82 @@ st.session_state["us_etfs_database"] = us_etfs
 st.session_state["indo_stocks_database"] = indo_stocks
 
 
-
-
 # ==============================
 # DATABASE INFORMATION
 # ==============================
 
 st.divider()
 
+
+def render_database_card(title, number, flag_url):
+
+    card_html = f"""
+    <div style="
+        background-image:
+            linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.45)),
+            url('{flag_url}');
+        background-size: cover;
+        background-position: center;
+        border-radius: 12px;
+        padding: 25px 15px;
+        text-align: center;
+        border: 1px solid rgba(255,255,255,0.2);
+        min-height: 125px;
+        box-sizing: border-box;
+    ">
+
+        <div style="
+            font-size: 15px;
+            font-weight: 700;
+            color: white;
+            text-shadow: 1px 1px 4px black;
+        ">
+            {title}
+        </div>
+
+        <div style="
+            display: inline-block;
+            font-size: 32px;
+            font-weight: 900;
+            color: #ffffff;
+            margin-top: 10px;
+            padding: 5px 16px;
+            border-radius: 8px;
+            background: rgba(0,0,0,0.75);
+            text-shadow: 1px 2px 4px #000000;
+            border: 1px solid rgba(255,255,255,0.45);
+        ">
+            {number:,}
+        </div>
+
+    </div>
+    """
+
+    st.html(card_html)
+
+
 col1, col2, col3 = st.columns(3)
 
 with col1:
-    st.markdown(f"""
-    <div style="
-        background-image:
-            linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.45)),
-            url('https://flagcdn.com/w640/us.png');
-        background-size: cover;
-        background-position: center;
-        border-radius: 12px;
-        padding: 25px 15px;
-        text-align: center;
-        border: 1px solid rgba(255,255,255,0.2);
-    ">
-        <div style="
-            font-size: 15px;
-            font-weight: 700;
-            color: white;
-            text-shadow: 1px 1px 4px black;
-        ">Total Saham US</div>
-
-        <div style="
-            display: inline-block;
-            font-size: 32px;
-            font-weight: 900;
-            color: #ffffff;
-            margin-top: 10px;
-            padding: 5px 16px;
-            border-radius: 8px;
-            background: rgba(0,0,0,0.75);
-            text-shadow: 1px 2px 4px #000000;
-            border: 1px solid rgba(255,255,255,0.45);
-        ">{len(us_stocks):,}</div>
-    </div>
-    """, unsafe_allow_html=True)
-
+    render_database_card(
+        "Total Saham US",
+        len(us_stocks),
+        "https://flagcdn.com/w640/us.png"
+    )
 
 with col2:
-    st.markdown(f"""
-    <div style="
-        background-image:
-            linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.45)),
-            url('https://flagcdn.com/w640/id.png');
-        background-size: cover;
-        background-position: center;
-        border-radius: 12px;
-        padding: 25px 15px;
-        text-align: center;
-        border: 1px solid rgba(255,255,255,0.2);
-    ">
-        <div style="
-            font-size: 15px;
-            font-weight: 700;
-            color: white;
-            text-shadow: 1px 1px 4px black;
-        ">Total Saham Indonesia</div>
-
-        <div style="
-            display: inline-block;
-            font-size: 32px;
-            font-weight: 900;
-            color: #ffffff;
-            margin-top: 10px;
-            padding: 5px 16px;
-            border-radius: 8px;
-            background: rgba(0,0,0,0.75);
-            text-shadow: 1px 2px 4px #000000;
-            border: 1px solid rgba(255,255,255,0.45);
-        ">{len(indo_stocks):,}</div>
-    </div>
-    """, unsafe_allow_html=True)
-
+    render_database_card(
+        "Total Saham Indonesia",
+        len(indo_stocks),
+        "https://flagcdn.com/w640/id.png"
+    )
 
 with col3:
-    st.markdown(f"""
-    <div style="
-        background-image:
-            linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.45)),
-            url('https://flagcdn.com/w640/us.png');
-        background-size: cover;
-        background-position: center;
-        border-radius: 12px;
-        padding: 25px 15px;
-        text-align: center;
-        border: 1px solid rgba(255,255,255,0.2);
-    ">
-        <div style="
-            font-size: 15px;
-            font-weight: 700;
-            color: white;
-            text-shadow: 1px 1px 4px black;
-        ">Total US ETF</div>
-
-        <div style="
-            display: inline-block;
-            font-size: 32px;
-            font-weight: 900;
-            color: #ffffff;
-            margin-top: 10px;
-            padding: 5px 16px;
-            border-radius: 8px;
-            background: rgba(0,0,0,0.75);
-            text-shadow: 1px 2px 4px #000000;
-            border: 1px solid rgba(255,255,255,0.45);
-        ">{len(us_etfs):,}</div>
-    </div>
-    """, unsafe_allow_html=True)
+    render_database_card(
+        "Total US ETF",
+        len(us_etfs),
+        "https://flagcdn.com/w640/us.png"
+    )
 
 
 # ==============================
