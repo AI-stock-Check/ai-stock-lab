@@ -271,6 +271,14 @@ indo_stocks = load_indonesia_stocks()
 
 
 # ==============================
+# SHARE DATABASE WITH TRADING EXPLORER
+# ==============================
+st.session_state["us_stocks_database"] = us_stocks
+st.session_state["us_etfs_database"] = us_etfs
+st.session_state["indo_stocks_database"] = indo_stocks
+
+
+# ==============================
 # DATABASE INFORMATION
 # ==============================
 
