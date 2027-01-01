@@ -2509,7 +2509,341 @@ def render_lesson_visual(lesson):
         """,
         unsafe_allow_html=True
     )
+# =========================================================
+# VISUAL LEARNING ENGINE — 30 LESSONS
+# =========================================================
 
+VISUAL_LESSONS = {
+
+    # MODULE 1
+    (0, 0): {
+        "title": "How Stock Ownership Works",
+        "subtitle": "Saat membeli saham, kamu memiliki sebagian kecil perusahaan.",
+        "steps": ["Company", "Shares", "Investor", "Ownership"],
+        "description": "Perusahaan menerbitkan saham. Investor membeli saham dan memperoleh bagian kepemilikan."
+    },
+    (0, 1): {
+        "title": "How the Stock Market Works",
+        "subtitle": "Transaksi terjadi ketika harga pembeli dan penjual cocok.",
+        "steps": ["Buyer", "Bid / Ask", "Exchange", "Seller"],
+        "description": "Bursa mempertemukan order pembeli dan penjual hingga transaksi dapat terjadi."
+    },
+    (0, 2): {
+        "title": "Stock Types & Market Cycles",
+        "subtitle": "Saham dan pasar memiliki karakteristik serta siklus berbeda.",
+        "steps": ["Bull Market", "Correction", "Bear Market", "Recovery"],
+        "description": "Pasar dapat bergerak naik, terkoreksi, turun, kemudian pulih kembali."
+    },
+
+    # MODULE 2
+    (1, 0): {
+        "title": "The Three Financial Statements",
+        "subtitle": "Tiga laporan utama untuk memahami kesehatan perusahaan.",
+        "steps": ["Income Statement", "Balance Sheet", "Cash Flow", "Business Health"],
+        "description": "Laporan laba rugi menunjukkan profit, neraca menunjukkan posisi keuangan, dan arus kas menunjukkan pergerakan uang."
+    },
+    (1, 1): {
+        "title": "Revenue to Net Income",
+        "subtitle": "Bagaimana pendapatan berubah menjadi laba bersih.",
+        "steps": ["Revenue $1,000", "Gross Profit $600", "Operating Income $250", "Net Income $180"],
+        "description": "Setiap tahap memperhitungkan biaya yang berbeda sampai menghasilkan laba bersih."
+    },
+    (1, 2): {
+        "title": "Financial Ratios",
+        "subtitle": "Rasio membantu mengukur kualitas dan kesehatan bisnis.",
+        "steps": ["P/E: Valuation", "ROE: Profitability", "D/E: Debt", "FCF: Cash"],
+        "description": "Jangan menilai perusahaan menggunakan satu rasio saja. Gabungkan valuasi, profitabilitas, utang, dan arus kas."
+    },
+
+    # MODULE 3
+    (2, 0): {
+        "title": "Candlestick Anatomy",
+        "subtitle": "Satu candle menunjukkan Open, High, Low, dan Close.",
+        "steps": ["HIGH", "OPEN", "CLOSE", "LOW"],
+        "description": "Body menunjukkan jarak open dan close. Wick menunjukkan harga tertinggi dan terendah."
+    },
+    (2, 1): {
+        "title": "Trend, Support & Resistance",
+        "subtitle": "Mengenali arah tren dan area penting pada grafik.",
+        "steps": ["Support", "Uptrend", "Resistance", "Breakout"],
+        "description": "Support merupakan area yang berpotensi menahan penurunan. Resistance merupakan area yang berpotensi menahan kenaikan."
+    },
+    (2, 2): {
+        "title": "Technical Indicators",
+        "subtitle": "Indikator membantu membaca tren, momentum, dan volatilitas.",
+        "steps": ["Moving Average", "RSI", "MACD", "Bollinger Bands"],
+        "description": "Setiap indikator memiliki fungsi berbeda dan tidak menjamin prediksi harga yang benar."
+    },
+
+    # MODULE 4
+    (3, 0): {
+        "title": "Intrinsic Value & Margin of Safety",
+        "subtitle": "Bandingkan estimasi nilai bisnis dengan harga pasar.",
+        "steps": ["Intrinsic Value $150", "Market Price $120", "Difference $30", "MOS 20%"],
+        "description": "Margin of Safety memberi ruang terhadap kesalahan estimasi nilai intrinsik."
+    },
+    (3, 1): {
+        "title": "Understanding P/E & PEG",
+        "subtitle": "Menghubungkan harga saham dengan laba dan pertumbuhan.",
+        "steps": ["Share Price $150", "EPS $5", "P/E 30x", "Growth 15%"],
+        "description": "P/E mengukur harga relatif terhadap laba. PEG menghubungkan P/E dengan estimasi pertumbuhan laba."
+    },
+    (3, 2): {
+        "title": "Discounted Cash Flow",
+        "subtitle": "Uang masa depan dihitung kembali ke nilai saat ini.",
+        "steps": ["Future Cash Flow $110", "Discount Rate 10%", "Present Value", "$100"],
+        "description": "DCF mendiskontokan arus kas masa depan menggunakan discount rate."
+    },
+
+    # MODULE 5
+    (4, 0): {
+        "title": "How an ETF Works",
+        "subtitle": "Satu ETF dapat memberikan eksposur ke banyak aset.",
+        "steps": ["Investor", "ETF Fund", "Stock A", "Stock B / C"],
+        "description": "ETF mengumpulkan aset dalam satu produk yang unitnya dapat diperdagangkan di bursa."
+    },
+    (4, 1): {
+        "title": "Index Investing & Diversification",
+        "subtitle": "Diversifikasi menyebarkan investasi ke beberapa aset.",
+        "steps": ["US Stocks", "International", "Bonds", "Cash"],
+        "description": "Portofolio yang memiliki beberapa kelas aset dapat mengurangi ketergantungan pada satu jenis investasi."
+    },
+    (4, 2): {
+        "title": "ETF Cost & Selection",
+        "subtitle": "Biaya kecil tetap berpengaruh dalam jangka panjang.",
+        "steps": ["Expense Ratio", "AUM", "Liquidity", "Tracking Error"],
+        "description": "Periksa biaya, ukuran dana, likuiditas, dan seberapa dekat kinerja ETF dengan indeks acuannya."
+    },
+
+    # MODULE 6
+    (5, 0): {
+        "title": "Dividend Payment Process",
+        "subtitle": "Memahami proses pembayaran dividen.",
+        "steps": ["Declaration", "Ex-Dividend", "Record Date", "Payment Date"],
+        "description": "Perusahaan mengumumkan dividen, menentukan tanggal penting, lalu membayarkannya kepada investor yang memenuhi syarat."
+    },
+    (5, 1): {
+        "title": "Dividend Payout Ratio",
+        "subtitle": "Berapa bagian laba perusahaan yang dibagikan?",
+        "steps": ["Net Income $200M", "Dividend $100M", "Retained $100M", "Payout 50%"],
+        "description": "Payout ratio membantu menilai kemampuan dan kebijakan perusahaan dalam membayar dividen."
+    },
+    (5, 2): {
+        "title": "Dividend Reinvestment & Compounding",
+        "subtitle": "Dividen dapat digunakan untuk menambah kepemilikan investasi.",
+        "steps": ["Own Shares", "Receive Dividend", "Reinvest", "More Shares"],
+        "description": "Reinvestasi dapat menghasilkan compounding karena hasil investasi kembali menghasilkan potensi return."
+    },
+
+    # MODULE 7
+    (6, 0): {
+        "title": "Types of Investment Risk",
+        "subtitle": "Investasi memiliki berbagai sumber risiko.",
+        "steps": ["Market Risk", "Company Risk", "Currency Risk", "Liquidity Risk"],
+        "description": "Memahami sumber risiko membantu investor menentukan alokasi dan strategi yang sesuai."
+    },
+    (6, 1): {
+        "title": "Drawdown & Position Sizing",
+        "subtitle": "Kerugian besar membutuhkan return lebih besar untuk pulih.",
+        "steps": ["Portfolio $100K", "Decline 10%", "Value $90K", "Recovery +11.1%"],
+        "description": "Drawdown mengukur penurunan dari puncak. Position sizing membantu mengontrol besarnya eksposur."
+    },
+    (6, 2): {
+        "title": "Asset Allocation",
+        "subtitle": "Contoh pembagian portofolio investasi.",
+        "steps": ["Stocks 60%", "Bonds 30%", "Cash 10%", "Rebalance"],
+        "description": "Rebalancing mengembalikan alokasi portofolio ke target yang telah ditentukan."
+    },
+
+    # MODULE 8
+    (7, 0): {
+        "title": "Fear, Greed & FOMO",
+        "subtitle": "Emosi dapat memengaruhi keputusan investasi.",
+        "steps": ["Market Rises", "Greed", "FOMO Buying", "Market Falls"],
+        "description": "Mengejar harga karena takut tertinggal dapat membuat investor membeli tanpa analisis."
+    },
+    (7, 1): {
+        "title": "Behavioral Biases",
+        "subtitle": "Kenali kesalahan berpikir yang sering dialami investor.",
+        "steps": ["Loss Aversion", "Confirmation Bias", "Anchoring", "Overconfidence"],
+        "description": "Mengenali bias membantu investor mengambil keputusan yang lebih objektif."
+    },
+    (7, 2): {
+        "title": "Building Investor Discipline",
+        "subtitle": "Keputusan investasi membutuhkan aturan yang konsisten.",
+        "steps": ["Investment Plan", "Research", "Investment Journal", "Review"],
+        "description": "Rencana dan jurnal investasi membantu mengevaluasi keputusan berdasarkan alasan dan data."
+    },
+
+    # MODULE 9
+    (8, 0): {
+        "title": "DCA vs Lump Sum",
+        "subtitle": "Dua pendekatan berbeda dalam menginvestasikan modal.",
+        "steps": ["DCA Monthly", "Fixed Amount", "Lump Sum", "One-Time Investment"],
+        "description": "DCA menginvestasikan dana secara berkala, sedangkan lump sum menginvestasikan modal sekaligus."
+    },
+    (8, 1): {
+        "title": "Value, Growth & Momentum",
+        "subtitle": "Tiga pendekatan untuk memilih investasi.",
+        "steps": ["Value: Price", "Growth: Business", "Momentum: Trend", "Risk Control"],
+        "description": "Setiap strategi memiliki fokus dan risiko yang berbeda."
+    },
+    (8, 2): {
+        "title": "Economic Indicators",
+        "subtitle": "Kondisi ekonomi dapat memengaruhi pasar saham.",
+        "steps": ["Inflation", "Interest Rates", "GDP & Jobs", "Company Earnings"],
+        "description": "Investor perlu melihat hubungan ekonomi, kebijakan bank sentral, dan kinerja perusahaan."
+    },
+
+    # MODULE 10
+    (9, 0): {
+        "title": "Stock Market Vocabulary",
+        "subtitle": "Istilah dasar yang sering muncul saat membaca pasar saham.",
+        "steps": ["Ticker", "Bid / Ask", "Volume", "Market Cap"],
+        "description": "Istilah ini membantu investor memahami informasi perdagangan saham."
+    },
+    (9, 1): {
+        "title": "Financial & Valuation Vocabulary",
+        "subtitle": "Istilah untuk memahami laporan dan valuasi perusahaan.",
+        "steps": ["Revenue", "Net Income", "EPS", "P/E Ratio"],
+        "description": "Memahami istilah keuangan merupakan langkah awal membaca kualitas dan valuasi perusahaan."
+    },
+    (9, 2): {
+        "title": "Portfolio Vocabulary",
+        "subtitle": "Istilah penting dalam pengelolaan portofolio.",
+        "steps": ["Portfolio", "Allocation", "Diversification", "Rebalancing"],
+        "description": "Istilah ini menjelaskan bagaimana aset disusun, disebarkan, dan disesuaikan."
+    }
+}
+
+
+def render_lesson_visual(module_index, lesson_index):
+
+    visual = VISUAL_LESSONS.get((module_index, lesson_index))
+
+    if not visual:
+        return
+
+    st.markdown("""
+    <style>
+    .visual-panel {
+        border: 1px solid rgba(128,128,128,0.3);
+        border-radius: 16px;
+        padding: 22px;
+        margin: 12px 0 24px 0;
+        background: rgba(100,120,160,0.06);
+    }
+
+    .visual-heading {
+        font-size: 21px;
+        font-weight: 800;
+        text-align: center;
+        margin-bottom: 5px;
+    }
+
+    .visual-subheading {
+        text-align: center;
+        opacity: 0.7;
+        font-size: 13px;
+        margin-bottom: 22px;
+    }
+
+    .visual-flow {
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+    .visual-step {
+        flex: 1 1 130px;
+        min-height: 85px;
+        border-radius: 12px;
+        border: 1px solid rgba(100,140,220,0.45);
+        background: rgba(50,100,190,0.12);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 12px 8px;
+        font-size: 14px;
+        font-weight: 750;
+        overflow-wrap: anywhere;
+    }
+
+    .visual-step-number {
+        font-size: 11px;
+        opacity: 0.6;
+        margin-bottom: 5px;
+    }
+
+    .visual-arrow {
+        display: flex;
+        align-items: center;
+        font-size: 22px;
+        font-weight: 900;
+        opacity: 0.65;
+    }
+
+    .visual-explanation {
+        font-size: 13px;
+        line-height: 1.65;
+        margin-top: 18px;
+        padding: 12px 15px;
+        border-radius: 9px;
+        background: rgba(100,120,160,0.10);
+    }
+
+    @media(max-width:600px) {
+        .visual-step {
+            flex-basis: 40%;
+        }
+        .visual-arrow {
+            display: none;
+        }
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
+    steps_html = ""
+
+    for i, step in enumerate(visual["steps"]):
+
+        steps_html += f"""
+        <div class="visual-step">
+            <div class="visual-step-number">STEP {i + 1}</div>
+            <div>{step}</div>
+        </div>
+        """
+
+        if i < len(visual["steps"]) - 1:
+            steps_html += '<div class="visual-arrow">→</div>'
+
+    st.markdown(
+        f"""
+        <div class="visual-panel">
+            <div class="visual-heading">
+                📊 {visual["title"]}
+            </div>
+
+            <div class="visual-subheading">
+                {visual["subtitle"]}
+            </div>
+
+            <div class="visual-flow">
+                {steps_html}
+            </div>
+
+            <div class="visual-explanation">
+                💡 <b>Simple Explanation:</b><br>
+                {visual["description"]}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
 # =========================================================
 # HEADER
@@ -2856,10 +3190,16 @@ else:
 
     st.divider()
 
-    # LESSON CONTENT
+    # =========================================================
+    # LESSON CONTENT WITH VISUAL LEARNING
+    # =========================================================
 
     st.markdown(f"### {lesson['title']}")
 
+    # Educational diagram for every lesson
+    render_lesson_visual(module_index, lesson_index)
+
+    # Original lesson explanation
     st.markdown(lesson["content"])
 
     st.divider()
