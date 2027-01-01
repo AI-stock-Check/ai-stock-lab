@@ -110,7 +110,7 @@ def get_dividend_candidates(market):
 
             query = FundQuery(
                 "eq",
-                ["region", "us"]
+                ["exchange", "PCX"]
             )
 
             response = yf.screen(
