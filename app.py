@@ -170,7 +170,7 @@ st.set_page_config(
 # HEADER
 # ==============================
 
-st.title("📈 Beunta Market AI")
+st.title("📈 Beunta Market AI 👀")
 
 st.caption(
     "AI-Powered Stock & ETF Investment Analysis"
