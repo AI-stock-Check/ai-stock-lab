@@ -297,15 +297,11 @@ with col3:
     )
 
 
-
-
-
-
 # ==============================
-# MARKET AND TICKER SELECTION
+# MARKET, TICKER & ANALYZE - ONE ROW
 # ==============================
 
-col_market, col_ticker = st.columns([1, 2])
+col_market, col_ticker, col_analyze = st.columns([1, 2, 1])
 
 with col_market:
 
@@ -315,8 +311,10 @@ with col_market:
             "US Stocks",
             "US ETFs",
             "Indonesia - IHSG All Market"
-        ]
+        ],
+        key="main_market_select"
     )
+
 
 if market == "US Stocks":
     available_tickers = us_stocks
@@ -327,20 +325,54 @@ elif market == "US ETFs":
 else:
     available_tickers = indo_stocks
 
+
 with col_ticker:
 
     ticker_input = st.selectbox(
         "Cari atau pilih kode saham / ETF",
         options=[""] + available_tickers,
         index=0,
-        placeholder="Ketik ticker, contoh NVDA, VOO, BBCA.JK"
+        placeholder="Ketik ticker, contoh NVDA, VOO, BBCA.JK",
+        key="main_ticker_select"
     )
 
 ticker_input = ticker_input.upper().strip()
 
+
+with col_analyze:
+
+    st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
+
+    analyze_button = st.button(
+        "🔍 Analyze Investment",
+        type="primary",
+        use_container_width=True,
+        disabled=not ticker_input,
+        key="main_analyze_button"
+    )
+
+
 st.caption(
     f"Total instrumen tersedia: {len(available_tickers):,}"
 )
+
+
+# ==============================
+# RUN ANALYSIS
+# ==============================
+
+if analyze_button:
+
+    if ticker_input not in available_tickers:
+
+        st.error("Ticker tidak ditemukan dalam database market ini.")
+
+    else:
+
+        st.session_state["selected_ticker"] = ticker_input
+        st.session_state["selected_market"] = market
+
+        st.switch_page("pages/2_Analysis.py")
 
 
 # ==============================
