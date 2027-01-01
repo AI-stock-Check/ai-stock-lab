@@ -444,7 +444,7 @@ if analyze_button:
 
 
 # ==============================
-# EXPLORER NAVIGATION BUTTONS
+# MAIN NAVIGATION BUTTONS
 # ==============================
 
 col_btn1, col_btn2, col_btn3 = st.columns(3)
@@ -452,11 +452,11 @@ col_btn1, col_btn2, col_btn3 = st.columns(3)
 with col_btn1:
 
     if st.button(
-        "📊 Open Stock Explorer",
+        "📚 Stock Learning Center",
         use_container_width=True,
-        key="main_stock_explorer_button"
+        key="main_learning_button"
     ):
-        st.session_state["show_stock_explorer"] = True
+        st.switch_page("pages/6_Stock_Learning.py")
 
 
 with col_btn2:
