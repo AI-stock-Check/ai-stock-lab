@@ -128,41 +128,44 @@ def get_stock_details(ticker):
         today = date.today()
         current_year = today.year
 
-        year_start = pd.Timestamp(
-            year=current_year,
-            month=1,
-            day=1
-        )
-
-        current_year_data = history[
-            history.index >= year_start
-        ]
-
-        previous_year_data = history[
-            history.index < year_start
-        ]
-
-        if (
-            not current_year_data.empty
-            and not previous_year_data.empty
-        ):
-
-            previous_close = float(
-                previous_year_data["Close"].iloc[-1]
+        try:
+            ytd_history = stock.history(
+                period="ytd",
+                auto_adjust=False
             )
 
-            current_close = float(
-                current_year_data["Close"].iloc[-1]
+            previous_history = stock.history(
+                period="1y",
+                auto_adjust=False
             )
 
-            if previous_close > 0:
-                ytd_return = (
-                    current_close / previous_close - 1
-                ) * 100
+            if not ytd_history.empty and not previous_history.empty:
+
+                current_close = float(
+                    ytd_history["Close"].dropna().iloc[-1]
+                )
+
+                previous_year_data = previous_history[
+                    previous_history.index.year < current_year
+                ]
+
+                if not previous_year_data.empty:
+
+                    previous_close = float(
+                        previous_year_data["Close"].dropna().iloc[-1]
+                    )
+
+                    ytd_return = (
+                        (current_close / previous_close) - 1
+                    ) * 100
+
+                else:
+                    ytd_return = None
+
             else:
                 ytd_return = None
 
-        else:
+        except Exception:
             ytd_return = None
 
         # ==================================
