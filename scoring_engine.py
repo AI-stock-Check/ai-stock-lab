@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import yfinance as yf
 print("SCORING ENGINE VERSION: FIXED ATH EXPLANATION")
 
 # =========================================================
@@ -801,85 +802,166 @@ def etf_performance_score(etf_data):
     return average_score(scores)
 
 
-# =========================================================
-# 12. PERSONAL MARKET STRATEGY — ORIGINAL, UNCHANGED
-# =========================================================
 
-def etf_market_strategy_score(info, history):
+def generate_analysis(
+    ticker,
+    market,
+    info,
+    history,
+    etf_data=None
+):
 
-    close = get_close_series(history)
+    ticker = str(ticker).strip().upper()
 
-    if close is None or len(close) < 50:
-        return None
+    if not isinstance(info, dict):
+        info = {}
 
-    current_price = safe_float(
-        close.iloc[-1]
+    if not isinstance(etf_data, dict):
+        etf_data = {}
+
+    # SGOV SPECIAL CLASSIFICATION
+    if ticker == "SGOV":
+
+        return {
+            "scores": {},
+            "details": {},
+            "overall_score": None,
+            "recommendation": "HOLD",
+            "confidence": "Special Classification",
+            "reason": "SGOV diklasifikasikan sebagai cash equivalent."
+        }
+
+    vix_value = None
+
+    # ETF ANALYSIS
+    if market == "US ETFs":
+
+        vix_value = get_vix_value()
+
+        scores = {
+            "ETF Quality": etf_quality_score(etf_data),
+
+            "ETF Valuation": etf_valuation_score(info),
+
+            "ETF Performance": etf_performance_score(etf_data),
+
+            "Personal Market Strategy": etf_market_strategy_score(
+                info,
+                history,
+                vix_value
+            )
+        }
+
+        weights = ETF_WEIGHTS
+
+    # STOCK ANALYSIS — ORIGINAL, UNCHANGED
+    else:
+
+        scores = {
+            "Fundamental": fundamental_score(info),
+
+            "Technical": technical_score(history),
+
+            "Valuation": valuation_score(info),
+
+            "Analyst Sentiment": analyst_score(info),
+
+            "Risk Assessment": risk_assessment_score(
+                info,
+                history
+            )
+        }
+
+        weights = STOCK_WEIGHTS
+
+    # BUILD FACTOR DETAILS
+    details = build_analysis_details(
+        market=market,
+        info=info,
+        history=history,
+        etf_data=etf_data,
+        vix_value=vix_value
     )
 
-    ath = safe_float(
-        info.get("allTimeHigh")
+    # CALCULATE FINAL SCORE
+    overall, recommendation, confidence = score_result(
+        scores,
+        weights
     )
 
-    if current_price is None or ath is None or ath <= 0:
-        return None
+    # STOCK RISK GATE — ORIGINAL, UNCHANGED
+    if market != "US ETFs":
 
-    # Hitung YTD berdasarkan data tahun berjalan
-    last_date = close.index[-1]
+        risk_score = safe_float(
+            scores.get("Risk Assessment")
+        )
 
-    current_year = last_date.year
+        if risk_score is None or risk_score < 50:
 
-    ytd_data = close[
-        close.index.year == current_year
-    ]
+            if recommendation in ["STRONG BUY", "BUY"]:
+                recommendation = "HOLD"
 
-    if ytd_data.empty:
-        return None
+        elif risk_score < 65:
 
-    year_start_price = safe_float(
-        ytd_data.iloc[0]
+            if recommendation == "STRONG BUY":
+                recommendation = "BUY"
+
+    available_components = sum(
+        value is not None
+        for value in scores.values()
     )
 
-    if year_start_price is None or year_start_price <= 0:
-        return None
+    if overall is not None:
 
-    ytd_return = (
-        (current_price / year_start_price) - 1
-    ) * 100
-
-    # Skor berdasarkan jarak dari ATH
-    drawdown = (
-        (current_price / ath) - 1
-    ) * 100
-
-    if drawdown <= -20:
-        score = 100
-
-    elif drawdown <= -10:
-        score = 80
+        reason = (
+            f"Skor gabungan {overall:.2f}/100 "
+            f"dari {available_components} komponen tersedia."
+        )
 
     else:
 
-        ma20 = close.tail(20).mean()
+        reason = (
+            "Data belum cukup untuk menghitung rekomendasi."
+        )
 
-        ma50 = close.tail(50).mean()
+    if market != "US ETFs":
 
-        if current_price > ma20 and current_price > ma50:
-            score = 70
+        risk_score = safe_float(
+            scores.get("Risk Assessment")
+        )
+
+        if risk_score is None:
+
+            reason += " Risk Assessment belum tersedia."
+
+        elif risk_score < 50:
+
+            reason += (
+                f" Risk Assessment rendah ({risk_score:.1f}); "
+                "rekomendasi BUY dibatasi menjadi HOLD."
+            )
+
+        elif risk_score < 65:
+
+            reason += (
+                f" Risk Assessment sedang ({risk_score:.1f})."
+            )
 
         else:
-            score = 45
 
-    # Batasi skor berdasarkan kenaikan YTD
-    if ytd_return > 30:
-        score = min(score, 40)
+            reason += (
+                f" Risk Assessment cukup baik ({risk_score:.1f})."
+            )
 
-    elif ytd_return > 20:
-        score = min(score, 60)
+    return {
+        "scores": scores,
+        "details": details,
+        "overall_score": overall,
+        "recommendation": recommendation,
+        "confidence": confidence,
+        "reason": reason
+    }
 
-    elif ytd_return > 10:
-        score = min(score, 80)
-
-    return score
 
 # =========================================================
 # 12.5. SCORING DETAILS
