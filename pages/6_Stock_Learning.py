@@ -2035,6 +2035,483 @@ Istilah investasi sering digunakan secara berbeda oleh penyedia data. Selalu per
 
 
 # =========================================================
+# VISUAL LEARNING SYSTEM — 30 LESSONS
+# =========================================================
+
+from html import escape
+
+VISUAL_GUIDES = {
+    "1.1 — What Is a Stock?": {
+        "title": "How Stock Ownership Works",
+        "subtitle": "Ketika membeli saham, kamu memiliki sebagian kecil perusahaan.",
+        "steps": [
+            ("🏢 COMPANY", "Perusahaan menerbitkan saham."),
+            ("📊 SHARES", "Kepemilikan dibagi menjadi lembar saham."),
+            ("👤 INVESTOR", "Investor membeli sebagian saham."),
+            ("💰 RETURN", "Potensi keuntungan dari capital gain dan dividen.")
+        ],
+        "takeaway": "Membeli saham berarti membeli sebagian kepemilikan bisnis."
+    },
+    "1.2 — How the Stock Market Works": {
+        "title": "How Stock Trading Works",
+        "subtitle": "Transaksi terjadi ketika penawaran pembeli dan penjual bertemu.",
+        "steps": [
+            ("👤 BUYER", "Mengajukan harga Bid."),
+            ("⚖️ ORDER BOOK", "Sistem mencocokkan order."),
+            ("👤 SELLER", "Mengajukan harga Ask."),
+            ("🤝 TRADE", "Transaksi terjadi ketika harga cocok.")
+        ],
+        "takeaway": "Bid adalah penawaran pembeli. Ask adalah permintaan penjual."
+    },
+    "1.3 — Types of Stocks & Market Cycles": {
+        "title": "Stock Categories & Market Cycles",
+        "subtitle": "Saham memiliki karakteristik berbeda dan pasar bergerak dalam siklus.",
+        "steps": [
+            ("📈 GROWTH", "Fokus pada pertumbuhan bisnis."),
+            ("💎 VALUE", "Fokus pada harga dibanding nilai."),
+            ("💵 DIVIDEND", "Fokus pada distribusi dividen."),
+            ("🔄 MARKET CYCLE", "Bull, correction, bear, dan recovery.")
+        ],
+        "takeaway": "Jenis saham dan kondisi pasar perlu disesuaikan dengan strategi."
+    },
+    "2.1 — Understanding Financial Statements": {
+        "title": "The Three Financial Statements",
+        "subtitle": "Tiga laporan ini membantu melihat kondisi perusahaan dari sisi berbeda.",
+        "steps": [
+            ("📊 INCOME STATEMENT", "Pendapatan, biaya, dan laba."),
+            ("🏦 BALANCE SHEET", "Aset, utang, dan ekuitas."),
+            ("💵 CASH FLOW", "Uang masuk dan keluar."),
+            ("🔍 ANALYSIS", "Baca ketiganya secara bersamaan.")
+        ],
+        "takeaway": "Perusahaan yang mencatat laba belum tentu menghasilkan kas yang kuat."
+    },
+    "2.2 — Revenue, Earnings & Profitability": {
+        "title": "From Revenue to Net Income",
+        "subtitle": "Lihat bagaimana pendapatan berubah menjadi laba bersih.",
+        "steps": [
+            ("REVENUE", "Total pendapatan penjualan."),
+            ("GROSS PROFIT", "Revenue dikurangi cost of revenue."),
+            ("OPERATING INCOME", "Laba setelah biaya operasional."),
+            ("NET INCOME", "Laba setelah seluruh beban dan pajak.")
+        ],
+        "takeaway": "Pertumbuhan pendapatan perlu diikuti kemampuan menghasilkan laba."
+    },
+    "2.3 — Financial Ratios & Business Quality": {
+        "title": "Understanding Financial Ratios",
+        "subtitle": "Setiap rasio menjawab pertanyaan yang berbeda tentang bisnis.",
+        "steps": [
+            ("P/E", "Berapa harga yang dibayar dibanding laba?"),
+            ("ROE", "Seberapa efektif ekuitas menghasilkan laba?"),
+            ("D/E", "Seberapa besar utang dibanding ekuitas?"),
+            ("FCF", "Berapa kas tersisa setelah belanja modal?")
+        ],
+        "takeaway": "Jangan menilai perusahaan hanya menggunakan satu rasio."
+    },
+    "3.1 — Candlestick & Price Charts": {
+        "title": "Anatomy of a Candlestick",
+        "subtitle": "Candlestick menunjukkan empat informasi harga dalam satu periode.",
+        "candle": True,
+        "steps": [
+            ("OPEN", "Harga saat periode dimulai."),
+            ("HIGH", "Harga tertinggi selama periode."),
+            ("LOW", "Harga terendah selama periode."),
+            ("CLOSE", "Harga saat periode berakhir.")
+        ],
+        "takeaway": "Body menunjukkan jarak Open dan Close. Wick menunjukkan rentang High dan Low."
+    },
+    "3.2 — Trend, Support & Resistance": {
+        "title": "Reading Market Trends",
+        "subtitle": "Struktur harga membantu mengidentifikasi arah tren.",
+        "steps": [
+            ("📈 UPTREND", "Higher High dan Higher Low."),
+            ("📉 DOWNTREND", "Lower High dan Lower Low."),
+            ("↔️ SIDEWAYS", "Harga bergerak dalam rentang."),
+            ("🚀 BREAKOUT", "Harga menembus resistance.")
+        ],
+        "takeaway": "Support dan resistance adalah area, bukan jaminan harga akan berbalik."
+    },
+    "3.3 — Technical Indicators": {
+        "title": "Technical Indicator Dashboard",
+        "subtitle": "Indikator membantu membaca tren, momentum, dan volatilitas.",
+        "steps": [
+            ("SMA / EMA", "Mengukur rata-rata harga."),
+            ("RSI", "Mengukur momentum harga."),
+            ("MACD", "Membantu membaca perubahan momentum."),
+            ("BOLLINGER", "Menggambarkan volatilitas harga.")
+        ],
+        "takeaway": "Indikator adalah alat bantu analisis, bukan alat prediksi yang selalu benar."
+    },
+    "4.1 — Intrinsic Value & Margin of Safety": {
+        "title": "Market Price vs Intrinsic Value",
+        "subtitle": "Harga pasar tidak selalu sama dengan estimasi nilai bisnis.",
+        "steps": [
+            ("💎 INTRINSIC VALUE", "Estimasi nilai wajar saham."),
+            ("📉 MARKET PRICE", "Harga saham di pasar."),
+            ("🛡️ MARGIN OF SAFETY", "Jarak antara nilai intrinsik dan harga."),
+            ("🎯 DECISION", "Evaluasi apakah harga memberi ruang keamanan.")
+        ],
+        "takeaway": "Saham murah harus dinilai berdasarkan fundamental, bukan sekadar harga yang turun."
+    },
+    "4.2 — P/E, PEG & Relative Valuation": {
+        "title": "How Relative Valuation Works",
+        "subtitle": "Bandingkan valuasi perusahaan dengan bisnis sejenis.",
+        "steps": [
+            ("P/E", "Harga saham dibanding laba per saham."),
+            ("FORWARD P/E", "Harga dibanding estimasi laba."),
+            ("PEG", "P/E dibanding pertumbuhan laba."),
+            ("COMPARISON", "Bandingkan dengan perusahaan sejenis.")
+        ],
+        "takeaway": "P/E rendah tidak otomatis murah dan P/E tinggi tidak otomatis mahal."
+    },
+    "4.3 — Discounted Cash Flow (DCF)": {
+        "title": "How DCF Valuation Works",
+        "subtitle": "Arus kas masa depan dihitung kembali ke nilai saat ini.",
+        "steps": [
+            ("1. FORECAST", "Proyeksikan arus kas masa depan."),
+            ("2. DISCOUNT", "Gunakan discount rate."),
+            ("3. PRESENT VALUE", "Hitung nilai sekarang."),
+            ("4. VALUATION", "Estimasi nilai perusahaan.")
+        ],
+        "takeaway": "Hasil DCF sangat bergantung pada asumsi pertumbuhan dan discount rate."
+    },
+    "5.1 — What Is an ETF?": {
+        "title": "Inside an ETF",
+        "subtitle": "Satu ETF dapat memberikan eksposur ke banyak aset.",
+        "steps": [
+            ("👤 INVESTOR", "Membeli unit ETF."),
+            ("📦 ETF FUND", "Dana mengelola kumpulan aset."),
+            ("🏢 HOLDINGS", "ETF memiliki saham atau obligasi."),
+            ("📊 EXPOSURE", "Investor memperoleh eksposur ke aset tersebut.")
+        ],
+        "takeaway": "ETF mempermudah diversifikasi, tetapi tetap memiliki risiko investasi."
+    },
+    "5.2 — Index Investing & Diversification": {
+        "title": "Index Investing & Diversification",
+        "subtitle": "Indeks mengukur sekumpulan aset, sedangkan ETF dapat mengikuti indeks tersebut.",
+        "steps": [
+            ("📋 INDEX", "Mengukur kinerja kumpulan saham."),
+            ("📦 INDEX ETF", "Mengikuti aturan indeks."),
+            ("🌎 DIVERSIFICATION", "Eksposur ke banyak perusahaan."),
+            ("⚖️ CORRELATION", "Memahami hubungan pergerakan aset.")
+        ],
+        "takeaway": "Memiliki banyak ETF belum tentu terdiversifikasi jika holdings-nya saling tumpang tindih."
+    },
+    "5.3 — Expense Ratio, AUM & ETF Selection": {
+        "title": "How to Evaluate an ETF",
+        "subtitle": "Jangan hanya melihat harga per unit ETF.",
+        "steps": [
+            ("💸 EXPENSE RATIO", "Biaya operasional tahunan."),
+            ("🏦 AUM", "Total aset yang dikelola."),
+            ("🔄 TRACKING", "Seberapa dekat kinerja dengan indeks."),
+            ("📊 LIQUIDITY", "Kemudahan membeli dan menjual.")
+        ],
+        "takeaway": "Periksa biaya, holdings, likuiditas, dan indeks acuan."
+    },
+    "6.1 — Dividend Fundamentals": {
+        "title": "How Dividend Payments Work",
+        "subtitle": "Perusahaan dapat membagikan sebagian keuntungan atau kas kepada pemegang saham.",
+        "steps": [
+            ("🏢 COMPANY", "Perusahaan menetapkan dividen."),
+            ("📅 EX-DIVIDEND", "Tanggal penting untuk hak dividen."),
+            ("📋 RECORD DATE", "Perusahaan mencatat pemegang saham."),
+            ("💵 PAYMENT", "Dividen dibayarkan.")
+        ],
+        "takeaway": "Dividend yield dihitung dari dividen tahunan dibagi harga saham."
+    },
+    "6.2 — Payout Ratio & Dividend Growth": {
+        "title": "Understanding Dividend Sustainability",
+        "subtitle": "Dividen harus dinilai berdasarkan kemampuan perusahaan membayarnya.",
+        "steps": [
+            ("NET INCOME", "Laba bersih perusahaan."),
+            ("DIVIDENDS", "Jumlah laba yang dibagikan."),
+            ("PAYOUT RATIO", "Persentase laba yang dibagikan."),
+            ("SUSTAINABILITY", "Evaluasi kemampuan membayar dividen.")
+        ],
+        "takeaway": "Yield tinggi tidak selalu berarti dividen aman."
+    },
+    "6.3 — Dividend Reinvestment & Total Return": {
+        "title": "How Compounding Works",
+        "subtitle": "Hasil investasi yang diinvestasikan kembali dapat menghasilkan pertumbuhan berlipat.",
+        "steps": [
+            ("💰 INITIAL CAPITAL", "Modal awal investasi."),
+            ("📈 RETURN", "Harga naik dan/atau menerima distribusi."),
+            ("🔄 REINVEST", "Hasil diinvestasikan kembali."),
+            ("🌱 COMPOUNDING", "Pertumbuhan berasal dari modal dan hasil sebelumnya.")
+        ],
+        "takeaway": "Total return mencakup perubahan harga dan distribusi investasi."
+    },
+    "7.1 — Investment Risk & Volatility": {
+        "title": "Understanding Investment Risk",
+        "subtitle": "Risiko investasi memiliki beberapa sumber.",
+        "steps": [
+            ("🌎 MARKET RISK", "Risiko pasar secara umum."),
+            ("🏢 COMPANY RISK", "Risiko dari bisnis perusahaan."),
+            ("💱 CURRENCY RISK", "Risiko perubahan nilai tukar."),
+            ("💧 LIQUIDITY RISK", "Risiko sulit menjual pada harga wajar.")
+        ],
+        "takeaway": "Volatilitas bukan satu-satunya ukuran risiko."
+    },
+    "7.2 — Drawdown & Position Sizing": {
+        "title": "The Impact of Portfolio Drawdown",
+        "subtitle": "Semakin besar kerugian, semakin besar return yang dibutuhkan untuk pulih.",
+        "steps": [
+            ("PEAK", "Portofolio mencapai $100.000."),
+            ("DECLINE", "Portofolio turun menjadi $70.000."),
+            ("DRAWDOWN", "Penurunan sebesar 30%."),
+            ("RECOVERY", "Dibutuhkan kenaikan sekitar 42,9% untuk kembali.")
+        ],
+        "takeaway": "Mengendalikan ukuran posisi dapat membantu menghindari kerugian yang terlalu besar."
+    },
+    "7.3 — Asset Allocation & Rebalancing": {
+        "title": "Portfolio Allocation & Rebalancing",
+        "subtitle": "Alokasi aset perlu disesuaikan dengan tujuan dan risiko.",
+        "steps": [
+            ("📈 STOCKS", "Contoh target 60%."),
+            ("🏦 BONDS", "Contoh target 30%."),
+            ("💵 CASH", "Contoh target 10%."),
+            ("⚖️ REBALANCE", "Kembalikan alokasi ke target.")
+        ],
+        "takeaway": "Rebalancing membantu menjaga risiko portofolio sesuai rencana."
+    },
+    "8.1 — Fear, Greed & FOMO": {
+        "title": "The Emotional Market Cycle",
+        "subtitle": "Emosi dapat memengaruhi keputusan membeli dan menjual.",
+        "steps": [
+            ("😨 FEAR", "Takut mengalami kerugian."),
+            ("😐 UNCERTAINTY", "Ragu menghadapi pergerakan pasar."),
+            ("🤑 GREED", "Ingin keuntungan lebih besar."),
+            ("🏃 FOMO", "Membeli karena takut tertinggal.")
+        ],
+        "takeaway": "Keputusan investasi sebaiknya berdasarkan rencana, bukan emosi sesaat."
+    },
+    "8.2 — Behavioral Biases": {
+        "title": "Common Investor Biases",
+        "subtitle": "Bias dapat membuat investor salah menilai informasi.",
+        "steps": [
+            ("⚓ ANCHORING", "Terlalu terpaku pada harga awal."),
+            ("🔍 CONFIRMATION", "Hanya mencari informasi pendukung."),
+            ("🕒 RECENCY", "Menganggap tren terbaru akan berlanjut."),
+            ("💪 OVERCONFIDENCE", "Terlalu yakin pada kemampuan sendiri.")
+        ],
+        "takeaway": "Cari bukti yang mendukung maupun yang bertentangan dengan keputusanmu."
+    },
+    "8.3 — Building Investor Discipline": {
+        "title": "Build an Investment Process",
+        "subtitle": "Disiplin berasal dari proses yang konsisten.",
+        "steps": [
+            ("🎯 GOALS", "Tentukan tujuan dan jangka waktu."),
+            ("📜 IPS", "Buat aturan investasi."),
+            ("📝 JOURNAL", "Catat alasan setiap keputusan."),
+            ("🔍 REVIEW", "Evaluasi secara berkala.")
+        ],
+        "takeaway": "Investor tidak harus selalu benar, tetapi perlu memiliki proses yang jelas."
+    },
+    "9.1 — Buy and Hold, DCA & Lump Sum": {
+        "title": "Three Investment Approaches",
+        "subtitle": "Tiga strategi memiliki cara masuk pasar yang berbeda.",
+        "steps": [
+            ("🕰️ BUY & HOLD", "Membeli dan memegang jangka panjang."),
+            ("📅 DCA", "Investasi nominal tetap secara berkala."),
+            ("💰 LUMP SUM", "Menginvestasikan modal sekaligus."),
+            ("⚖️ CHOICE", "Sesuaikan dengan kondisi dan toleransi risiko.")
+        ],
+        "takeaway": "Tidak ada strategi yang selalu unggul dalam setiap kondisi pasar."
+    },
+    "9.2 — Value, Growth & Momentum Investing": {
+        "title": "Compare Investment Strategies",
+        "subtitle": "Setiap strategi menggunakan dasar analisis yang berbeda.",
+        "steps": [
+            ("💎 VALUE", "Mencari harga relatif terhadap nilai."),
+            ("🚀 GROWTH", "Mencari pertumbuhan bisnis."),
+            ("📈 MOMENTUM", "Mengikuti kekuatan tren harga."),
+            ("💵 DIVIDEND", "Berfokus pada distribusi pendapatan.")
+        ],
+        "takeaway": "Pilih strategi berdasarkan tujuan dan aturan yang dapat dijalankan."
+    },
+    "9.3 — Economic Indicators & Market Cycles": {
+        "title": "How the Economy Affects Stocks",
+        "subtitle": "Data ekonomi dapat memengaruhi bisnis dan ekspektasi investor.",
+        "steps": [
+            ("🏦 INTEREST RATE", "Memengaruhi biaya pinjaman dan valuasi."),
+            ("🛒 INFLATION", "Memengaruhi biaya dan daya beli."),
+            ("📊 GDP & JOBS", "Menggambarkan aktivitas ekonomi."),
+            ("🏢 EARNINGS", "Menunjukkan kinerja perusahaan.")
+        ],
+        "takeaway": "Harga saham bereaksi terhadap data dan ekspektasi, bukan data saja."
+    },
+    "10.1 — Stock Market Terms": {
+        "title": "Essential Stock Market Vocabulary",
+        "subtitle": "Istilah dasar yang sering ditemukan di platform saham.",
+        "steps": [
+            ("TICKER", "Kode saham atau ETF."),
+            ("ATH", "Harga tertinggi sepanjang sejarah."),
+            ("VOLUME", "Jumlah unit yang diperdagangkan."),
+            ("MARKET CAP", "Nilai pasar seluruh saham beredar.")
+        ],
+        "takeaway": "Pahami istilah sebelum menggunakan data untuk mengambil keputusan."
+    },
+    "10.2 — Financial & Valuation Terms": {
+        "title": "Essential Financial Vocabulary",
+        "subtitle": "Istilah keuangan membantu membaca laporan dan valuasi.",
+        "steps": [
+            ("EPS", "Laba per saham."),
+            ("P/E", "Harga dibanding laba per saham."),
+            ("ROE", "Laba dibanding ekuitas."),
+            ("FCF", "Kas setelah belanja modal.")
+        ],
+        "takeaway": "Setiap metrik memiliki definisi dan keterbatasan masing-masing."
+    },
+    "10.3 — Portfolio & Investment Terms": {
+        "title": "Portfolio Management Vocabulary",
+        "subtitle": "Istilah penting untuk mengelola kumpulan investasi.",
+        "steps": [
+            ("PORTFOLIO", "Kumpulan aset investasi."),
+            ("ALLOCATION", "Pembagian modal antar aset."),
+            ("DIVERSIFICATION", "Menyebarkan eksposur risiko."),
+            ("REBALANCING", "Mengembalikan alokasi ke target.")
+        ],
+        "takeaway": "Portofolio yang baik harus sesuai tujuan, horizon, dan toleransi risiko."
+    }
+}
+
+
+def render_lesson_visual(lesson):
+
+    guide = VISUAL_GUIDES.get(lesson["title"])
+
+    if not guide:
+        return
+
+    st.markdown("""
+    <style>
+    .visual-panel {
+        border: 1px solid rgba(128,128,128,0.3);
+        border-radius: 14px;
+        padding: 18px;
+        margin: 12px 0 22px 0;
+        background: rgba(128,128,128,0.045);
+    }
+    .visual-title {
+        font-size: 21px;
+        font-weight: 850;
+        margin-bottom: 4px;
+    }
+    .visual-subtitle {
+        font-size: 13px;
+        opacity: 0.72;
+        margin-bottom: 18px;
+    }
+    .visual-step {
+        background: rgba(80,120,200,0.10);
+        border: 1px solid rgba(128,128,128,0.22);
+        border-radius: 10px;
+        padding: 13px 9px;
+        min-height: 105px;
+        text-align: center;
+        margin-bottom: 8px;
+    }
+    .visual-step-title {
+        font-size: 13px;
+        font-weight: 850;
+        margin-bottom: 7px;
+    }
+    .visual-step-desc {
+        font-size: 12px;
+        line-height: 1.5;
+        opacity: 0.85;
+    }
+    .visual-takeaway {
+        border-left: 4px solid #3B82F6;
+        padding: 10px 13px;
+        margin-top: 12px;
+        background: rgba(59,130,246,0.08);
+        border-radius: 5px;
+        font-size: 13px;
+    }
+    .candle-label {
+        font-size: 13px;
+        font-weight: 700;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
+    st.markdown(
+        f"""
+        <div class="visual-panel">
+            <div class="visual-title">📊 {escape(guide['title'])}</div>
+            <div class="visual-subtitle">{escape(guide['subtitle'])}</div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    if guide.get("candle"):
+
+        st.markdown("""
+        <div style="display:flex;justify-content:center;align-items:center;
+                    gap:30px;flex-wrap:wrap;padding:10px 0 20px;">
+
+            <div style="text-align:center;">
+                <div style="font-weight:800;margin-bottom:8px;">🟢 BULLISH</div>
+                <svg width="130" height="210" viewBox="0 0 130 210">
+                    <line x1="65" y1="15" x2="65" y2="195"
+                          stroke="#16A34A" stroke-width="4"/>
+                    <rect x="42" y="65" width="46" height="85"
+                          fill="#16A34A" rx="2"/>
+                    <text x="72" y="13" font-size="11" fill="currentColor">HIGH</text>
+                    <text x="72" y="62" font-size="11" fill="currentColor">CLOSE</text>
+                    <text x="72" y="164" font-size="11" fill="currentColor">OPEN</text>
+                    <text x="72" y="205" font-size="11" fill="currentColor">LOW</text>
+                </svg>
+                <div style="font-size:12px;opacity:.75;">Close lebih tinggi dari Open</div>
+            </div>
+
+            <div style="text-align:center;">
+                <div style="font-weight:800;margin-bottom:8px;">🔴 BEARISH</div>
+                <svg width="130" height="210" viewBox="0 0 130 210">
+                    <line x1="65" y1="15" x2="65" y2="195"
+                          stroke="#DC2626" stroke-width="4"/>
+                    <rect x="42" y="65" width="46" height="85"
+                          fill="#DC2626" rx="2"/>
+                    <text x="72" y="13" font-size="11" fill="currentColor">HIGH</text>
+                    <text x="72" y="62" font-size="11" fill="currentColor">OPEN</text>
+                    <text x="72" y="164" font-size="11" fill="currentColor">CLOSE</text>
+                    <text x="72" y="205" font-size="11" fill="currentColor">LOW</text>
+                </svg>
+                <div style="font-size:12px;opacity:.75;">Close lebih rendah dari Open</div>
+            </div>
+
+        </div>
+        """, unsafe_allow_html=True)
+
+    cols = st.columns(4)
+
+    for index, item in enumerate(guide["steps"]):
+
+        with cols[index]:
+
+            st.markdown(
+                f"""
+                <div class="visual-step">
+                    <div class="visual-step-title">{escape(item[0])}</div>
+                    <div class="visual-step-desc">{escape(item[1])}</div>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+
+    st.markdown(
+        f"""
+        <div class="visual-takeaway">
+            <b>💡 KEY TAKEAWAY</b><br>
+            {escape(guide['takeaway'])}
+        </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+
+# =========================================================
 # HEADER
 # =========================================================
 
