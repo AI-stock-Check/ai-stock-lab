@@ -3,7 +3,6 @@ import streamlit as st
 import yfinance as yf
 import pandas as pd
 
-
 st.set_page_config(
     page_title="Dividend Screener | Beunta Market AI",
     page_icon="💰",
@@ -12,18 +11,45 @@ st.set_page_config(
 
 
 # ==============================
-# YAHOO FINANCE DIVIDEND SCREENER
+# YAHOO FINANCE SCREENER
 # ==============================
 
-market = st.radio(
-    "Select Market",
-    ["US Stocks", "US ETFs", "Indonesia Stocks"],
-    horizontal=True
-)
+@st.cache_data(ttl=3600)
+def get_dividend_candidates(market):
+
+    if market == "US Stocks":
+        region = "us"
+        quote_type = "EQUITY"
+
+    elif market == "US ETFs":
+        region = "us"
+        quote_type = "ETF"
+
+    else:
+        region = "id"
+        quote_type = "EQUITY"
+
+    query = yf.EquityQuery(
+        "and",
+        [
+            yf.EquityQuery("eq", ["region", region]),
+            yf.EquityQuery("eq", ["quoteType", quote_type]),
+            yf.EquityQuery("gt", ["forward_dividend_yield", 0])
+        ]
+    )
+
+    response = yf.screen(
+        query,
+        size=250,
+        sortField="forward_dividend_yield",
+        sortAsc=False
+    )
+
+    return response.get("quotes", [])
 
 
 # ==============================
-# GET DETAILED STOCK DATA
+# STOCK DETAILS
 # ==============================
 
 @st.cache_data(ttl=3600)
@@ -37,12 +63,12 @@ def get_stock_details(ticker):
             or info.get("regularMarketPrice")
         )
 
-        dividend_yield = info.get("dividendYield")
-
-        annual_dividend = (
+        dividend_rate = (
             info.get("dividendRate")
             or info.get("trailingAnnualDividendRate")
         )
+
+        dividend_yield = info.get("dividendYield")
 
         if dividend_yield is not None:
             dividend_yield = float(dividend_yield)
@@ -50,8 +76,11 @@ def get_stock_details(ticker):
             if dividend_yield <= 1:
                 dividend_yield *= 100
 
-        if annual_dividend is None and price and dividend_yield:
-            annual_dividend = price * dividend_yield / 100
+        if dividend_rate is None and price and dividend_yield:
+            dividend_rate = price * dividend_yield / 100
+
+        if dividend_rate is None or dividend_rate <= 0:
+            return None
 
         payout_ratio = info.get("payoutRatio")
 
@@ -62,7 +91,8 @@ def get_stock_details(ticker):
 
         if ex_date:
             ex_date = pd.to_datetime(
-                ex_date, unit="s"
+                ex_date,
+                unit="s"
             ).date()
         else:
             ex_date = "N/A"
@@ -70,7 +100,7 @@ def get_stock_details(ticker):
         return {
             "Price": price,
             "Dividend Yield (%)": dividend_yield,
-            "Annual Dividend": annual_dividend,
+            "Annual Dividend": dividend_rate,
             "Payout Ratio (%)": payout_ratio,
             "5Y Avg Dividend Yield": info.get(
                 "fiveYearAvgDividendYield"
@@ -88,19 +118,24 @@ def get_stock_details(ticker):
 # ==============================
 
 st.title("💰 Dividend Screener")
-st.caption("US & Indonesia Dividend Stock Analysis")
+st.caption("US Stocks, US ETFs & Indonesia Dividend Analysis")
 st.divider()
 
 market = st.radio(
     "Select Market",
-    ["US Stocks", "Indonesia Stocks"],
+    ["US Stocks", "US ETFs", "Indonesia Stocks"],
     horizontal=True
 )
 
 st.info(
-    "Yahoo Finance akan mencari saham pembagi dividen "
-    "secara otomatis dan mengurutkannya berdasarkan Dividend Yield."
+    "Yahoo Finance akan mencari kandidat pembagi dividen "
+    "secara otomatis dan mengurutkan berdasarkan Dividend Yield."
 )
+
+
+# ==============================
+# ANALYSIS
+# ==============================
 
 if st.button(
     "🔍 Analyze Dividend Stocks",
@@ -108,31 +143,19 @@ if st.button(
     use_container_width=True
 ):
 
-    if market == "US Stocks":
-        region = "us"
-        quote_type = "EQUITY"
-
-    elif market == "US ETFs":
-        region = "us"
-        quote_type = "ETF"
-
-    else:
-        region = "id"
-        quote_type = "EQUITY"
-
-progress = st.progress(0)
+    progress = st.progress(0)
     status = st.empty()
 
     try:
-        candidates = get_dividend_candidates(region, quote_type)
+        candidates = get_dividend_candidates(market)
+
         if not candidates:
             st.warning(
-                "Yahoo Finance tidak menemukan kandidat saham dividen."
+                "Yahoo Finance tidak menemukan kandidat dividen."
             )
             st.stop()
 
         results = []
-
         total = len(candidates)
 
         for i, stock in enumerate(candidates):
@@ -148,16 +171,34 @@ progress = st.progress(0)
 
             details = get_stock_details(ticker)
 
-            if details and details.get("Dividend Yield (%)"):
-                results.append({
-                    "Ticker": ticker,
-                    "Company": (
-                        stock.get("longName")
-                        or stock.get("shortName")
-                        or ticker
-                    ),
-                    **details
-                })
+            if details is not None:
+                dividend_yield = details.get(
+                    "Dividend Yield (%)"
+                )
+
+                if dividend_yield is None:
+                    dividend_yield = stock.get(
+                        "forwardDividendYield"
+                    )
+
+                    if dividend_yield is not None:
+                        dividend_yield = float(dividend_yield)
+
+                        if dividend_yield <= 1:
+                            dividend_yield *= 100
+
+                        details["Dividend Yield (%)"] = dividend_yield
+
+                if dividend_yield and dividend_yield > 0:
+                    results.append({
+                        "Ticker": ticker,
+                        "Company": (
+                            stock.get("longName")
+                            or stock.get("shortName")
+                            or ticker
+                        ),
+                        **details
+                    })
 
             progress.progress((i + 1) / total)
 
@@ -175,12 +216,12 @@ progress = st.progress(0)
             df = df.reset_index(drop=True)
             df.insert(0, "Rank", range(1, len(df) + 1))
 
-            st.subheader("🏆 Top 50 Dividend Stocks")
+            st.subheader("🏆 Top 50 Dividend Results")
 
             col1, col2 = st.columns(2)
 
             col1.metric(
-                "Dividend Stocks Found",
+                "Dividend Instruments Found",
                 len(df)
             )
 
@@ -203,22 +244,24 @@ progress = st.progress(0)
             st.download_button(
                 "⬇️ Download CSV",
                 df.to_csv(index=False).encode("utf-8"),
-                file_name="beunta_top_50_dividend_stocks.csv",
+                file_name="beunta_dividend_screener.csv",
                 mime="text/csv"
             )
 
         else:
             st.warning(
-                "Tidak ditemukan saham dengan data dividen valid."
+                "Tidak ditemukan instrumen dengan data dividen valid."
             )
 
     except Exception as e:
         st.error(
             f"Gagal mengambil data Yahoo Finance: {e}"
         )
+
         st.caption(
-            "Pastikan versi yfinance mendukung EquityQuery dan screen()."
+            "Periksa versi yfinance dan dukungan screener Yahoo Finance."
         )
+
 
 st.divider()
 
