@@ -376,18 +376,6 @@ if analyze_button:
 
 
 # ==============================
-# ANALYSIS BUTTON
-# ==============================
-
-analyze_button = st.button(
-    "🔍 Analyze Investment",
-    type="primary",
-    use_container_width=True,
-    disabled=not ticker_input
-)
-
-
-# ==============================
 # RUN ANALYSIS
 # ==============================
 
