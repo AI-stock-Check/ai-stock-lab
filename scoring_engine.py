@@ -15,10 +15,10 @@ STOCK_WEIGHTS = {
 }
 
 ETF_WEIGHTS = {
-    "ETF Quality": 23.33,
-    "ETF Valuation": 23.33,
-    "ETF Performance": 23.34,
-    "Personal Market Strategy": 30
+    "ETF Quality": 20,
+    "ETF Valuation": 20,
+    "ETF Performance": 20,
+    "Personal Market Strategy": 40
 }
 
 
