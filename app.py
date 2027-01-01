@@ -419,23 +419,6 @@ with col_btn3:
         st.switch_page("pages/5_Trading_Explorer.py")
 
 
-# ==============================
-# OTHER EXPLORERS
-# ==============================
-
-st.divider()
-
-col_dividend, col_trading = st.columns(2)
-
-with col_dividend:
-
-    st.subheader("💰 Dividend Investment")
-
-    if st.button(
-        "💰 Open Dividend Screener",
-        use_container_width=True
-    ):
-        st.switch_page("pages/4_Dividend_Screener.py")
 
 
 with col_trading:
