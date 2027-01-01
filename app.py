@@ -297,22 +297,33 @@ with col3:
     )
 
 
+
 # ==============================
-# STOCK EXPLORER HEADER
+# MAIN NAVIGATION - ONE ROW
 # ==============================
 
-st.divider()
+col_stock, col_dividend, col_trading = st.columns(3)
 
-st.markdown("""
-<div style="text-align:center; padding:4px 0 8px 0;">
-    <div style="font-size:30px; font-weight:800;">
-        📊 Stock Explorer
-    </div>
-    <div style="font-size:13px; opacity:0.7; margin-top:2px;">
-        Explore, Analyze & Discover Investment Opportunities
-    </div>
-</div>
-""", unsafe_allow_html=True)
+with col_stock:
+    st.markdown(
+        "<div style='text-align:left; font-size:23px; font-weight:800;'>📊 Stock Explorer</div>",
+        unsafe_allow_html=True
+    )
+    st.caption("Explore & Analyze Stocks")
+
+with col_dividend:
+    st.markdown(
+        "<div style='text-align:center; font-size:23px; font-weight:800;'>💰 Dividend Investment</div>",
+        unsafe_allow_html=True
+    )
+    st.caption("Explore Dividend Opportunities")
+
+with col_trading:
+    st.markdown(
+        "<div style='text-align:right; font-size:23px; font-weight:800;'>⚡ Trading Explorer</div>",
+        unsafe_allow_html=True
+    )
+    st.caption("Explore Trading Opportunities")
 
 
 # ==============================
@@ -387,6 +398,25 @@ if analyze_button:
         st.session_state["selected_market"] = market
 
         st.switch_page("pages/2_Analysis.py")
+
+
+# ==============================
+# EXPLORER NAVIGATION BUTTONS
+# ==============================
+
+col_btn1, col_btn2, col_btn3 = st.columns(3)
+
+with col_btn1:
+    if st.button("📊 Open Stock Explorer", use_container_width=True):
+        st.session_state["show_stock_explorer"] = True
+
+with col_btn2:
+    if st.button("💰 Open Dividend Screener", use_container_width=True):
+        st.switch_page("pages/4_Dividend_Screener.py")
+
+with col_btn3:
+    if st.button("⚡ Open Trading Explorer", use_container_width=True):
+        st.switch_page("pages/5_Trading_Explorer.py")
 
 
 # ==============================
