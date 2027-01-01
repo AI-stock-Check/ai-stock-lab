@@ -44,9 +44,7 @@ def load_us_stocks():
             sep="|"
         )
 
-        st.write("NASDAQ columns:", df.columns.tolist())
-        st.write("NASDAQ rows:", len(df))
-
+    
         df = df[
             (df["ETF"].astype(str).str.strip() == "N") &
             (df["Test Issue"].astype(str).str.strip() == "N") &
