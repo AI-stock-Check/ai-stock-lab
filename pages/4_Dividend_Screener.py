@@ -4,7 +4,7 @@ import yfinance as yf
 import pandas as pd
 import numpy as np
 
-from yfinance import EquityQuery, FundQuery
+
 from datetime import timedelta
 
 
@@ -54,95 +54,146 @@ def safe_float(value):
 # ==========================================
 
 
+
+# ==========================================
+# GET DIVIDEND CANDIDATES
+# NO CUSTOM EQUITYQUERY / FUNDQUERY
+# ==========================================
+
 @st.cache_data(ttl=CACHE_TTL)
 def get_dividend_candidates(market):
 
+    # ======================================
+    # CURATED US HIGH DIVIDEND STOCKS
+    # ======================================
+
+    high_dividend_stocks = [
+        "MO", "VZ", "T", "XOM", "CVX",
+        "O", "EPD", "ENB", "BTI", "PM",
+        "PFE", "BMY", "ABBV", "JNJ", "MRK",
+        "KO", "PEP", "KHC", "GIS", "KMB",
+        "UPS", "MMM", "IBM", "BEN", "TROW",
+        "PRU", "MET", "USB", "KEY", "CFG",
+        "WBA", "F", "VICI", "WPC", "SPG",
+        "MAIN", "ARCC", "OBDC", "BXSL", "HTGC",
+        "DOW", "LYB", "D", "DUK", "SO",
+        "AEP", "BCE", "NLY", "AGNC", "EPR"
+    ]
+
+    # ======================================
+    # CURATED US ETF UNIVERSE
+    # ======================================
+
+    us_etfs = [
+        "SCHD", "VYM", "DVY", "HDV", "SPYD",
+        "DGRO", "VIG", "JEPI", "JEPQ", "DIVO",
+        "SPY", "VOO", "IVV", "SPLG", "SPYM",
+        "QQQ", "QQQM", "DIA", "IWM", "VTI",
+        "VXUS", "VNQ", "VNQI", "SGOV", "BIL",
+        "SHV", "SHY", "IEF", "TLT", "LQD",
+        "HYG", "JNK", "USFR", "TFLO", "BND",
+        "AGG", "TIP", "VCSH", "VCIT", "VCLT",
+        "SPHY", "USHY", "PFF", "PGX", "SDY",
+        "NOBL", "FDVV", "SPHD", "QYLD"
+    ]
+
+    # ======================================
+    # CURATED INDONESIA STOCKS
+    # ======================================
+
+    indonesia_stocks = [
+        "BBCA.JK", "BBRI.JK", "BMRI.JK", "BBNI.JK",
+        "BRIS.JK", "ARTO.JK", "BTPS.JK", "BNGA.JK",
+        "BDMN.JK", "MEGA.JK", "BTPN.JK", "NISP.JK",
+        "TLKM.JK", "ISAT.JK", "EXCL.JK", "TOWR.JK",
+        "MTEL.JK", "TBIG.JK", "ASII.JK", "UNTR.JK",
+        "AUTO.JK", "INDF.JK", "ICBP.JK", "MYOR.JK",
+        "KLBF.JK", "SIDO.JK", "GGRM.JK", "HMSP.JK",
+        "UNVR.JK", "AMRT.JK", "ACES.JK", "MAPI.JK",
+        "ANTM.JK", "INCO.JK", "MDKA.JK", "PTBA.JK",
+        "ITMG.JK", "AADI.JK", "ADMR.JK", "HRUM.JK",
+        "MEDC.JK", "PGAS.JK", "AKRA.JK", "CTRA.JK",
+        "BSDE.JK", "SMGR.JK", "INTP.JK", "JSMR.JK",
+        "SMRA.JK", "PWON.JK"
+    ]
+
+    # ======================================
+    # US LARGE CAP FALLBACK
+    # ======================================
+
+    large_cap_fallback = [
+        "AAPL", "MSFT", "NVDA", "AMZN", "GOOGL",
+        "META", "BRK-B", "LLY", "AVGO", "JPM",
+        "WMT", "V", "MA", "XOM", "COST",
+        "ORCL", "NFLX", "JNJ", "ABBV", "BAC",
+        "HD", "PG", "CVX", "KO", "MRK",
+        "CRM", "AMD", "PEP", "CSCO", "IBM"
+    ]
+
+    # ======================================
+    # SELECT CANDIDATES
+    # ======================================
+
     try:
 
-        # US STOCKS - LARGE MARKET CAP
         if market == "US Stocks - Large Cap":
 
-            query = EquityQuery(
-                "and",
-                [
-                    EquityQuery("eq", ["region", "us"]),
-                    EquityQuery(
-                        "is-in",
-                        ["exchange", "NMS", "NYQ", "ASE"]
-                    )
+            try:
+
+                # Predefined Yahoo screener
+                response = yf.screen(
+                    "most_actives",
+                    count=250
+                )
+
+                candidates = response.get("quotes", [])
+
+                # Sort by market capitalization
+                candidates = sorted(
+                    candidates,
+                    key=lambda x: x.get(
+                        "intradaymarketcap", 0
+                    ) or 0,
+                    reverse=True
+                )
+
+                if not candidates:
+                    raise Exception("Empty Yahoo response")
+
+            except Exception:
+
+                candidates = [
+                    {"symbol": ticker}
+                    for ticker in large_cap_fallback
                 ]
-            )
 
-            response = yf.screen(
-                query,
-                size=MAX_CANDIDATES,
-                sortField="intradaymarketcap",
-                sortAsc=False
-            )
-
-           
-           
-        # US STOCKS - HIGH DIVIDEND
         elif market == "US Stocks - High Dividend":
 
-            query = EquityQuery(
-                "and",
-                [
-                    EquityQuery("eq", ["region", "us"]),
-                    EquityQuery(
-                        "is-in",
-                        ["exchange", "NMS", "NYQ", "ASE"]
-                    ),
-                    EquityQuery(
-                        "gt",
-                        ["forward_dividend_yield", 0]
-                    )
-                ]
-            )
+            candidates = [
+                {"symbol": ticker}
+                for ticker in high_dividend_stocks
+            ]
 
-            response = yf.screen(
-                query,
-                size=MAX_CANDIDATES,
-                sortField="forward_dividend_yield",
-                sortAsc=False
-            )
-
-        
-        # US ETFs / FUNDS
         elif market == "US ETFs":
 
-            query = FundQuery(
-                "is-in",
-                ["exchange", "NAS", "NYQ", "ASE"]
-            )
+            candidates = [
+                {"symbol": ticker}
+                for ticker in us_etfs
+            ]
 
-            response = yf.screen(
-                query,
-                size=MAX_CANDIDATES,
-                sortField="totalAssets",
-                sortAsc=False
-            )
-
-
-        # INDONESIA STOCKS
         elif market == "Indonesia Stocks":
 
-            query = EquityQuery(
-                "eq",
-                ["region", "id"]
-            )
-
-            response = yf.screen(
-                query,
-                size=MAX_CANDIDATES,
-                sortField="intradaymarketcap",
-                sortAsc=False
-            )
+            candidates = [
+                {"symbol": ticker}
+                for ticker in indonesia_stocks
+            ]
 
         else:
             return []
 
-        candidates = response.get("quotes", [])
+        # ==================================
+        # REMOVE DUPLICATES
+        # ==================================
 
         unique_candidates = []
         seen = set()
