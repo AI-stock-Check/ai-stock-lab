@@ -13,8 +13,8 @@ st.set_page_config(
 # CONFIGURATION
 # ==========================================
 
-PAGE_SIZE = 250
-MAX_CANDIDATES = 250
+PAGE_SIZE = 50
+MAX_CANDIDATES = 50
 
 
 # ==========================================
