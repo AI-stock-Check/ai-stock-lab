@@ -227,27 +227,35 @@ st.markdown("""
         </div>
     </div>
 
-    <svg class="stock-chart" viewBox="0 0 180 100">
-    <defs>
-        <linearGradient id="stockGradient" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0%" stop-color="#16c784" stop-opacity="0.05"/>
-            <stop offset="100%" stop-color="#16c784" stop-opacity="0.4"/>
-        </linearGradient>
-    </defs>
+        <svg class="stock-chart" viewBox="0 0 180 100">
+        <defs>
+            <linearGradient id="stockGradient" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stop-color="#16c784" stop-opacity="0.05"/>
+                <stop offset="100%" stop-color="#16c784" stop-opacity="0.4"/>
+            </linearGradient>
+        </defs>
 
-    <path d="M5 75 L30 60 L50 68 L75 35 L95 48 L120 20 L145 30 L175 5 L175 100 L5 100 Z"
-          fill="url(#stockGradient)"/>
+        <path
+            d="M5 75 L30 60 L50 68 L75 35 L95 48 L120 20 L145 30 L175 5 L175 100 L5 100 Z"
+            fill="url(#stockGradient)"
+        />
 
-    <polyline class="stock-line"
-        points="5,75 30,60 50,68 75,35 95,48 120,20 145,30 175,5"/>
+        <polyline
+            class="stock-line"
+            points="5,75 30,60 50,68 75,35 95,48 120,20 145,30 175,5"
+        />
 
-    <circle cx="175" cy="5" r="5" fill="#16c784">
-        <animate attributeName="r" values="4;7;4" dur="1.5s" repeatCount="indefinite"/>
-    </circle>
-</svg>
+        <circle cx="175" cy="5" r="5" fill="#16c784">
+            <animate
+                attributeName="r"
+                values="4;7;4"
+                dur="1.5s"
+                repeatCount="indefinite"
+            />
+        </circle>
+    </svg>
 </div>
 """, unsafe_allow_html=True)
-
 st.caption(
     "AI-Powered Stock & ETF Investment Analysis"
 )
