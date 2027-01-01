@@ -239,7 +239,43 @@ def etf_performance_score(etf_data):
         )
 
     return average_score(scores)
+    
 
+
+# PERSONAL MARKET STRATEGY
+def etf_market_strategy_score(info, history):
+    if history is None or len(history) < 50:
+        return None
+
+    close = history["Close"].dropna()
+
+    if len(close) < 50:
+        return None
+
+    ath = info.get("allTimeHigh")
+    current_price = close.iloc[-1]
+
+    if ath is None or not np.isfinite(ath) or ath <= 0:
+        return None
+
+    drawdown = (current_price - ath) / ath * 100
+
+    if drawdown <= -20:
+        return 100
+
+    elif drawdown <= -10:
+        return 80
+
+    ma20 = close.rolling(20).mean().iloc[-1]
+    ma50 = close.rolling(50).mean().iloc[-1]
+
+    if current_price > ma20 and current_price > ma50:
+        return 70
+
+    return 45
+
+
+def generate_analysis(ticker, market, info, history, etf_data=None):
 
 def generate_analysis(ticker, market, info, history, etf_data=None):
     if ticker.strip().upper() == "SGOV":
@@ -258,18 +294,19 @@ def generate_analysis(ticker, market, info, history, etf_data=None):
         etf_data = {}
 
     if market == "US ETFs":
-        scores = {
-            "ETF Quality": etf_quality_score(etf_data),
-            "ETF Valuation": etf_valuation_score(info),
-            "ETF Performance": etf_performance_score(etf_data)
-        }
+    scores = {
+        "ETF Quality": etf_quality_score(etf_data),
+        "ETF Valuation": etf_valuation_score(info),
+        "ETF Performance": etf_performance_score(etf_data),
+        "Personal Market Strategy": etf_market_strategy_score(info, history)
+    }
 
-        weights = {
-            "ETF Quality": 33.33,
-            "ETF Valuation": 33.33,
-            "ETF Performance": 33.34
-        }
-
+    weights = {
+        "ETF Quality": 23.33,
+        "ETF Valuation": 23.33,
+        "ETF Performance": 23.34,
+        "Personal Market Strategy": 30
+    }
     else:
         scores = {
             "Fundamental": fundamental_score(info),
