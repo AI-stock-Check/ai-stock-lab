@@ -1,3 +1,70 @@
+def etf_quality_score(etf_data):
+    scores = []
+
+    expense = etf_data.get("expenseRatio")
+    if expense is not None:
+        if expense <= 0.05:
+            scores.append(100)
+        elif expense <= 0.20:
+            scores.append(80)
+        elif expense <= 0.50:
+            scores.append(60)
+        elif expense <= 1.00:
+            scores.append(40)
+        else:
+            scores.append(20)
+
+    aum = etf_data.get("totalAssets")
+    if aum is not None:
+        if aum >= 10_000_000_000:
+            scores.append(100)
+        elif aum >= 1_000_000_000:
+            scores.append(80)
+        elif aum >= 100_000_000:
+            scores.append(60)
+        elif aum >= 10_000_000:
+            scores.append(40)
+        else:
+            scores.append(20)
+
+    return average_score(scores)
+
+
+def etf_valuation_score(info):
+    return valuation_score(info)
+
+
+def etf_performance_score(etf_data):
+    scores = []
+
+    for key in ["threeYearReturn", "fiveYearReturn"]:
+        value = etf_data.get(key)
+        if value is not None:
+            if value >= 0.15:
+                scores.append(100)
+            elif value >= 0.10:
+                scores.append(80)
+            elif value >= 0.05:
+                scores.append(60)
+            elif value >= 0:
+                scores.append(40)
+            else:
+                scores.append(20)
+
+    beta = etf_data.get("beta")
+    if beta is not None:
+        if beta <= 0.8:
+            scores.append(100)
+        elif beta <= 1.0:
+            scores.append(80)
+        elif beta <= 1.2:
+            scores.append(60)
+        elif beta <= 1.5:
+            scores.append(40)
+        else:
+            scores.append(20)
+
+    return average_score(scores)
 def generate_analysis(ticker, market, info, history, etf_data=None):
 
     if ticker.strip().upper() == "SGOV":
